@@ -1,0 +1,218 @@
+SET NAMES utf8mb4;
+
+CREATE TABLE IF NOT EXISTS users (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  name VARCHAR(120) NOT NULL,
+  email VARCHAR(190) NOT NULL,
+  password_hash VARCHAR(255) NOT NULL,
+  role ENUM('admin','editor','results') NOT NULL DEFAULT 'editor',
+  active TINYINT(1) NOT NULL DEFAULT 1,
+  last_login DATETIME NULL,
+  created_at DATETIME NOT NULL,
+  UNIQUE KEY uq_email (email)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS login_attempts (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  ip VARCHAR(45) NOT NULL,
+  email VARCHAR(190) NOT NULL,
+  at DATETIME NOT NULL,
+  KEY k_ip (ip, at),
+  KEY k_email (email, at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS rate_limits (
+  rkey CHAR(64) NOT NULL PRIMARY KEY,
+  hits INT UNSIGNED NOT NULL,
+  reset_at INT UNSIGNED NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS settings (
+  skey VARCHAR(100) NOT NULL PRIMARY KEY,
+  svalue MEDIUMTEXT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS pages (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  parent_id INT UNSIGNED NOT NULL DEFAULT 0,
+  title VARCHAR(200) NOT NULL,
+  slug VARCHAR(120) NOT NULL,
+  template ENUM('default','home','news','gallery','results','contact') NOT NULL DEFAULT 'default',
+  body MEDIUMTEXT NULL,
+  image VARCHAR(255) NULL,
+  meta_title VARCHAR(200) NULL,
+  meta_desc VARCHAR(320) NULL,
+  link_url VARCHAR(500) NULL,
+  show_in_menu TINYINT(1) NOT NULL DEFAULT 1,
+  show_in_footer TINYINT(1) NOT NULL DEFAULT 0,
+  sort_order INT NOT NULL DEFAULT 0,
+  status ENUM('draft','published') NOT NULL DEFAULT 'published',
+  created_at DATETIME NOT NULL,
+  updated_at DATETIME NOT NULL,
+  UNIQUE KEY uq_parent_slug (parent_id, slug),
+  KEY k_tpl (template)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS ticker_items (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  text VARCHAR(500) NOT NULL,
+  url VARCHAR(500) NULL,
+  new_tab TINYINT(1) NOT NULL DEFAULT 0,
+  start_at DATETIME NULL,
+  expiry_at DATETIME NULL,
+  sort_order INT NOT NULL DEFAULT 0,
+  status TINYINT(1) NOT NULL DEFAULT 1,
+  created_at DATETIME NOT NULL,
+  updated_at DATETIME NOT NULL,
+  KEY k_live (status, start_at, expiry_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS categories (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  name VARCHAR(100) NOT NULL,
+  slug VARCHAR(120) NOT NULL,
+  sort_order INT NOT NULL DEFAULT 0,
+  UNIQUE KEY uq_slug (slug)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS posts (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  title VARCHAR(250) NOT NULL,
+  slug VARCHAR(190) NOT NULL,
+  excerpt TEXT NULL,
+  body MEDIUMTEXT NULL,
+  image VARCHAR(255) NULL,
+  category_id INT UNSIGNED NULL,
+  status ENUM('draft','published','scheduled') NOT NULL DEFAULT 'draft',
+  publish_at DATETIME NOT NULL,
+  created_by INT UNSIGNED NULL,
+  created_at DATETIME NOT NULL,
+  updated_at DATETIME NOT NULL,
+  UNIQUE KEY uq_slug (slug),
+  KEY k_pub (status, publish_at),
+  KEY k_cat (category_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS post_attachments (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  post_id INT UNSIGNED NOT NULL,
+  kind ENUM('file','link') NOT NULL DEFAULT 'file',
+  title VARCHAR(200) NOT NULL,
+  url VARCHAR(500) NOT NULL,
+  sort_order INT NOT NULL DEFAULT 0,
+  KEY k_post (post_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS documents (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  title VARCHAR(250) NOT NULL,
+  url VARCHAR(500) NOT NULL,
+  page_id INT UNSIGNED NULL,
+  sort_order INT NOT NULL DEFAULT 0,
+  status TINYINT(1) NOT NULL DEFAULT 1,
+  created_at DATETIME NOT NULL,
+  KEY k_page (page_id, status)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS media (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  kind ENUM('image','doc') NOT NULL DEFAULT 'image',
+  title VARCHAR(250) NOT NULL,
+  path VARCHAR(255) NOT NULL,
+  thumb VARCHAR(255) NULL,
+  mime VARCHAR(100) NULL,
+  size INT UNSIGNED NOT NULL DEFAULT 0,
+  width INT UNSIGNED NULL,
+  height INT UNSIGNED NULL,
+  created_at DATETIME NOT NULL,
+  KEY k_kind (kind, id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS albums (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  title VARCHAR(200) NOT NULL,
+  slug VARCHAR(190) NOT NULL,
+  description TEXT NULL,
+  cover VARCHAR(255) NULL,
+  sort_order INT NOT NULL DEFAULT 0,
+  status TINYINT(1) NOT NULL DEFAULT 1,
+  created_at DATETIME NOT NULL,
+  UNIQUE KEY uq_slug (slug)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS album_photos (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  album_id INT UNSIGNED NOT NULL,
+  image VARCHAR(255) NOT NULL,
+  thumb VARCHAR(255) NULL,
+  caption VARCHAR(250) NULL,
+  sort_order INT NOT NULL DEFAULT 0,
+  KEY k_album (album_id, sort_order)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS banners (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  title VARCHAR(200) NULL,
+  subtitle VARCHAR(300) NULL,
+  image VARCHAR(255) NOT NULL,
+  link_url VARCHAR(500) NULL,
+  link_text VARCHAR(60) NULL,
+  sort_order INT NOT NULL DEFAULT 0,
+  status TINYINT(1) NOT NULL DEFAULT 1
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS messages (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  name VARCHAR(120) NOT NULL,
+  email VARCHAR(190) NOT NULL,
+  phone VARCHAR(40) NULL,
+  subject VARCHAR(200) NULL,
+  message TEXT NOT NULL,
+  ip VARCHAR(45) NULL,
+  is_read TINYINT(1) NOT NULL DEFAULT 0,
+  created_at DATETIME NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS results (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  roll_no VARCHAR(40) NOT NULL,
+  student_name VARCHAR(150) NOT NULL,
+  class VARCHAR(40) NOT NULL,
+  section VARCHAR(20) NULL,
+  term VARCHAR(60) NOT NULL,
+  year VARCHAR(20) NOT NULL,
+  total DECIMAL(9,2) NOT NULL DEFAULT 0,
+  max_total DECIMAL(9,2) NOT NULL DEFAULT 0,
+  percentage DECIMAL(5,2) NOT NULL DEFAULT 0,
+  grade VARCHAR(4) NOT NULL DEFAULT 'F',
+  lookup_key VARCHAR(190) NOT NULL,
+  status TINYINT(1) NOT NULL DEFAULT 1,
+  created_at DATETIME NOT NULL,
+  updated_at DATETIME NOT NULL,
+  UNIQUE KEY uq_lookup (lookup_key),
+  KEY k_filter (class, term, year)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS result_subjects (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  result_id INT UNSIGNED NOT NULL,
+  sort_order INT NOT NULL DEFAULT 0,
+  code VARCHAR(30) NULL,
+  name VARCHAR(150) NOT NULL,
+  internal DECIMAL(6,2) NOT NULL DEFAULT 0,
+  external DECIMAL(6,2) NOT NULL DEFAULT 0,
+  practical DECIMAL(6,2) NOT NULL DEFAULT 0,
+  total DECIMAL(7,2) NOT NULL DEFAULT 0,
+  grade VARCHAR(4) NOT NULL DEFAULT 'F',
+  KEY k_result (result_id, sort_order)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS audit_log (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  user_id INT UNSIGNED NULL,
+  action VARCHAR(60) NOT NULL,
+  detail VARCHAR(500) NULL,
+  ip VARCHAR(45) NULL,
+  at DATETIME NOT NULL,
+  KEY k_at (at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

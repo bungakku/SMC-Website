@@ -1,0 +1,36 @@
+﻿# Environment and secrets
+.env
+.env.*
+!.env.example
+
+# Logs and temporary files
+*.log
+*.tmp
+*.bak
+*.old
+
+# Runtime data
+/storage/backups/*
+!/storage/backups/.gitkeep
+/storage/logs/*
+!/storage/logs/.gitkeep
+/storage/sessions/*
+!/storage/sessions/.gitkeep
+
+# User uploads
+/uploads/docs/*
+!/uploads/docs/.gitkeep
+/uploads/img/*
+!/uploads/img/.gitkeep
+
+# Operating system files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# IDE files
+.vscode/
+.idea/
+
+# Application configuration
+/config.php

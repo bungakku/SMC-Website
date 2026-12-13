@@ -1,0 +1,72 @@
+<?php
+declare(strict_types=1);
+
+require APP . '/controllers.php';
+require APP . '/admin/controllers.php';
+
+final class Router
+{
+    private array $routes = [];
+
+    public function add(string $methods, string $pattern, callable|string $handler): void
+    {
+        $re = '#^' . preg_replace('#\{[a-z_]+\}#', '([^/]+)', $pattern) . '$#';
+        $this->routes[] = [explode('|', $methods), $re, $handler];
+    }
+
+    public function dispatch(string $method, string $path, callable $fallback): void
+    {
+        foreach ($this->routes as [$methods, $re, $h]) {
+            if (in_array($method, $methods, true) && preg_match($re, $path, $m)) {
+                array_shift($m);
+                $h(...array_map('rawurldecode', $m));
+                return;
+            }
+        }
+        $fallback($method, $path);
+    }
+}
+
+$R = new Router();
+
+// ---- public utility routes
+$R->add('GET', 'sitemap.xml', 'site_sitemap');
+$R->add('GET', 'robots.txt', 'site_robots');
+$R->add('GET', 'favicon.ico', 'site_favicon');
+$R->add('GET', 'api/ticker', 'site_ticker_json');
+
+// ---- admin
+$R->add('GET|POST', 'admin/login', 'admin_login');
+$R->add('POST', 'admin/logout', 'admin_logout');
+$R->add('GET', 'admin', 'admin_dashboard');
+$R->add('GET|POST', 'admin/account', 'admin_account');
+$R->add('GET|POST', 'admin/settings', 'admin_settings');
+$R->add('GET', 'admin/messages', 'admin_messages');
+$R->add('GET', 'admin/messages/{id}', 'admin_message_view');
+$R->add('POST', 'admin/messages/{id}/delete', 'admin_message_delete');
+$R->add('GET|POST', 'admin/backup', 'admin_backup');
+$R->add('GET', 'admin/backup/download/{file}', 'admin_backup_download');
+
+$R->add('GET', 'admin/media', 'admin_media');
+$R->add('GET', 'admin/media/list', 'admin_media_list');
+$R->add('POST', 'admin/media/upload', 'admin_media_upload');
+$R->add('POST', 'admin/media/upload-doc', 'admin_media_upload_doc');
+$R->add('POST', 'admin/media/{id}/delete', 'admin_media_delete');
+
+$R->add('GET', 'admin/results', 'admin_results');
+$R->add('GET|POST', 'admin/results/new', 'admin_result_form');
+$R->add('GET|POST', 'admin/results/import', 'admin_results_import');
+$R->add('GET|POST', 'admin/results/settings', 'admin_results_settings');
+$R->add('GET', 'admin/results/export', 'admin_results_export');
+$R->add('GET', 'admin/results/template', 'admin_results_template');
+$R->add('POST', 'admin/results/bulk-delete', 'admin_results_bulk_delete');
+$R->add('GET|POST', 'admin/results/{id}', 'admin_result_form');
+$R->add('POST', 'admin/results/{id}/delete', 'admin_result_delete');
+
+$R->add('GET', 'admin/c/{entity}', 'crud_list');
+$R->add('GET|POST', 'admin/c/{entity}/new', fn(string $e) => crud_form($e));
+$R->add('GET|POST', 'admin/c/{entity}/{id}', 'crud_form');
+$R->add('POST', 'admin/c/{entity}/{id}/delete', 'crud_delete');
+$R->add('POST', 'admin/c/{entity}/{id}/move/{dir}', 'crud_move');
+
+$R->dispatch($_SERVER['REQUEST_METHOD'] ?? 'GET', request_path(), 'site_dispatch');

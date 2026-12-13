@@ -1,0 +1,38 @@
+<?php
+/** @var array $by @var array $crumbIds @var string $siteName */
+$logo = (string) setting('logo', '');
+$phone = (string) setting('phone', '');
+$email = (string) setting('email', '');
+$ext = setting_json('external_links');
+?>
+<header class="site-header" data-header>
+<?php if ($phone || $email || $ext): ?>
+  <div class="topbar">
+    <div class="container topbar-in">
+      <div class="topbar-contact">
+        <?php if ($phone): ?><a href="tel:<?= e(preg_replace('/[^0-9+]/', '', $phone)) ?>"><?= icon('phone') ?><span><?= e($phone) ?></span></a><?php endif; ?>
+        <?php if ($email): ?><a href="mailto:<?= e($email) ?>"><?= icon('mail') ?><span><?= e($email) ?></span></a><?php endif; ?>
+      </div>
+      <?php if ($ext): ?>
+      <nav class="topbar-links" aria-label="Useful links">
+        <?php foreach (array_slice($ext, 0, 4) as $l): ?><a href="<?= e(media_url($l['url'])) ?>" target="_blank" rel="noopener noreferrer"><?= e($l['title']) ?></a><?php endforeach; ?>
+      </nav>
+      <?php endif; ?>
+    </div>
+  </div>
+<?php endif; ?>
+  <div class="mast">
+    <div class="container mast-in">
+      <a class="brand" href="<?= e(url('')) ?>" aria-label="<?= e($siteName) ?> – home">
+        <?php if ($logo): ?><img src="<?= e(media_url($logo)) ?>" alt="" class="brand-logo" width="56" height="56"><?php endif; ?>
+        <span class="brand-text"><span class="brand-name"><?= e($siteName) ?></span><?php if (setting('tagline')): ?><span class="brand-tag"><?= e(setting('tagline')) ?></span><?php endif; ?></span>
+      </a>
+      <button type="button" class="nav-toggle" aria-expanded="false" aria-controls="site-nav" data-nav-toggle>
+        <span class="sr-only">Menu</span><?= icon('menu', 'ic-open') ?><?= icon('close', 'ic-close') ?>
+      </button>
+      <nav id="site-nav" class="site-nav" aria-label="Main">
+        <?= render_menu($by, 0, $crumbIds) ?>
+      </nav>
+    </div>
+  </div>
+</header>

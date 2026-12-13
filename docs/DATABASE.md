@@ -1,0 +1,24 @@
+# Database
+
+## Setup
+Created by the installer from `install/schema.sql` (utf8mb4, InnoDB).
+
+## Tables (18)
+users, login_attempts, rate_limits, settings, pages, ticker_items, categories, posts, post_attachments, documents, media, albums, album_photos, banners, messages, results, result_subjects, audit_log.
+
+## Time handling
+App sets PHP and MySQL session time zone from `config.php` (`Asia/Kolkata`). Ticker/post visibility is evaluated at query time → expiry and scheduling need no cron.
+
+## Backup
+- **Manual:** Admin → Backups → *Create backup now* → download `.sql.gz`. Last 20 kept in `storage/backups/` (web-blocked).
+- **Automatic:** cron `php /home/USER/.../public_html/cron-backup.php` (see DEPLOY.md).
+- **Files:** DB dump does **not** include images/documents. Download `uploads/` via File Manager (zip) regularly.
+- Hostinger also offers its own weekly/daily backups — use both.
+
+## Restore
+1. hPanel → phpMyAdmin → select DB → Import → choose the `.sql` (or `.sql.gz`).
+2. Restore `uploads/` if files were lost.
+3. Keep the existing `config.php` (or recreate with the same DB credentials).
+
+## Reset admin password
+phpMyAdmin → `users` → edit row → set `password_hash` to a hash made with `php -r "echo password_hash('NewPass123',PASSWORD_ARGON2ID);"` (or `PASSWORD_DEFAULT`).

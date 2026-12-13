@@ -1,0 +1,435 @@
+<?php
+declare(strict_types=1);
+
+// ============================ auth ============================
+function admin_login(): void
+{
+    if (auth_user()) {
+        redirect('admin');
+    }
+    $err = '';
+    $email = '';
+    if (is_post()) {
+        csrf_check();
+        $email = clean_text($_POST['email'] ?? '', 190);
+        if (auth_login($email, (string) ($_POST['password'] ?? ''), $err)) {
+            redirect('admin');
+        }
+        http_response_code(401);
+    }
+    header('Cache-Control: no-store');
+    view('admin/login', ['err' => $err, 'email' => $email]);
+}
+
+function admin_logout(): void
+{
+    csrf_check();
+    auth_logout();
+    redirect('admin/login');
+}
+
+function admin_account(): void
+{
+    $u = require_login();
+    $errors = [];
+    if (is_post()) {
+        csrf_check();
+        $row = DB::one('SELECT * FROM users WHERE id = ?', [$u['id']]);
+        $cur = (string) ($_POST['current'] ?? '');
+        $new = (string) ($_POST['new'] ?? '');
+        if (!password_verify($cur, $row['password_hash'])) {
+            $errors[] = 'Your current password is incorrect.';
+        } elseif ($m = password_problem($new)) {
+            $errors[] = $m;
+        } elseif ($new !== (string) ($_POST['confirm'] ?? '')) {
+            $errors[] = 'The new passwords do not match.';
+        } else {
+            DB::exec('UPDATE users SET password_hash = ? WHERE id = ?', [password_hash_new($new), $u['id']]);
+            session_regenerate_id(true);
+            audit('password change');
+            flash('Password updated.');
+            redirect('admin/account');
+        }
+    }
+    admin_page('admin/account', ['errors' => $errors, 'u' => $u], 'My account');
+}
+
+// ============================ dashboard ============================
+function admin_dashboard(): void
+{
+    $u = require_login();
+    $n = now();
+    $stats = [];
+    if (can('content')) {
+        $stats[] = ['Pages', (int) DB::val('SELECT COUNT(*) FROM pages'), 'admin/c/pages', 'pages'];
+        $stats[] = ['Live posts', (int) DB::val("SELECT COUNT(*) FROM posts WHERE status IN ('published','scheduled') AND publish_at <= ?", [$n]), 'admin/c/posts', 'posts'];
+        $stats[] = ['Scheduled posts', (int) DB::val("SELECT COUNT(*) FROM posts WHERE status IN ('published','scheduled') AND publish_at > ?", [$n]), 'admin/c/posts', 'cal'];
+        $stats[] = ['Live ticker items', (int) DB::val('SELECT COUNT(*) FROM ticker_items WHERE status = 1 AND (start_at IS NULL OR start_at <= ?) AND (expiry_at IS NULL OR expiry_at > ?)', [$n, $n]), 'admin/c/ticker', 'ticker'];
+        $stats[] = ['Unread messages', (int) DB::val('SELECT COUNT(*) FROM messages WHERE is_read = 0'), 'admin/messages', 'mail'];
+    }
+    if (can('results')) {
+        $stats[] = ['Exam results', (int) DB::val('SELECT COUNT(*) FROM results'), 'admin/results', 'results'];
+    }
+    $recent = can('content') ? DB::all('SELECT id, title, status, publish_at FROM posts ORDER BY updated_at DESC LIMIT 5') : [];
+    $warn = [];
+    if (is_dir(ROOT . '/install') && is_file(ROOT . '/config.php')) {
+        $warn[] = 'The /install folder is still on the server. Delete it now for security.';
+    }
+    if (can('settings') && !setting('logo')) {
+        $warn[] = 'No logo is set yet. Add it in Settings → General.';
+    }
+    if (can('backup')) {
+        $b = backup_list();
+        if (!$b || $b[0]['time'] < time() - 14 * 86400) {
+            $warn[] = 'No database backup in the last 14 days. Create one in Backups.';
+        }
+    }
+    admin_page('admin/dashboard', compact('u', 'stats', 'recent', 'warn'), 'Dashboard');
+}
+
+// ============================ settings ============================
+function settings_schema(): array
+{
+    return [
+        'General' => [
+            F('site_name', 'School name', 'text', ['required' => 1, 'max' => 150]),
+            F('tagline', 'Tagline (optional)', 'text', ['max' => 150]),
+            F('logo', 'Logo', 'image', ['help' => 'Square or transparent PNG works best.']),
+            F('favicon', 'Browser icon (optional)', 'image', ['help' => 'Falls back to the logo.']),
+            F('meta_description', 'Default site description (SEO)', 'textarea', ['max' => 320, 'rows' => 2]),
+            F('og_image', 'Default share image (optional)', 'image'),
+        ],
+        'Home page' => [
+            F('home_eyebrow', 'Welcome section – small heading', 'text', ['max' => 40, 'help' => 'Default: Welcome']),
+            F('home_welcome_title', 'Welcome section – heading', 'text', ['max' => 150, 'help' => 'Default: the Home page title. The text itself is edited in Pages → Home.']),
+            F('home_news_count', 'Posts shown on the home page', 'number', ['min' => 1, 'max' => 12, 'help' => '1 to 12 (default 6).']),
+            F('quick_links', 'Quick-link cards under the banner', 'pairs', ['help' => 'Up to 6. If empty, News, Results, Gallery and Contact are used.']),
+        ],
+        'Ticker' => [
+            F('ticker_label', 'Ticker label', 'text', ['max' => 24, 'help' => 'Default: Latest']),
+            F('ticker_speed', 'Scroll speed (pixels per second)', 'number', ['min' => 20, 'max' => 200, 'help' => 'Default 60. Lower is slower.']),
+        ],
+        'Contact' => [
+            F('address', 'Address', 'textarea', ['rows' => 3, 'max' => 400]),
+            F('phone', 'Phone', 'text', ['max' => 60]),
+            F('email', 'Public email', 'email'),
+            F('office_hours', 'Office hours', 'textarea', ['rows' => 2, 'max' => 300]),
+            F('contact_to_email', 'Send contact-form messages to', 'email', ['help' => 'Messages are always saved in the admin; this also emails a copy.']),
+            F('map_url', 'Google Maps embed link', 'url', ['help' => 'Google Maps → Share → Embed a map → copy only the address inside src="…".']),
+        ],
+        'Links & footer' => [
+            F('facebook', 'Facebook page', 'url'),
+            F('instagram', 'Instagram page', 'url'),
+            F('youtube', 'YouTube channel', 'url'),
+            F('external_links', 'Useful / external links', 'pairs', ['help' => 'Shown in the top bar and footer (e.g. NBSE, state portals).']),
+            F('footer_about', 'Footer description', 'textarea', ['rows' => 3, 'max' => 400]),
+            F('copyright_text', 'Copyright text (after the year)', 'text', ['max' => 200, 'help' => 'Default: "<School name>. All rights reserved."']),
+        ],
+        'Appearance' => [
+            F('color_primary', 'Main colour', 'color', ['help' => 'Match this to the school logo. Default #7a1f2b.']),
+            F('color_accent', 'Accent colour', 'color', ['help' => 'Default #c8962e.']),
+        ],
+    ];
+}
+
+function admin_settings(): void
+{
+    require_perm('settings');
+    $schema = settings_schema();
+    $flat = array_merge(...array_values($schema));
+    $errors = [];
+    if (is_post()) {
+        csrf_check();
+        [$data, $errors] = crud_collect($flat, $_POST);
+        if (!$errors) {
+            foreach ($data as $k => $v) {
+                set_setting($k, (string) ($v ?? ''));
+            }
+            audit('settings');
+            flash('Settings saved.');
+            redirect('admin/settings');
+        }
+    }
+    admin_page('admin/settings', ['schema' => $schema, 'vals' => settings_all(true), 'errors' => $errors], 'Settings');
+}
+
+// ============================ messages ============================
+function admin_messages(): void
+{
+    require_perm('content');
+    admin_page('admin/messages', ['rows' => DB::all('SELECT * FROM messages ORDER BY id DESC LIMIT 300')], 'Contact messages');
+}
+
+function admin_message_view(string $id): void
+{
+    require_perm('content');
+    $m = DB::one('SELECT * FROM messages WHERE id = ?', [(int) $id]) ?? abort(404);
+    DB::exec('UPDATE messages SET is_read = 1 WHERE id = ?', [$m['id']]);
+    admin_page('admin/message', ['m' => $m], 'Message');
+}
+
+function admin_message_delete(string $id): void
+{
+    require_perm('content');
+    csrf_check();
+    DB::exec('DELETE FROM messages WHERE id = ?', [(int) $id]);
+    flash('Message deleted.');
+    redirect('admin/messages');
+}
+
+// ============================ backups ============================
+function admin_backup(): void
+{
+    require_perm('backup');
+    if (is_post()) {
+        csrf_check();
+        try {
+            $p = backup_create();
+            audit('backup', basename($p));
+            flash('Backup created: ' . basename($p));
+        } catch (Throwable $e) {
+            error_log($e->getMessage());
+            flash('Backup failed. Check storage/backups is writable.', 'err');
+        }
+        redirect('admin/backup');
+    }
+    admin_page('admin/backup', ['files' => backup_list()], 'Database backups');
+}
+
+function admin_backup_download(string $file): void
+{
+    require_perm('backup');
+    if (!preg_match('/^backup-\d{8}-\d{6}\.sql(\.gz)?$/', $file) || !is_file(STORAGE . '/backups/' . $file)) {
+        abort(404);
+    }
+    audit('backup download', $file);
+    header('Content-Type: application/octet-stream');
+    header('Content-Disposition: attachment; filename="' . $file . '"');
+    header('Content-Length: ' . filesize(STORAGE . '/backups/' . $file));
+    readfile(STORAGE . '/backups/' . $file);
+    exit;
+}
+
+// ============================ media ============================
+function admin_media(): void
+{
+    require_perm('content');
+    $kind = ($_GET['kind'] ?? 'image') === 'doc' ? 'doc' : 'image';
+    $items = DB::all('SELECT * FROM media WHERE kind = ? ORDER BY id DESC LIMIT 200', [$kind]);
+    admin_page('admin/media', ['items' => $items, 'kind' => $kind], 'Media library');
+}
+
+function media_item_json(array $m): array
+{
+    return ['id' => (int) $m['id'], 'title' => $m['title'], 'url' => url($m['path']), 'thumb' => url($m['thumb'] ?: $m['path']), 'size' => (int) $m['size']];
+}
+
+function admin_media_list(): void
+{
+    require_perm('content');
+    $per = 24;
+    $page = max(1, (int) ($_GET['page'] ?? 1));
+    $rows = DB::all('SELECT * FROM media WHERE kind = ? ORDER BY id DESC LIMIT ' . ($per + 1) . ' OFFSET ' . (($page - 1) * $per), [($_GET['kind'] ?? 'image') === 'doc' ? 'doc' : 'image']);
+    $more = count($rows) > $per;
+    json_out(['ok' => true, 'more' => $more, 'items' => array_map('media_item_json', array_slice($rows, 0, $per))]);
+}
+
+function admin_media_upload(): void
+{
+    require_perm('content');
+    csrf_check();
+    try {
+        $f = $_FILES['file'] ?? null;
+        if (!$f) {
+            throw new RuntimeException('No file received.');
+        }
+        $isImg = str_starts_with((string) (new finfo(FILEINFO_MIME_TYPE))->file($f['tmp_name'] ?: '/dev/null'), 'image/');
+        $m = $isImg ? Upload::image($f) : Upload::document($f);
+        audit('upload', $m['path']);
+        json_out(['ok' => true] + media_item_json($m) + ['kind' => $m['kind']]);
+    } catch (RuntimeException $e) {
+        json_out(['ok' => false, 'error' => $e->getMessage()], 422);
+    }
+}
+
+function admin_media_upload_doc(): void
+{
+    require_perm('content');
+    csrf_check();
+    try {
+        $m = Upload::document($_FILES['file'] ?? ['error' => UPLOAD_ERR_NO_FILE]);
+        audit('upload', $m['path']);
+        json_out(['ok' => true] + media_item_json($m));
+    } catch (RuntimeException $e) {
+        json_out(['ok' => false, 'error' => $e->getMessage()], 422);
+    }
+}
+
+function admin_media_delete(string $id): void
+{
+    require_perm('content');
+    csrf_check();
+    Upload::delete((int) $id);
+    audit('media delete', '#' . $id);
+    flash('File deleted.');
+    redirect('admin/media');
+}
+
+// ============================ exam results ============================
+function admin_results(): void
+{
+    require_perm('results');
+    $q = clean_text($_GET['q'] ?? '', 80);
+    $f = ['class' => clean_text($_GET['class'] ?? '', 40), 'term' => clean_text($_GET['term'] ?? '', 60), 'year' => clean_text($_GET['year'] ?? '', 20)];
+    $where = ['1=1'];
+    $p = [];
+    if ($q !== '') {
+        $where[] = '(roll_no LIKE ? OR student_name LIKE ?)';
+        $p[] = '%' . $q . '%';
+        $p[] = '%' . $q . '%';
+    }
+    foreach ($f as $k => $v) {
+        if ($v !== '') {
+            $where[] = "`$k` = ?";
+            $p[] = $v;
+        }
+    }
+    $w = implode(' AND ', $where);
+    $total = (int) DB::val("SELECT COUNT(*) FROM results WHERE $w", $p);
+    [$pg, $pages, $off] = paginate($total, 25, (int) ($_GET['page'] ?? 1));
+    $rows = DB::all("SELECT * FROM results WHERE $w ORDER BY class, year DESC, term, roll_no LIMIT 25 OFFSET $off", $p);
+    $opts = [];
+    foreach (['class', 'term', 'year'] as $c) {
+        $opts[$c] = array_column(DB::all("SELECT DISTINCT `$c` v FROM results ORDER BY `$c`"), 'v');
+    }
+    admin_page('admin/results', compact('rows', 'q', 'f', 'opts', 'pg', 'pages', 'total'), 'Exam results');
+}
+
+function admin_result_form(?string $id = null): void
+{
+    require_perm('results');
+    $row = null;
+    $subs = [];
+    if ($id !== null) {
+        $row = DB::one('SELECT * FROM results WHERE id = ?', [(int) $id]) ?? abort(404);
+        $subs = DB::all('SELECT * FROM result_subjects WHERE result_id = ? ORDER BY sort_order', [$row['id']]);
+    }
+    $errors = [];
+    if (is_post()) {
+        csrf_check();
+        $subs = [];
+        foreach ((array) ($_POST['s_name'] ?? []) as $i => $name) {
+            $subs[] = ['code' => $_POST['s_code'][$i] ?? '', 'name' => $name, 'internal' => $_POST['s_int'][$i] ?? 0, 'external' => $_POST['s_ext'][$i] ?? 0, 'practical' => $_POST['s_prac'][$i] ?? 0];
+        }
+        $head = ['roll_no' => $_POST['roll_no'] ?? '', 'student_name' => $_POST['student_name'] ?? '', 'class' => $_POST['class'] ?? '', 'section' => $_POST['section'] ?? '', 'term' => $_POST['term'] ?? '', 'year' => $_POST['year'] ?? '', 'status' => $_POST['status'] ?? 0];
+        try {
+            $r = res_save($head, $subs, $row ? (int) $row['id'] : null);
+            audit('result save', '#' . $r['id']);
+            flash('Result saved.');
+            redirect('admin/results');
+        } catch (RuntimeException $e) {
+            $errors[] = $e->getMessage();
+            $row = ($row ?? []) + $head;
+            $row = array_merge($row, $head);
+        }
+    }
+    admin_page('admin/result_form', ['row' => $row, 'subs' => $subs, 'errors' => $errors, 'mx' => res_max()], $row && !empty($row['id']) ? 'Edit result' : 'Add result');
+}
+
+function admin_result_delete(string $id): void
+{
+    require_perm('results');
+    csrf_check();
+    DB::tx(function () use ($id) {
+        DB::exec('DELETE FROM result_subjects WHERE result_id = ?', [(int) $id]);
+        DB::exec('DELETE FROM results WHERE id = ?', [(int) $id]);
+    });
+    audit('result delete', '#' . $id);
+    flash('Result deleted.');
+    redirect('admin/results');
+}
+
+function admin_results_bulk_delete(): void
+{
+    require_perm('results');
+    csrf_check();
+    $ids = array_values(array_filter(array_map('intval', (array) ($_POST['ids'] ?? []))));
+    if ($ids) {
+        $in = implode(',', array_fill(0, count($ids), '?'));
+        DB::tx(function () use ($in, $ids) {
+            DB::exec("DELETE FROM result_subjects WHERE result_id IN ($in)", $ids);
+            DB::exec("DELETE FROM results WHERE id IN ($in)", $ids);
+        });
+        audit('result bulk delete', count($ids) . ' rows');
+        flash(count($ids) . ' result(s) deleted.');
+    }
+    redirect('admin/results');
+}
+
+function admin_results_import(): void
+{
+    require_perm('results');
+    $report = null;
+    if (is_post()) {
+        csrf_check();
+        $f = $_FILES['csv'] ?? null;
+        try {
+            if (!$f || $f['error'] !== UPLOAD_ERR_OK) {
+                throw new RuntimeException('Please choose a CSV file.');
+            }
+            if ($f['size'] > 5 * 1048576) {
+                throw new RuntimeException('File is too large (max 5 MB).');
+            }
+            if (strtolower(pathinfo((string) $f['name'], PATHINFO_EXTENSION)) !== 'csv') {
+                throw new RuntimeException('Only .csv files are accepted.');
+            }
+            @set_time_limit(180);
+            $report = res_import($f['tmp_name']);
+            audit('result import', "+{$report['added']} ~{$report['updated']} !{$report['skipped']}");
+        } catch (RuntimeException $e) {
+            flash($e->getMessage(), 'err');
+        }
+    }
+    admin_page('admin/results_import', ['report' => $report], 'Import results');
+}
+
+function admin_results_export(): void
+{
+    require_perm('results');
+    audit('result export');
+    res_export_csv();
+}
+
+function admin_results_template(): void
+{
+    require_perm('results');
+    res_template_csv();
+}
+
+function admin_results_settings(): void
+{
+    require_perm('results');
+    $fields = [
+        F('res_institute', 'Institute name on marksheets', 'text', ['max' => 150, 'help' => 'Default: the school name from Settings.']),
+        F('res_tagline', 'Tagline / address line (optional)', 'text', ['max' => 200]),
+        F('res_code_label', 'Subject column label', 'select', ['options' => ['Code' => 'Subject Code', 'Sl. No.' => 'Sl. No.']]),
+        F('res_period_mode', 'Term wording', 'select', ['options' => ['auto' => 'Auto (adds "Semester" to bare numbers like 1st)', 'asis' => 'Print exactly as entered'], 'help' => '']),
+        F('res_max_internal', 'Maximum Internal marks (per subject)', 'number', ['min' => 0, 'max' => 1000, 'required' => 1]),
+        F('res_max_external', 'Maximum External marks (per subject)', 'number', ['min' => 0, 'max' => 1000, 'required' => 1]),
+        F('res_max_practical', 'Maximum Practical marks (per subject)', 'number', ['min' => 0, 'max' => 1000, 'required' => 1]),
+    ];
+    $errors = [];
+    if (is_post()) {
+        csrf_check();
+        [$data, $errors] = crud_collect($fields, $_POST);
+        if (!$errors) {
+            foreach ($data as $k => $v) {
+                set_setting($k, (string) $v);
+            }
+            flash('Results settings saved. New and imported results use the updated maximum marks; re-save older results to recalculate them.');
+            redirect('admin/results/settings');
+        }
+    }
+    $vals = settings_all(true) + ['res_max_internal' => 10, 'res_max_external' => 70, 'res_max_practical' => 20];
+    admin_page('admin/results_settings', ['fields' => $fields, 'vals' => $vals, 'errors' => $errors], 'Results settings');
+}

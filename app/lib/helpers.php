@@ -1,0 +1,413 @@
+<?php
+declare(strict_types=1);
+
+function e($v): string
+{
+    return htmlspecialchars((string) $v, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+}
+
+function url(string $path = ''): string
+{
+    return BASE . '/' . ltrim($path, '/');
+}
+
+function asset(string $p): string
+{
+    $f = ROOT . '/assets/' . $p;
+    return url('assets/' . $p) . '?v=' . (is_file($f) ? filemtime($f) : 1);
+}
+
+function abs_url(string $path = ''): string
+{
+    $https = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') || ($_SERVER['SERVER_PORT'] ?? '') == 443
+        || (($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https');
+    $host = preg_replace('/[^a-z0-9.\-:\[\]]/i', '', $_SERVER['HTTP_HOST'] ?? 'localhost');
+    return ($https ? 'https' : 'http') . '://' . $host . url($path);
+}
+
+function media_url(?string $p): string
+{
+    $p = (string) $p;
+    if ($p === '') {
+        return '';
+    }
+    if (preg_match('#^(https?:)?//#i', $p) || $p[0] === '/') {
+        return $p;
+    }
+    return url($p);
+}
+
+function now(): string
+{
+    return date('Y-m-d H:i:s');
+}
+
+function fmt_date($dt, string $f = 'd M Y'): string
+{
+    if (!$dt) {
+        return '';
+    }
+    $t = strtotime((string) $dt);
+    return $t ? date($f, $t) : '';
+}
+
+function redirect(string $to, int $code = 302): never
+{
+    if (!preg_match('#^https?://#i', $to)) {
+        $already = BASE !== '' && ($to === BASE || str_starts_with($to, BASE . '/'));
+        $to = $already ? $to : url($to);
+    }
+    header('Location: ' . $to, true, $code);
+    exit;
+}
+
+function is_post(): bool
+{
+    return ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST';
+}
+
+function post(string $k, $d = '')
+{
+    return $_POST[$k] ?? $d;
+}
+
+function json_out($data, int $code = 200): never
+{
+    http_response_code($code);
+    header('Content-Type: application/json; charset=utf-8');
+    echo json_encode($data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+    exit;
+}
+
+function client_ip(): string
+{
+    return substr((string) ($_SERVER['REMOTE_ADDR'] ?? ''), 0, 45);
+}
+
+// ---- settings -------------------------------------------------------------
+function settings_all(bool $reload = false): array
+{
+    static $s = null;
+    if ($s === null || $reload) {
+        $s = [];
+        foreach (DB::all('SELECT skey, svalue FROM settings') as $r) {
+            $s[$r['skey']] = $r['svalue'];
+        }
+    }
+    return $s;
+}
+
+function setting(string $k, $d = '')
+{
+    $s = settings_all();
+    return isset($s[$k]) && $s[$k] !== '' ? $s[$k] : $d;
+}
+
+function set_setting(string $k, string $v): void
+{
+    DB::exec('INSERT INTO settings (skey, svalue) VALUES (?, ?) ON DUPLICATE KEY UPDATE svalue = VALUES(svalue)', [$k, $v]);
+    settings_all(true);
+}
+
+function setting_json(string $k): array
+{
+    $v = json_decode((string) setting($k, '[]'), true);
+    return is_array($v) ? $v : [];
+}
+
+// ---- session / flash / csrf ------------------------------------------------
+function session_boot(): void
+{
+    if (session_status() === PHP_SESSION_ACTIVE) {
+        return;
+    }
+    $https = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') || (($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https');
+    session_name('smcsid');
+    session_set_cookie_params(['lifetime' => 0, 'path' => BASE ?: '/', 'secure' => $https, 'httponly' => true, 'samesite' => 'Lax']);
+    ini_set('session.use_strict_mode', '1');
+    ini_set('session.use_only_cookies', '1');
+    session_save_path(is_writable(STORAGE . '/sessions') ? STORAGE . '/sessions' : (string) session_save_path());
+    session_start();
+}
+
+function flash(string $msg, string $type = 'ok'): void
+{
+    session_boot();
+    $_SESSION['flash'][] = [$type, $msg];
+}
+
+function flashes(): array
+{
+    if (session_status() !== PHP_SESSION_ACTIVE && empty($_COOKIE['smcsid'])) {
+        return [];
+    }
+    session_boot();
+    $f = $_SESSION['flash'] ?? [];
+    unset($_SESSION['flash']);
+    return $f;
+}
+
+function csrf_token(): string
+{
+    session_boot();
+    if (empty($_SESSION['csrf'])) {
+        $_SESSION['csrf'] = bin2hex(random_bytes(32));
+    }
+    return $_SESSION['csrf'];
+}
+
+function csrf_field(): string
+{
+    return '<input type="hidden" name="_csrf" value="' . e(csrf_token()) . '">';
+}
+
+function csrf_check(): void
+{
+    session_boot();
+    $t = $_POST['_csrf'] ?? ($_SERVER['HTTP_X_CSRF'] ?? '');
+    if (!is_string($t) || empty($_SESSION['csrf']) || !hash_equals($_SESSION['csrf'], $t)) {
+        abort(419, 'Your session expired. Please go back, refresh the page and try again.');
+    }
+}
+
+function rate_limited(string $key, int $max, int $window): bool
+{
+    $k = hash('sha256', $key);
+    $t = time();
+    $row = DB::one('SELECT hits, reset_at FROM rate_limits WHERE rkey = ?', [$k]);
+    if (!$row || (int) $row['reset_at'] < $t) {
+        DB::exec('REPLACE INTO rate_limits (rkey, hits, reset_at) VALUES (?, 1, ?)', [$k, $t + $window]);
+        return false;
+    }
+    if ((int) $row['hits'] >= $max) {
+        return true;
+    }
+    DB::exec('UPDATE rate_limits SET hits = hits + 1 WHERE rkey = ?', [$k]);
+    return false;
+}
+
+// ---- text utils -------------------------------------------------------------
+function slugify(string $s): string
+{
+    $s = trim($s);
+    if (function_exists('transliterator_transliterate')) {
+        $s = (string) transliterator_transliterate('Any-Latin; Latin-ASCII; Lower()', $s);
+    } else {
+        $s = mb_strtolower($s);
+    }
+    $s = preg_replace('/[^a-z0-9]+/', '-', $s) ?? '';
+    return trim(substr($s, 0, 100), '-') ?: 'item';
+}
+
+function unique_slug(string $table, string $slug, ?int $ignoreId = null, string $extraWhere = '', array $extraParams = []): string
+{
+    $base = $slug;
+    $i = 2;
+    while (true) {
+        $sql = "SELECT COUNT(*) FROM `$table` WHERE slug = ?" . ($ignoreId ? ' AND id <> ?' : '') . ($extraWhere ? " AND $extraWhere" : '');
+        $p = array_merge([$slug], $ignoreId ? [$ignoreId] : [], $extraParams);
+        if ((int) DB::val($sql, $p) === 0) {
+            return $slug;
+        }
+        $slug = $base . '-' . $i++;
+    }
+}
+
+function excerpt(?string $html, int $len = 160): string
+{
+    $t = trim(preg_replace('/\s+/', ' ', html_entity_decode(strip_tags((string) $html), ENT_QUOTES, 'UTF-8')) ?? '');
+    return mb_strlen($t) > $len ? rtrim(mb_substr($t, 0, $len - 1)) . '…' : $t;
+}
+
+function paginate(int $total, int $per, int $page): array
+{
+    $pages = max(1, (int) ceil($total / $per));
+    $page = min(max(1, $page), $pages);
+    return [$page, $pages, ($page - 1) * $per];
+}
+
+// ---- views --------------------------------------------------------------------
+function view(string $name, array $vars = []): void
+{
+    extract($vars, EXTR_SKIP);
+    require APP . '/views/' . $name . '.php';
+}
+
+function capture(string $name, array $vars = []): string
+{
+    ob_start();
+    view($name, $vars);
+    return (string) ob_get_clean();
+}
+
+function abort(int $code, string $msg = ''): never
+{
+    http_response_code($code);
+    $titles = [404 => 'Page not found', 403 => 'Access denied', 419 => 'Session expired', 429 => 'Too many requests'];
+    $title = $titles[$code] ?? 'Error';
+    if (str_starts_with(request_path(), 'admin')) {
+        echo '<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' . e($title) . '</title>'
+            . '<body style="font-family:system-ui;max-width:34rem;margin:15vh auto;padding:0 1rem"><h1>' . e($title) . '</h1><p>' . e($msg) . '</p><p><a href="' . e(url('admin')) . '">Back to dashboard</a></p></body>';
+        exit;
+    }
+    render_page('error', ['code' => $code, 'title' => $title, 'msg' => $msg], ['title' => $title, 'noindex' => true]);
+    exit;
+}
+
+function render_page(string $tpl, array $vars = [], array $meta = []): void
+{
+    $content = capture($tpl, $vars);
+    view('layout', ['content' => $content, 'meta' => $meta] + $vars);
+}
+
+function request_path(): string
+{
+    $p = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/';
+    $p = rawurldecode($p);
+    if (BASE !== '' && str_starts_with($p, BASE)) {
+        $p = substr($p, strlen(BASE));
+    }
+    return trim($p, '/');
+}
+
+function audit(string $action, string $detail = ''): void
+{
+    try {
+        DB::insert('audit_log', ['user_id' => $_SESSION['uid'] ?? null, 'action' => $action, 'detail' => mb_substr($detail, 0, 500), 'ip' => client_ip(), 'at' => now()]);
+    } catch (Throwable $e) {
+    }
+}
+
+// ---- site structure ------------------------------------------------------------
+function all_pages(): array
+{
+    static $pages = null;
+    if ($pages === null) {
+        $pages = [];
+        foreach (DB::all("SELECT * FROM pages WHERE status = 'published' ORDER BY sort_order, id") as $p) {
+            $pages[(int) $p['id']] = $p;
+        }
+    }
+    return $pages;
+}
+
+function page_path(array $p): string
+{
+    $pages = all_pages();
+    $parts = [$p['slug']];
+    $guard = 0;
+    while ((int) $p['parent_id'] > 0 && isset($pages[(int) $p['parent_id']]) && $guard++ < 8) {
+        $p = $pages[(int) $p['parent_id']];
+        array_unshift($parts, $p['slug']);
+    }
+    return implode('/', $parts);
+}
+
+function page_url(array $p): string
+{
+    if (!empty($p['link_url'])) {
+        return media_url($p['link_url']);
+    }
+    if ($p['template'] === 'home') {
+        return url('');
+    }
+    return url(page_path($p));
+}
+
+function template_page(string $tpl): ?array
+{
+    foreach (all_pages() as $p) {
+        if ($p['template'] === $tpl) {
+            return $p;
+        }
+    }
+    return null;
+}
+
+function template_url(string $tpl): string
+{
+    $p = template_page($tpl);
+    return $p ? page_url($p) : url('');
+}
+
+function menu_tree(string $flag = 'show_in_menu'): array
+{
+    $by = [];
+    foreach (all_pages() as $p) {
+        if (!empty($p[$flag])) {
+            $by[(int) $p['parent_id']][] = $p;
+        }
+    }
+    return $by;
+}
+
+function live_ticker(): array
+{
+    $n = now();
+    return DB::all(
+        'SELECT id, text, url, new_tab FROM ticker_items WHERE status = 1 AND (start_at IS NULL OR start_at <= ?) AND (expiry_at IS NULL OR expiry_at > ?) ORDER BY sort_order, id',
+        [$n, $n]
+    );
+}
+
+function post_visible_sql(string $alias = 'p'): string
+{
+    return "$alias.status IN ('published','scheduled') AND $alias.publish_at <= ?";
+}
+
+function thumb_of(?string $p): string
+{
+    $p = (string) $p;
+    if ($p === '' || !str_starts_with($p, 'uploads/')) {
+        return $p;
+    }
+    $t = preg_replace('/(\.[a-z0-9]+)$/i', '-t$1', $p);
+    return $t && is_file(ROOT . '/' . $t) ? $t : $p;
+}
+
+function icon(string $n, string $cls = ''): string
+{
+    return '<svg class="i ' . e($cls) . '" aria-hidden="true" focusable="false"><use href="#i-' . e($n) . '"/></svg>';
+}
+
+function safe_color(string $c, string $d): string
+{
+    return preg_match('/^#[0-9a-fA-F]{6}$/', $c) ? $c : $d;
+}
+
+/** Darken/lighten a #rrggbb colour by a factor (-1..1). */
+function shade(string $hex, float $f): string
+{
+    $hex = ltrim($hex, '#');
+    $o = '#';
+    foreach ([0, 2, 4] as $i) {
+        $c = hexdec(substr($hex, $i, 2));
+        $c = $f < 0 ? (int) round($c * (1 + $f)) : (int) round($c + (255 - $c) * $f);
+        $o .= str_pad(dechex(max(0, min(255, $c))), 2, '0', STR_PAD_LEFT);
+    }
+    return $o;
+}
+
+function file_ext_label(string $url): string
+{
+    $e = strtoupper(pathinfo((string) parse_url($url, PHP_URL_PATH), PATHINFO_EXTENSION));
+    return $e !== '' && strlen($e) <= 5 ? $e : 'LINK';
+}
+
+function render_menu(array $by, int $parent, array $active, int $depth = 0): string
+{
+    if (empty($by[$parent]) || $depth > 2) {
+        return '';
+    }
+    $o = '<ul class="' . ($depth ? 'sub' : 'menu') . '"' . ($depth ? '' : ' role="list"') . '>';
+    foreach ($by[$parent] as $p) {
+        $sub = render_menu($by, (int) $p['id'], $active, $depth + 1);
+        $cur = in_array((int) $p['id'], $active, true);
+        $ext = !empty($p['link_url']) && preg_match('#^https?://#i', $p['link_url']);
+        $o .= '<li class="' . ($sub ? 'has-sub ' : '') . ($cur ? 'is-active' : '') . '">'
+            . '<a href="' . e(page_url($p)) . '"' . ($cur ? ' aria-current="page"' : '') . ($ext ? ' target="_blank" rel="noopener noreferrer"' : '') . '>' . e($p['title']) . '</a>'
+            . ($sub ? '<button type="button" class="sub-toggle" aria-expanded="false" aria-label="Toggle ' . e($p['title']) . ' submenu">' . icon('chevron') . '</button>' . $sub : '')
+            . '</li>';
+    }
+    return $o . '</ul>';
+}

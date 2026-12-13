@@ -1,0 +1,31 @@
+<?php
+/** @var array $post @var array $att @var ?array $prev @var ?array $next @var array $parent @var string $newsBase @var array $crumbs */
+view('partials/page_head', ['heading' => $post['title'], 'crumbs' => $crumbs, 'crumbExtra' => $post['title']]);
+?>
+<div class="container page-grid">
+  <article class="page-main post">
+    <p class="meta">
+      <?php if ($post['cat_name']): ?><a class="chip" href="<?= e($newsBase . '?cat=' . urlencode($post['cat_slug'])) ?>"><?= e($post['cat_name']) ?></a><?php endif; ?>
+      <time datetime="<?= e(date('c', strtotime($post['publish_at']))) ?>"><?= icon('cal') ?> <?= e(fmt_date($post['publish_at'], 'd F Y')) ?></time>
+    </p>
+    <?php if ($post['image']): ?><img class="page-hero-img" src="<?= e(media_url($post['image'])) ?>" alt="" width="1200" height="700"><?php endif; ?>
+    <div class="prose"><?= $post['body'] ?></div>
+    <?php if ($att): ?>
+    <section class="docs" aria-labelledby="att-h">
+      <h2 id="att-h">Attachments &amp; links</h2>
+      <ul role="list" class="doc-list">
+        <?php foreach ($att as $a): $isFile = $a['kind'] === 'file'; ?>
+        <li><a href="<?= e(media_url($a['url'])) ?>" target="_blank" rel="noopener noreferrer"><span class="doc-badge"><?= e($isFile ? file_ext_label($a['url']) : 'LINK') ?></span><span class="doc-title"><?= e($a['title']) ?></span><?= icon($isFile ? 'file' : 'link') ?></a></li>
+        <?php endforeach; ?>
+      </ul>
+    </section>
+    <?php endif; ?>
+    <nav class="post-nav" aria-label="More posts">
+      <?php if ($prev): ?><a href="<?= e($newsBase . '/' . $prev['slug']) ?>" rel="prev"><small>&larr; Previous</small><span><?= e($prev['title']) ?></span></a><?php else: ?><span></span><?php endif; ?>
+      <?php if ($next): ?><a href="<?= e($newsBase . '/' . $next['slug']) ?>" rel="next" class="right"><small>Next &rarr;</small><span><?= e($next['title']) ?></span></a><?php endif; ?>
+    </nav>
+  </article>
+  <aside class="side">
+    <div class="side-card"><h2>News</h2><ul role="list"><li><a href="<?= e($newsBase) ?>">&larr; All news &amp; announcements</a></li></ul></div>
+  </aside>
+</div>

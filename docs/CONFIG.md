@@ -1,0 +1,36 @@
+# Configuration
+
+## `config.php` (generated; keep private, never overwrite)
+| Key | Meaning |
+|---|---|
+| db_host / db_name / db_user / db_pass | MySQL connection |
+| timezone | PHP + MySQL zone, default `Asia/Kolkata` |
+| secret | random key signing marksheet links |
+| debug | `true` shows errors (keep `false` in production) |
+
+Errors are logged to `storage/logs/error.log`.
+
+## Admin → Site settings
+- General: school name, tagline, logo, favicon, SEO description, default share image.
+- Home page: welcome heading texts, number of posts shown, quick-link cards.
+- Ticker: label, scroll speed (20–200 px/s, default 60).
+- Contact: address, phone, public email, office hours, contact-form recipient, Google Maps embed link, Facebook/Instagram/YouTube.
+- Footer: description, useful/external links (e.g. NBSE), copyright text.
+- Colours: main (burgundy default) and accent (gold default).
+
+## Admin → Exam Results → Results settings
+Default max marks per component (Internal 10, External 70, Practical 20), grade table is fixed: A+ ≥90, A ≥80, B+ ≥70, B ≥60, C ≥50, D ≥40, F below.
+
+## Server rules (`.htaccess`)
+- All requests → `index.php` (except real files).
+- Blocks `app/`, `storage/`, `config.php`, `cron-backup.php`, `docs/`, dotfiles.
+- `uploads/` cannot execute scripts.
+- Gzip + long cache for `/assets`.
+- HTTPS redirect: commented; enable after SSL.
+- Delete `docs/` from the server after reading if you like (already web-blocked).
+
+## Security built in
+Argon2id passwords · CSRF on every form · login throttling · rate-limited public search/contact · CSP with nonce · strict upload allow-list (images re-encoded to WebP; documents pdf/doc(x)/xls(x)/ppt(x)/csv/txt, max 25 MB, images 12 MB) · HTML sanitiser for page/post bodies · audit log.
+
+## Upload limits
+Hostinger default `upload_max_filesize` may be lower than 25 MB. Raise in hPanel → PHP Configuration → Options.
