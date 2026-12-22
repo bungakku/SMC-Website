@@ -22,6 +22,12 @@ No critical or high-severity flaw found. No SQL injection, stored/reflected XSS,
 | 11 | Low | `config.php`/`cron-backup.php` protected only via mod_rewrite | Second layer with `FilesMatch` |
 | 12 | A11y | Logo link name ≠ visible text; news cards skipped heading level; editor buttons; 404 contrast | Fixed |
 
+## Scanner review – VibeScan (1.3.3)
+- `site.js` load-more `innerHTML`: server output was already escaped and the CSP blocks inline handlers, but the code now uses an inert `DOMParser` + scrub so it no longer depends on either. Fixed.
+- `admin.js` `innerHTML` (picker dialog, image preview, editor): picker/preview used constant markup only (false positive, now DOM-built anyway). The editor loaded stored/typed HTML unfiltered: now allow-list cleaned client-side too; server sanitiser unchanged and authoritative. Fixed. Tests: `test_xss_ui.py` (hostile stored body, hostile source-view input, hostile load-more reply; with the old code the markup stayed in the page, only the CSP stopped it running).
+- "No brute-force protection on login": false positive – `auth_login()` (`app/lib/auth.php`) already locks after 5 failures per User ID/email or 10 per IP for 15 minutes, with equalised timing; covered by `test_admin.py` and `test_userid.py` (attempts are refused after repeated failures, by User ID and by email). The scanner only looked at the controller line.
+- Item 4 ("System/Installation warning") was cut off in the report received; not assessed.
+
 ## Appearance (1.3.0)
 - Input: server-side whitelist per control (hex colours only, numeric clamp/step, fixed option lists, tag-stripped short text); unknown keys, arrays and bad values dropped. Fuzz tests with `</style><script>`, `;}body{display:none`, `url(javascript:)`, oversized numbers, array/scalar `ap` – nothing reaches the page.
 - Admin only (`settings` permission), CSRF on save and draft endpoints, every save audited. Editors get 403.

@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.3.3 – Scanner findings (VibeScan)
+- **Front end:** "Load more" (news) now parses the server's reply in an inert document and strips scripts, frames, `on…` handlers and `javascript:` addresses before adding cards. No `innerHTML` is used any more in `site.js`.
+- **Admin:** no `innerHTML` assignments left in `admin.js`. The rich-text editor cleans stored or typed HTML with the same allow-list as the server (the server still cleans again on save). Image preview and picker dialog are built with DOM calls. Unused helper code removed.
+- Login brute-force protection was already in place (see AUDIT.md); no change.
+- No database change (still version 4).
+
 ## 1.3.2 – Appearance review fixes
 - **Fixed: desktop values leaking onto phones.** School name size, tagline show/hide, menu text size and menu spacing now apply per screen: Desktop only on desktop, Tablet only on tablets, Mobile only on phones (empty = that screen's own standard value, shown faintly in the box). Other settings still pass down (Desktop → Tablet → Mobile) when the smaller screen is empty.
 - **Preview** stays active across links whose address contains "admin", search/contact/results forms and the redirects after them; "load more" keeps working in preview. Admin and download links are left alone.

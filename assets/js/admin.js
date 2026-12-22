@@ -4,7 +4,40 @@
   var $ = function (s, c) { return (c || document).querySelector(s); };
   var $$ = function (s, c) { return Array.prototype.slice.call((c || document).querySelectorAll(s)); };
   var body = document.body, BASE = body.getAttribute('data-base') || '', CSRF = body.getAttribute('data-csrf') || '';
-  var esc = function (s) { var d = document.createElement('div'); d.textContent = s; return d.innerHTML; };
+
+  // ---- safe HTML helpers (no innerHTML assignments anywhere in this file)
+  var ALLOW = { p: [], br: [], strong: [], b: [], em: [], i: [], u: [], s: [], ul: [], ol: [], li: [], h2: [], h3: [], h4: [], blockquote: [], hr: [],
+    a: ['href', 'title', 'target', 'rel'], img: ['src', 'alt', 'width', 'height'], table: [], thead: [], tbody: [], tfoot: [], tr: [], caption: [],
+    th: ['colspan', 'rowspan', 'scope'], td: ['colspan', 'rowspan'], figure: [], figcaption: [], span: [], div: [], sup: [], sub: [] };
+  var DROP = 'script style iframe object embed form input button textarea select svg math link meta base noscript template frame frameset applet'.split(' ');
+  function okUrl(v, img) {
+    var p = String(v).replace(/[\u0000-\u0020]+/g, ''), m = /^([a-z][a-z0-9+.\-]*):/i.exec(p);
+    return !p ? false : (m ? (img ? ['http', 'https'] : ['http', 'https', 'mailto', 'tel']).indexOf(m[1].toLowerCase()) > -1 : true);
+  }
+  /* Same allow-list as the server (app/lib/sanitize.php): the server stays the authority, this is defence in depth. */
+  function scrub(node) {
+    Array.prototype.slice.call(node.childNodes).forEach(function (c) {
+      if (c.nodeType === 3) return;
+      if (c.nodeType !== 1) { node.removeChild(c); return; }
+      var t = c.tagName.toLowerCase();
+      if (DROP.indexOf(t) > -1) { node.removeChild(c); return; }
+      scrub(c);
+      if (!ALLOW[t]) { while (c.firstChild) node.insertBefore(c.firstChild, c); node.removeChild(c); return; }
+      Array.prototype.slice.call(c.attributes).forEach(function (a) {
+        var n = a.name.toLowerCase();
+        if (ALLOW[t].indexOf(n) < 0) { c.removeAttribute(a.name); return; }
+        if ((n === 'href' || n === 'src') && !okUrl(a.value, n === 'src')) c.removeAttribute(a.name);
+        if (n === 'target' && a.value !== '_blank') c.removeAttribute(a.name);
+      });
+      if (t === 'a' && c.getAttribute('target') === '_blank') c.setAttribute('rel', 'noopener noreferrer');
+    });
+  }
+  /* Replace the children of el with parsed markup. Parsing happens in an inert document; clean = true applies the allow-list. */
+  function setHtml(el, markup, clean) {
+    var doc = new DOMParser().parseFromString('<!doctype html><body>' + markup, 'text/html');
+    if (clean) scrub(doc.body);
+    el.replaceChildren.apply(el, Array.prototype.slice.call(doc.body.childNodes));
+  }
 
   // mobile sidebar
   var sb = $('[data-side-toggle]');
@@ -51,8 +84,8 @@
   function ensurePicker() {
     if (dlg) return dlg;
     dlg = document.createElement('dialog'); dlg.className = 'picker';
-    dlg.innerHTML = '<header><h2>Choose an image</h2><div><label class="btn small">Upload new<input type="file" accept="image/*" multiple hidden></label> <button type="button" class="btn small ghost" data-x>Close</button></div></header>' +
-      '<div class="body"><p class="status" role="status"></p><ul class="picker-grid"></ul><p><button type="button" class="btn small ghost" data-more hidden>Load more</button></p></div>';
+    setHtml(dlg, '<header><h2>Choose an image</h2><div><label class="btn small">Upload new<input type="file" accept="image/*" multiple hidden></label> <button type="button" class="btn small ghost" data-x>Close</button></div></header>' +
+      '<div class="body"><p class="status" role="status"></p><ul class="picker-grid"></ul><p><button type="button" class="btn small ghost" data-more hidden>Load more</button></p></div>');
     document.body.appendChild(dlg);
     var grid = $('.picker-grid', dlg), st = $('.status', dlg), more = $('[data-more]', dlg), page = 1;
     var add = function (m, prepend) {
@@ -87,9 +120,9 @@
   $$('[data-imgfield]').forEach(function (w) {
     var input = $('input[type=hidden]', w), prev = $('.imgprev', w);
     $('[data-pick]', w).addEventListener('click', function () {
-      openPicker(function (m) { input.value = m.url; prev.innerHTML = '<img alt="">'; $('img', prev).src = m.thumb; });
+      openPicker(function (m) { input.value = m.url; var im = document.createElement('img'); im.alt = ''; im.src = m.thumb; prev.replaceChildren(im); });
     });
-    $('[data-clear]', w).addEventListener('click', function () { input.value = ''; prev.innerHTML = '<span>No image</span>'; });
+    $('[data-clear]', w).addEventListener('click', function () { input.value = ''; var sp = document.createElement('span'); sp.textContent = 'No image'; prev.replaceChildren(sp); });
   });
 
   // file fields (documents/attachments) – delegated so cloned rows work
@@ -154,7 +187,7 @@
   // ---- rich text editor
   function initRte(wrap) {
     var ta = $('textarea', wrap); if (!ta) return;
-    var area = document.createElement('div'); area.className = 'rte-area'; area.contentEditable = 'true'; area.setAttribute('role', 'textbox'); area.setAttribute('aria-multiline', 'true'); area.setAttribute('aria-label', 'Content editor'); area.innerHTML = ta.value;
+    var area = document.createElement('div'); area.className = 'rte-area'; area.contentEditable = 'true'; area.setAttribute('role', 'textbox'); area.setAttribute('aria-multiline', 'true'); area.setAttribute('aria-label', 'Content editor'); setHtml(area, ta.value, true);
     var bar = document.createElement('div'); bar.className = 'rte-bar'; bar.setAttribute('role', 'toolbar');
     ta.hidden = true; wrap.insertBefore(bar, ta); wrap.insertBefore(area, ta);
     var src = false;
@@ -171,7 +204,7 @@
         for (i = 1; i < r; i++) { h += '<tr>'; for (j = 0; j < c; j++) h += '<td><br></td>'; h += '</tr>'; } h += '</tbody></table><p><br></p>'; cmd('insertHTML', h);
       }], ['―', 'Divider', function () { cmd('insertHorizontalRule'); }], '|',
       ['Clear', 'Clear formatting', function () { cmd('removeFormat'); }],
-      ['</>', 'Edit HTML', function (b) { src = !src; if (src) { ta.value = area.innerHTML; ta.hidden = false; area.hidden = true; } else { area.innerHTML = ta.value; ta.hidden = true; area.hidden = false; } b.classList.toggle('on', src); }]
+      ['</>', 'Edit HTML', function (b) { src = !src; if (src) { ta.value = area.innerHTML; ta.hidden = false; area.hidden = true; } else { setHtml(area, ta.value, true); ta.hidden = true; area.hidden = false; } b.classList.toggle('on', src); }]
     ];
     btns.forEach(function (d) {
       if (d === '|') { var s = document.createElement('span'); s.className = 'sep'; bar.appendChild(s); return; }

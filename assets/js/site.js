@@ -3,6 +3,16 @@
   'use strict';
   var $ = function (s, c) { return (c || document).querySelector(s); };
   var $$ = function (s, c) { return Array.prototype.slice.call((c || document).querySelectorAll(s)); };
+  // remove active content (scripts, frames, on* handlers, javascript: URLs) from a node fetched from the server
+  var BAD = 'SCRIPT,STYLE,IFRAME,OBJECT,EMBED,LINK,META,BASE,FORM,SVG,MATH';
+  function scrub(node) {
+    if (node.matches && node.matches(BAD)) { node.remove(); return; }
+    Array.prototype.slice.call(node.attributes || []).forEach(function (a) {
+      var n = a.name.toLowerCase(), v = a.value.replace(/[\u0000-\u0020]+/g, '').toLowerCase();
+      if (n.indexOf('on') === 0 || ((n === 'href' || n === 'src' || n === 'srcset' || n === 'xlink:href') && /^(javascript|data|vbscript):/.test(v))) { node.removeAttribute(a.name); }
+    });
+    Array.prototype.slice.call(node.children || []).forEach(scrub);
+  }
   var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   // print button (marksheet)
@@ -65,7 +75,6 @@
 
     // live refresh: pick up new / expired / edited items without a reload
     var feed = ticker.getAttribute('data-feed'), last = null;
-    var esc = function (s) { var d = document.createElement('div'); d.textContent = s; return d.innerHTML; };
     var build = function (items, hidden) {
       var ul = document.createElement('ul'); ul.className = 'ticker-list'; if (hidden) ul.setAttribute('aria-hidden', 'true');
       items.forEach(function (t) {
@@ -93,7 +102,7 @@
         if (sig === last) return;
         last = sig;
         if (!items.length) { ticker.remove(); return; }
-        track.innerHTML = ''; track.appendChild(build(items, false)); track.appendChild(build(items, true)); fit();
+        track.replaceChildren(); track.appendChild(build(items, false)); track.appendChild(build(items, true)); fit();
       }).catch(function () {});
     };
     setInterval(poll, 120000);
@@ -156,9 +165,12 @@
           var hasMore = r.headers.get('X-Has-More') === '1';
           return r.text().then(function (html) { return { html: html, hasMore: hasMore }; });
         }).then(function (res) {
-          var tmp = document.createElement('div'); tmp.innerHTML = res.html;
+          // parse in an inert document and strip anything active before it reaches the page
+          var inert = new DOMParser().parseFromString('<!doctype html><body>' + res.html, 'text/html');
           var first = null;
-          Array.prototype.slice.call(tmp.children).forEach(function (n) { n.classList.add('is-in'); list.appendChild(n); first = first || n; });
+          Array.prototype.slice.call(inert.body.children).forEach(function (n) {
+            n = document.importNode(n, true); scrub(n); n.classList.add('is-in'); list.appendChild(n); first = first || n;
+          });
           if (res.hasMore) { pager.setAttribute('data-next', next + 1); more.textContent = 'Load more'; more.removeAttribute('aria-busy'); }
           else { pager.remove(); }
           var a = first && first.querySelector('a'); if (a) a.focus({ preventScroll: true });
@@ -300,10 +312,10 @@
     var slides = $$('[data-vslide]', box), n = slides.length;
     if (!n) return;
     var cur = 0, ttl = $('[data-vtitle]', box), cap = $('[data-vcap]', box), cnt = $('[data-vcount]', box);
-    slides.forEach(function (s) { s._f = s.innerHTML; });
+    slides.forEach(function (s) { s._f = Array.prototype.slice.call(s.childNodes).map(function (c) { return c.cloneNode(true); }); });
     function show(k) {
       var old = slides[cur];
-      if (old.querySelector('iframe')) old.innerHTML = old._f;   // stop playback when leaving
+      if (old.querySelector('iframe')) old.replaceChildren.apply(old, old._f.map(function (c) { return c.cloneNode(true); }));   // stop playback when leaving
       cur = (k + n) % n;
       slides.forEach(function (s, i) { s.hidden = i !== cur; });
       var d = slides[cur];
