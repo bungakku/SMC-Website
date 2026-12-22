@@ -6,7 +6,7 @@ $pv = fn(string $k, string $f) => $_POST[$k . '_' . $f] ?? $n($kind === 'phased'
 <div class="page-title"><h1><?= $isEdit ? 'Edit marking scheme' : 'Add marking scheme' ?></h1><a class="btn ghost" href="<?= e(url('admin/results/schemes')) ?>">&larr; Back</a></div>
 <?php if ($errors): ?><div class="flash err" role="alert"><ul><?php foreach ($errors as $er): ?><li><?= e($er) ?></li><?php endforeach; ?></ul></div><?php endif; ?>
 <?php if ($isEdit && $uses): ?><p class="flash warn">Saved results using this scheme (<?= (int) $uses ?> subject row(s)) keep the settings they were saved with. To apply new settings to a result, open it and choose “Automatic” for the subject, then save.</p><?php endif; ?>
-<form method="post" class="form narrow" data-scheme-form>
+<form method="post" class="form form-scheme" data-scheme-form>
   <?= csrf_field() ?>
   <div class="field"><label for="sc-n">Name *</label><input id="sc-n" name="name" required maxlength="80" value="<?= e($cfg['name'] ?? '') ?>"></div>
   <?php if (!$isEdit): ?>
@@ -26,20 +26,19 @@ $pv = fn(string $k, string $f) => $_POST[$k . '_' . $f] ?? $n($kind === 'phased'
       <td><input type="number" step="0.01" min="0" max="1000" name="<?= $k ?>_min" value="<?= e($pv($k, 'min')) ?>" aria-label="<?= $l ?> pass mark"></td></tr><?php endforeach; ?>
     </tbody></table></div>
     <div class="field field-check"><label><input type="checkbox" name="int_on" value="1" <?= (isset($_POST['kind']) ? !empty($_POST['int_on']) : ($cfg['int_on'] ?? true)) ? 'checked' : '' ?>> The subject has Internal marks</label></div>
-    <div class="field field-check"><label><input type="checkbox" name="int_req" value="1" <?= (isset($_POST['kind']) ? !empty($_POST['int_req']) : ($cfg['int_req'] ?? true)) ? 'checked' : '' ?>> Internal marks are compulsory (the result stays “Awaited” until they are entered)</label></div>
-    <p class="muted small">The final report shows: P-I and P-II (External), Tot = their sum, IN = Internal marks of the counted phases, G.T = Tot + IN, and the grade from G.T.</p>
+    <p class="muted small">The final report shows: P-I and P-II (External), Tot = their sum, IN = Internal marks of the counted phases, G.T = Tot + IN, and the grade from G.T. Only a missing <strong>External</strong> mark keeps a subject “Awaited”. An Internal mark that is left empty is a dash: it is not counted and not part of the maximum (a typed 0 is counted).</p>
   </div>
 
   <div data-set="simple" <?= $kind === 'simple' ? '' : 'hidden' ?>>
     <h2>Components</h2>
-    <p class="muted small">Switch on the parts this exam has. A switched-off part is not shown and not counted. <strong>Compulsory</strong> parts must be entered (the result stays “Awaited” until then); an optional part that is left empty is a dash and is not counted in the maximum. “Print” shows or hides the column on the public result and marksheet (the marks still count).</p>
-    <div class="tbl-wrap"><table class="tbl"><thead><tr><th>On</th><th>Part</th><th>Label</th><th>Maximum</th><th>Compulsory</th><th>Print</th><th>Pass mark (optional)</th></tr></thead><tbody>
+    <p class="muted small">Switch on the parts this exam has. A switched-off part is not shown and not counted. Only the <strong>External</strong> part can be compulsory (the result stays “Awaited” until it is entered). <strong>Internal</strong> and <strong>Practical</strong> are counted when they are entered; left empty they are a dash, are not part of the maximum and never make a result “Awaited” (a typed 0 is counted). “Print” shows or hides the column on the public result and marksheet (the marks still count).</p>
+    <div class="tbl-wrap"><table class="tbl"><thead><tr><th>On</th><th>Part</th><th>Label</th><th>Maximum</th><th>Must be entered</th><th>Print</th><th>Pass mark (optional)</th></tr></thead><tbody>
     <?php foreach (rc_components() as $k): $c = $cfg['c'][$k] ?? ['on' => false, 'label' => ucfirst($k), 'max' => 0, 'req' => true, 'show' => true, 'min' => null]; $p = fn($f) => $_POST["c_{$k}_$f"] ?? null; $posted = isset($_POST['kind']); ?><tr>
       <td><input type="checkbox" name="c_<?= $k ?>_on" value="1" <?= ($posted ? $p('on') : $c['on']) ? 'checked' : '' ?> aria-label="<?= ucfirst($k) ?> on"></td>
       <th scope="row"><?= ucfirst($k) ?></th>
       <td><input name="c_<?= $k ?>_label" maxlength="40" value="<?= e($p('label') ?? $c['label']) ?>" aria-label="<?= ucfirst($k) ?> label"></td>
       <td><input type="number" step="0.01" min="0" max="1000" name="c_<?= $k ?>_max" value="<?= e($p('max') ?? $n($c['max'] ?: null)) ?>" aria-label="<?= ucfirst($k) ?> maximum"></td>
-      <td><input type="checkbox" name="c_<?= $k ?>_req" value="1" <?= ($posted ? $p('req') : $c['req']) ? 'checked' : '' ?> aria-label="<?= ucfirst($k) ?> compulsory"></td>
+      <td><?php if ($k === 'external'): ?><input type="checkbox" name="c_<?= $k ?>_req" value="1" <?= ($posted ? $p('req') : $c['req']) ? 'checked' : '' ?> aria-label="External compulsory"><?php else: ?><span class="muted small">when entered</span><?php endif; ?></td>
       <td><input type="checkbox" name="c_<?= $k ?>_show" value="1" <?= ($posted ? $p('show') : $c['show']) ? 'checked' : '' ?> aria-label="<?= ucfirst($k) ?> printed"></td>
       <td><input type="number" step="0.01" min="0" max="1000" name="c_<?= $k ?>_min" value="<?= e($p('min') ?? $n($c['min'])) ?>" aria-label="<?= ucfirst($k) ?> pass mark"></td></tr><?php endforeach; ?>
     </tbody></table></div>

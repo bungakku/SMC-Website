@@ -13,7 +13,11 @@ declare(strict_types=1);
  *   simple  one exam: any of External / Practical / Internal, each with its own maximum (e.g. 80 + 20, 50 + 50).
  * Rows that use no scheme ("Classic") are still calculated by results.php, exactly as before.
  *
- * Outcome: 'PASS', 'FAIL', 'AWAIT' (something still to be entered) or '' (the scheme has no pass rule).
+ * Outcome: 'PASS', 'FAIL', 'AWAIT' (an External mark that decides pass / fail is still to be entered) or '' (the scheme has no pass rule).
+ *
+ * Internal and Practical marks are "applicable" only when they are entered: a blank one means that component is not allotted to
+ * the subject (or student), so it is shown as a dash, is left out of the subject's maximum and NEVER makes a result "Awaited".
+ * (A typed 0 is a real zero and is counted.) Only an External mark that is still blank can hold a result as Awaited.
  */
 
 /** Scholastic grade key: lowest percentage of the subject maximum (= G.T out of 100) for each grade. */
@@ -140,7 +144,6 @@ function rc_norm(array $in): array
             $out[$k] = ['ext' => $ext, 'int' => $int, 'min' => $min];
         }
         $out['int_on'] = !empty($in['int_on']) && ($out['p1']['int'] > 0 || $out['p2']['int'] > 0);
-        $out['int_req'] = $out['int_on'] && (!isset($in['int_req']) || !empty($in['int_req']));
         if (!$out['int_on']) {
             $out['p1']['int'] = 0.0;
             $out['p2']['int'] = 0.0;
@@ -157,7 +160,9 @@ function rc_norm(array $in): array
         $minRaw = $c['min'] ?? null;
         $out['c'][$k] = [
             'label' => rc_str($c['label'] ?? '', 40, ucfirst($k)), 'on' => $on, 'max' => $on ? $max : 0.0,
-            'show' => $on && (!isset($c['show']) || !empty($c['show'])), 'req' => $on && (!isset($c['req']) || !empty($c['req'])),
+            'show' => $on && (!isset($c['show']) || !empty($c['show'])),
+            // only the External (theory) mark can be compulsory; Internal and Practical are counted when entered
+            'req' => $on && $k === 'external' && (!isset($c['req']) || !empty($c['req'])),
             'min' => ($on && $minRaw !== null && $minRaw !== '') ? min(rc_num($minRaw, 0, 0), $max) : null,
         ];
         $any = $any || $on;
@@ -255,8 +260,10 @@ function rc_calc_phased(array $g, array $in): array
     // otherwise it stays blank in the final report and only Phase I is carried forward.
     $count2 = $s2 === RC_ST_OK;
     $tot = ($e1 ?? 0) + ($count2 ? (int) $e2 : 0);
-    $inn = $intOn ? ($i1 ?? 0) + ($count2 ? ($i2 ?? 0) : 0) : null;
+    // Internal marks not entered = not allotted: a dash, not counted in IN and not counted in the maximum
+    $inn = ($intOn && ($i1 !== null || ($count2 && $i2 !== null))) ? ($i1 ?? 0) + ($count2 ? ($i2 ?? 0) : 0) : null;
     $gt = $tot + ($inn ?? 0);
+    $maxGt = $m['p1_ext'] + $m['p2_ext'] + ($i1 !== null ? $m['p1_int'] : 0) + ($i2 !== null ? $m['p2_int'] : 0);
 
     $reasons = [];
     foreach (['1' => $s1, '2' => $s2] as $n => $s) {
@@ -268,20 +275,10 @@ function rc_calc_phased(array $g, array $in): array
     }
     $fail = in_array($s1, [RC_ST_BELOW, RC_ST_ABSENT], true) || in_array($s2, [RC_ST_BELOW, RC_ST_ABSENT], true);
     $await = $s1 === RC_ST_PENDING || $s2 === RC_ST_PENDING;
-    if ($intOn && $g['int_req']) {
-        if ($s1 !== RC_ST_ABSENT && $s1 !== RC_ST_PENDING && $i1 === null) {
-            $await = true;
-            $reasons[] = 'p1_int_pending';
-        }
-        if ($count2 && $i2 === null) {
-            $await = true;
-            $reasons[] = 'p2_int_pending';
-        }
-    }
     $outcome = $fail ? 'FAIL' : ($await ? 'AWAIT' : 'PASS');
     return [
-        'kind' => 'phased', 'total' => $gt, 'max' => $m['gt'], 'outcome' => $outcome,
-        'grade' => $fail ? 'FAIL' : ($await ? '' : rc_grade($gt, $m['gt'])),
+        'kind' => 'phased', 'total' => $gt, 'max' => $maxGt, 'outcome' => $outcome,
+        'grade' => $fail ? 'FAIL' : ($await ? '' : rc_grade($gt, $maxGt)),
         'complete' => !$fail && !$await, 'reasons' => $reasons,
         'p1_ext' => $e1, 'p1_int' => $i1, 'p2_ext' => $count2 ? $e2 : null, 'p2_int' => $count2 ? $i2 : null,
         'p2_raw_ext' => $e2, 'p2_raw_int' => $i2, 's1' => $s1, 's2' => $s2, 'p2_counted' => $count2,
@@ -334,6 +331,11 @@ function rc_calc_simple(array $g, array $in): array
                 $reasons[] = $k . '_below';
             }
         }
+    }
+    // a subject with no applicable mark entered at all (for example a Practical-only scheme with Practical still blank) has no result yet
+    if (!$fail && !$await && $max === 0) {
+        $await = true;
+        $reasons[] = 'nothing_pending';
     }
     if (!$fail && !$await && $g['pass_pct'] !== null && $max > 0 && $total * 100 < (int) round($g['pass_pct'] * 100) * $max / 100) {
         $fail = true;
@@ -446,9 +448,9 @@ function rc_pick(array $rules, string $class, string $code, string $name, string
 /** Ready-made scheme configs (the admin starts from one of these). */
 function rc_presets(): array
 {
-    $c = fn(string $label, float $max, bool $on = true, ?float $min = null) => ['label' => $label, 'on' => $on, 'max' => $max, 'show' => true, 'req' => true, 'min' => $min];
+    $c = fn(string $label, float $max, bool $on = true, ?float $min = null) => ['label' => $label, 'on' => $on, 'max' => $max, 'show' => true, 'req' => $label === 'External', 'min' => $min];
     return [
-        'phased' => ['kind' => 'phased', 'name' => 'Two-phase 40+10 / 40+10 (NBSE Classes VIII and IX)', 'p1' => ['ext' => 40, 'int' => 10, 'min' => 16], 'p2' => ['ext' => 40, 'int' => 10, 'min' => 16], 'int_on' => true, 'int_req' => true],
+        'phased' => ['kind' => 'phased', 'name' => 'Two-phase 40+10 / 40+10 (NBSE Classes VIII and IX)', 'p1' => ['ext' => 40, 'int' => 10, 'min' => 16], 'p2' => ['ext' => 40, 'int' => 10, 'min' => 16], 'int_on' => true],
         'ext_int_80_20' => ['kind' => 'simple', 'name' => 'External 80 + Internal 20', 'c' => ['internal' => $c('Internal', 20), 'external' => $c('External', 80), 'practical' => $c('Practical', 0, false)], 'pass_pct' => null],
         'ext_pra_80_20' => ['kind' => 'simple', 'name' => 'External 80 + Practical 20', 'c' => ['internal' => $c('Internal', 0, false), 'external' => $c('External', 80), 'practical' => $c('Practical', 20)], 'pass_pct' => null],
         'split_50_50' => ['kind' => 'simple', 'name' => 'External 50 + Practical 50', 'c' => ['internal' => $c('Internal', 0, false), 'external' => $c('External', 50), 'practical' => $c('Practical', 50)], 'pass_pct' => null],

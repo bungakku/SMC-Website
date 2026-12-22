@@ -8,7 +8,7 @@ $sum = function (array $c): string {
     $p = [];
     foreach (rc_components() as $k) {
         if ($c['c'][$k]['on']) {
-            $p[] = $c['c'][$k]['label'] . ' ' . rc_f(rc_c($c['c'][$k]['max'])) . ($c['c'][$k]['req'] ? '' : ' (optional)') . ($c['c'][$k]['show'] ? '' : ' (not printed)') . ($c['c'][$k]['min'] !== null ? ', pass ' . rc_f(rc_c($c['c'][$k]['min'])) : '');
+            $p[] = $c['c'][$k]['label'] . ' ' . rc_f(rc_c($c['c'][$k]['max'])) . ($k === 'external' && !$c['c'][$k]['req'] ? ' (optional)' : '') . ($c['c'][$k]['show'] ? '' : ' (not printed)') . ($c['c'][$k]['min'] !== null ? ', pass ' . rc_f(rc_c($c['c'][$k]['min'])) : '');
         }
     }
     return implode(' + ', $p) . ' = ' . rc_f(rc_max($c)['gt']) . ($c['pass_pct'] !== null ? ' · overall pass ' . rc_f(rc_c($c['pass_pct'])) . '%' : '');

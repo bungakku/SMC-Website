@@ -95,7 +95,6 @@ function res_scheme_post(array $p, string $kind): array
             $o[$k] = ['ext' => $p[$k . '_ext'] ?? '', 'int' => $p[$k . '_int'] ?? '', 'min' => $p[$k . '_min'] ?? ''];
         }
         $o['int_on'] = !empty($p['int_on']);
-        $o['int_req'] = !empty($p['int_req']);
         return $o;
     }
     $o['c'] = [];

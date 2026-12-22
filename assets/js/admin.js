@@ -260,14 +260,10 @@
       var i1 = io ? i.p1_int : null, i2 = io ? i.p2_int : null;
       var m1 = g.p1.min === null ? null : cc(g.p1.min), m2 = g.p2.min === null ? null : cc(g.p2.min);
       var s1 = status(e1, !!(ab & 1), m1), s2 = status(e2, !!(ab & 2), m2), c2 = s2 === 'ok';
-      var tot = (e1 || 0) + (c2 ? e2 : 0), inn = io ? (i1 || 0) + (c2 ? (i2 || 0) : 0) : null, gt = tot + (inn || 0);
-      var max = cc(g.p1.ext) + cc(g.p2.ext) + (io ? cc(g.p1.int) + cc(g.p2.int) : 0);
+      var tot = (e1 || 0) + (c2 ? e2 : 0), inn = (io && (i1 !== null || (c2 && i2 !== null))) ? (i1 || 0) + (c2 ? (i2 || 0) : 0) : null, gt = tot + (inn || 0);
+      var max = cc(g.p1.ext) + cc(g.p2.ext) + (i1 !== null ? cc(g.p1.int) : 0) + (i2 !== null ? cc(g.p2.int) : 0);
       var fail = s1 === 'below' || s1 === 'absent' || s2 === 'below' || s2 === 'absent';
       var wait = s1 === 'pending' || s2 === 'pending';
-      if (io && g.int_req) {
-        if (s1 !== 'absent' && s1 !== 'pending' && i1 === null) { wait = true; }
-        if (c2 && i2 === null) { wait = true; }
-      }
       var notes = [];
       if (s1 === 'below' || s1 === 'absent') { notes.push(s1 === 'absent' ? 'Absent in Phase I' : 'Phase I below the pass mark'); }
       if (s2 === 'below' || s2 === 'absent') { notes.push('Phase II not counted (' + (s2 === 'absent' ? 'absent' : 'below the pass mark') + ')'); }
@@ -290,6 +286,7 @@
         total += v; max += cm;
         if (c.min !== null) { rule = true; if (v < cc(c.min)) { fail = true; notes.push(c.label + ' below the pass mark'); } }
       });
+      if (!fail && !wait && max === 0) { wait = true; notes.push('No marks entered yet'); }
       if (!fail && !wait && g.pass_pct !== null && max > 0 && total * 100 < Math.round(g.pass_pct * 100) * max / 100) { fail = true; notes.push('Below the overall pass mark'); }
       var out = fail ? 'FAIL' : wait ? 'AWAIT' : (rule ? 'PASS' : '');
       return { total: total, max: max, outcome: out, grade: fail ? 'FAIL' : wait ? '' : grade(total, max), detail: notes.join('; ') };

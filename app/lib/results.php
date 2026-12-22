@@ -444,7 +444,7 @@ function res_row_cells(string $kind, ?array $cfg, array $s, ?array $v): array
         }
         $row[] = ['t' => rc_f($c['tot']), 'c' => ''];
         if ($cfg['int_on']) {
-            $row[] = ['t' => rc_f($c['in']), 'c' => ''];
+            $row[] = $c['in'] === null ? ['t' => '', 'c' => 'rs-na'] : ['t' => rc_f($c['in']), 'c' => ''];
         }
         $row[] = ['t' => rc_f($c['gt']), 'c' => ''];
     } elseif ($kind === 'simple' && $v) {
@@ -454,6 +454,7 @@ function res_row_cells(string $kind, ?array $cfg, array $s, ?array $v): array
             if ($col['key'] === 'external' && ((int) $s['absent'] & 1)) {
                 $row[] = ['t' => 'AB', 'c' => 'rs-low'];
             } elseif ($val === null) {
+                // only a blank External can be "not entered yet"; a blank Internal / Practical is simply not allotted (dash)
                 $row[] = $cfg['c'][$col['key']]['req'] ? ['t' => '', 'c' => 'rs-pending', 'n' => 'Not entered yet'] : ['t' => '', 'c' => 'rs-na'];
             } else {
                 $row[] = ['t' => rc_f($val), 'c' => ''];
@@ -518,8 +519,6 @@ function res_reason_text(string $code, array $cfg): string
             'p2_absent' => 'Absent in Phase II – not counted',
             'p1_pending' => 'Phase I not entered yet',
             'p2_pending' => 'Phase II not entered yet',
-            'p1_int_pending' => 'Phase I internal not entered yet',
-            'p2_int_pending' => 'Phase II internal not entered yet',
             default => '',
         };
     }
@@ -534,6 +533,7 @@ function res_reason_text(string $code, array $cfg): string
     }
     return match ($code) {
         'external_absent' => 'Absent',
+        'nothing_pending' => 'No marks entered yet',
         'total_below' => 'Below the overall pass mark (' . rc_f(rc_c($cfg['pass_pct'] ?? 0)) . '%)',
         default => '',
     };
@@ -644,22 +644,70 @@ function res_merge_subject(array $head, string $code, string $name, array $given
         } else {
             DB::insert('result_subjects', $db + ['result_id' => $rid, 'sort_order' => count($all) + 1]);
         }
-        // header from all stored rows
-        $rows = [];
-        foreach (DB::all('SELECT * FROM result_subjects WHERE result_id = ? ORDER BY sort_order', [$rid]) as $a) {
-            $v = res_row_view($a);
-            if ($v) {
-                $rows[] = ['total' => (float) $a['total'], '_max' => $v['calc']['max'] / 100, 'outcome' => $a['outcome'], 'cfg' => $a['cfg']];
-            } else {
-                $mx = res_max();
-                $m = $mx['external'] + ($a['internal'] !== null ? $mx['internal'] : 0) + ($a['practical'] !== null ? $mx['practical'] : 0);
-                $rows[] = ['total' => (float) $a['total'], '_max' => $m, 'outcome' => '', 'cfg' => null];
-            }
-        }
-        $hd = res_header(['status' => (int) ($res['status'] ?? 1)], $rows);
-        DB::update('results', ['total' => $hd['total'], 'max_total' => $hd['max_total'], 'percentage' => $hd['percentage'], 'grade' => $hd['grade'], 'outcome' => $hd['outcome'], 'updated_at' => now()], 'id = ?', [$rid]);
+        res_refresh_header($rid);
         return ['id' => $rid, 'created' => !$res, 'row' => $row];
     });
+}
+
+/** Recompute a result's header (total, maximum, percentage, grade, outcome) from its stored subject rows. */
+function res_refresh_header(int $rid): void
+{
+    $rows = [];
+    foreach (DB::all('SELECT * FROM result_subjects WHERE result_id = ? ORDER BY sort_order', [$rid]) as $a) {
+        $v = res_row_view($a);
+        if ($v) {
+            $rows[] = ['total' => (float) $a['total'], '_max' => $v['calc']['max'] / 100, 'outcome' => $a['outcome'], 'cfg' => $a['cfg']];
+        } else {
+            $mx = res_max();
+            $m = $mx['external'] + ($a['internal'] !== null ? $mx['internal'] : 0) + ($a['practical'] !== null ? $mx['practical'] : 0);
+            $rows[] = ['total' => (float) $a['total'], '_max' => $m, 'outcome' => '', 'cfg' => null];
+        }
+    }
+    $hd = res_header([], $rows);
+    DB::update('results', ['total' => $hd['total'], 'max_total' => $hd['max_total'], 'percentage' => $hd['percentage'], 'grade' => $hd['grade'], 'outcome' => $hd['outcome'], 'updated_at' => now()], 'id = ?', [$rid]);
+}
+
+/**
+ * Re-evaluate every saved scheme-marked subject with the current rules (used once by migration 9, when a blank Internal / Practical
+ * stopped making a subject "Awaited"). Only rows whose stored total, grade, outcome or IN actually change are written, and the
+ * header of each touched result is refreshed. Classic rows and the raw marks are never touched. @return int rows changed
+ */
+function res_recalc_scheme_rows(): int
+{
+    $changed = 0;
+    foreach (DB::all('SELECT DISTINCT result_id FROM result_subjects WHERE cfg IS NOT NULL') as $x) {
+        $rid = (int) $x['result_id'];
+        try {
+            $n = DB::tx(function () use ($rid) {
+                $n = 0;
+                foreach (DB::all('SELECT * FROM result_subjects WHERE result_id = ? AND cfg IS NOT NULL', [$rid]) as $a) {
+                    $v = res_row_view($a);
+                    if (!$v) {
+                        continue;
+                    }
+                    $c = $v['calc'];
+                    $upd = ['total' => rc_m($c['total']), 'grade' => $c['grade'], 'outcome' => $c['outcome']];
+                    if ($v['cfg']['kind'] === 'phased') {
+                        $upd['internal'] = $c['in'] === null ? null : rc_m($c['in']);
+                    }
+                    $same = abs((float) $a['total'] - $upd['total']) < 0.005 && (string) $a['grade'] === $upd['grade'] && (string) $a['outcome'] === $upd['outcome']
+                        && (!array_key_exists('internal', $upd) || (($a['internal'] === null) === ($upd['internal'] === null) && ($upd['internal'] === null || abs((float) $a['internal'] - $upd['internal']) < 0.005)));
+                    if (!$same) {
+                        DB::update('result_subjects', $upd, 'id = ?', [(int) $a['id']]);
+                        $n++;
+                    }
+                }
+                if ($n > 0) {
+                    res_refresh_header($rid);
+                }
+                return $n;
+            });
+            $changed += (int) $n;
+        } catch (Throwable $e) {
+            error_log(date('c') . ' res_recalc_scheme_rows result ' . $rid . ': ' . $e->getMessage());
+        }
+    }
+    return $changed;
 }
 
 /** CSV import in the plugin's format. @return array{added:int,updated:int,skipped:int,errors:string[]} */

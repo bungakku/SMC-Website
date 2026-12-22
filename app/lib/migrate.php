@@ -2,7 +2,7 @@
 declare(strict_types=1);
 
 /** Current schema version. Bump when install/schema.sql changes and add a step below. */
-const DB_VERSION = 8;
+const DB_VERSION = 9;
 
 /** Upgrades an older database in place (safe to run repeatedly). */
 function migrate_run(): void
@@ -94,6 +94,13 @@ function migrate_run(): void
         // a scheme subject whose External is not entered yet is stored as NULL (never as a confirmed zero)
         if (DB::val('SELECT IS_NULLABLE FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? AND COLUMN_NAME = ?', ['result_subjects', 'external']) === 'NO') {
             DB::exec('ALTER TABLE result_subjects MODIFY `external` DECIMAL(6,2) NULL DEFAULT 0');
+        }
+        // v9 (1.11.1): a blank Internal / Practical no longer makes a scheme subject "Awaited"; re-evaluate the saved scheme rows once
+        if ((int) setting('db_version', 0) < 9) {
+            $n = res_recalc_scheme_rows();
+            if ($n > 0) {
+                error_log(date('c') . " migrate v9: re-evaluated $n scheme subject row(s)");
+            }
         }
         if (setting('home_items', '') === '') {
             set_setting('home_items', '4');

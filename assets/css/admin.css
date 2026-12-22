@@ -234,6 +234,7 @@ dialog.picker::backdrop{background:rgba(20,10,12,.6)}
 .sheet-tbl .rs-fail{color:var(--err);font-weight:700}.sheet-tbl .rs-await{color:var(--warn);font-weight:700}.sheet-tbl .rs-low{color:var(--err);font-weight:700}
 .sheet-tbl .rs-withheld{background:#fdeeee}.sheet-tbl .rs-pending{background:#fff7e3}.rs-fail-t{color:var(--err)}
 @media print{.sidebar,.topbar,.skip,.filter-bar,.page-title .actions,.flash{display:none!important}.tbl-wrap{border:0}}
+.form.form-scheme{max-width:52rem}.form-scheme .tbl th,.form-scheme .tbl td{padding:.55rem .4rem}.form-scheme .tbl input[type=number]{width:4.6rem;max-width:100%}.form-scheme .tbl input:not([type=number]):not([type=checkbox]){width:7.5rem}
 .form.form-wide{max-width:74rem}.marks-enh .subj-cell{min-width:12rem}.marks-enh .subj-cell select{display:block;width:100%;max-width:none;margin-top:.4rem;font-size:.82rem}
 .marks-enh .marks-cell{min-width:21.5rem}.mk{flex-wrap:nowrap}.mk-l input{width:4.9rem}
 .tbl-wrap+.card,.tbl-wrap+form.card{margin-top:1.3rem}
