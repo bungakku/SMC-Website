@@ -25,4 +25,4 @@ Current Chrome, Edge, Firefox, Safari (iOS 15+). Uses `<dialog>`, `IntersectionO
 
 ## Third-party requests (only when videos are used)
 - Thumbnails from `i.ytimg.com` load on the home page when a YouTube video is added (replace with a custom cover image in Admin → YouTube videos to avoid it).
-- The player (`www.youtube-nocookie.com`) loads only after a visitor presses play. Both are allowed in the Content-Security-Policy (`app/bootstrap.php`); no other external host is used.
+- The player (`www.youtube-nocookie.com`, or `player.vimeo.com` for Vimeo videos) loads only after a visitor presses play. These hosts are allowed in the Content-Security-Policy (`app/bootstrap.php`, `frame-src`); no other external host is used. Vimeo videos need no thumbnail request (the post's Featured image or a neutral cover is shown).

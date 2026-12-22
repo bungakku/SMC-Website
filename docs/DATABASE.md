@@ -7,9 +7,9 @@ Created by the installer from `install/schema.sql` (utf8mb4, InnoDB).
 users, login_attempts, rate_limits, settings, pages, ticker_items, categories, posts, post_attachments, documents, media, albums, album_photos, banners, videos, messages, results, result_subjects, audit_log.
 
 ## Schema version & upgrades
-Current version: **5** (setting `db_version`). Appearance (1.3.0) uses only the `settings` table: key `appearance` (sparse JSON of changed values) and the legacy `color_primary` / `color_accent`. No schema change.
+Current version: **7** (setting `db_version`). Appearance (1.3.0) uses only the `settings` table: key `appearance` (sparse JSON of changed values) and the legacy `color_primary` / `color_accent`. No schema change.
 
-Version 2 adds `posts.event_date` and `posts.pinned`; version 3 adds the `videos` table; version 4 adds `users.username` (optional sign-in User ID); version 5 adds `pages.show_title` (1 = show the page heading, default); version 6 lets `result_subjects.internal` and `result_subjects.practical` be NULL (NULL = the subject has no such marks, 0 = scored zero; `external` stays NOT NULL). Editable texts (1.5.0) use only the `settings` table: key `labels` (sparse JSON of changed texts) plus the older `home_eyebrow`, `home_welcome_title`, `home_media_*`, `ticker_label`.
+Version 2 adds `posts.event_date` and `posts.pinned`; version 3 adds the `videos` table; version 4 adds `users.username` (optional sign-in User ID); version 5 adds `pages.show_title` (1 = show the page heading, default); version 7 adds `posts.video_url` (optional YouTube/Vimeo link, stored in canonical form); version 6 lets `result_subjects.internal` and `result_subjects.practical` be NULL (NULL = the subject has no such marks, 0 = scored zero; `external` stays NOT NULL). Editable texts (1.5.0) use only the `settings` table: key `labels` (sparse JSON of changed texts) plus the older `home_eyebrow`, `home_welcome_title`, `home_media_*`, `ticker_label`.
 Uploading a newer code version over an older install **upgrades the database automatically** on the next page load (safe, idempotent, logged to `storage/logs/error.log` only on failure). Take a backup first anyway.
 
 ## Time handling

@@ -7,6 +7,7 @@ $cols = [
 ];
 $href = fn(array $p): string => rtrim($newsBase, '/') . '/' . $p['slug'];
 $recent = time() - 7 * 86400;
+$uneven = count(array_unique(array_map(fn($c) => (int) ($c['n'] ?? 0), $feed))) > 1; // columns set to different counts: let each card keep its own height
 ?>
 <section class="section tint updates" id="updates" data-updates aria-labelledby="upd-h">
   <div class="container">
@@ -19,7 +20,7 @@ $recent = time() - 7 * 86400;
       <?php foreach ($cols as $k => $c): ?><button type="button" data-tab="<?= $k ?>" aria-controls="upd-<?= $k ?>" aria-pressed="false"><?= icon($c[1]) ?><?= e($c[3]) ?></button><?php endforeach; ?>
     </div>
 
-    <div class="upd-grid" data-reveal>
+    <div class="upd-grid<?= $uneven ? ' upd-uneven' : '' ?>" data-reveal>
     <?php foreach ($cols as $k => $c):
         $items = $feed[$k]['items'];
         $cat = $feed[$k]['cat'];
@@ -59,24 +60,26 @@ $recent = time() - 7 * 86400;
         <?php elseif ($k === 'news'): ?>
           <?php
           $fi = 0;
-          foreach ($items as $i => $p) { if (!empty($p['image'])) { $fi = $i; break; } }
+          foreach ($items as $i => $p) { if (!empty($p['image']) || post_video($p)) { $fi = $i; break; } }
           $first = $items[$fi]; unset($items[$fi]);
           $img = thumb_of($first['image'] ?? ''); $x = $first['excerpt'] ?: excerpt($first['body'], 120);
+          $fv = post_video($first);
           ?>
-          <article class="nw-feature">
+          <article class="nw-feature<?= $fv ? ' has-video' : '' ?>">
+            <?php if ($fv): /* the cover is a click-to-play video, so it sits outside the text link */ ?><div class="nw-vid"><?= video_facade($fv, $first['title'], $img) ?></div><?php endif; ?>
             <a href="<?= e($href($first)) ?>">
-              <?php if ($img): ?><span class="nw-img"><img src="<?= e(media_url($img)) ?>" alt="" loading="lazy" width="640" height="400"></span><?php endif; ?>
-              <time class="nw-date<?= $img ? '' : ' no-img' ?>" datetime="<?= e(date('c', strtotime($first['publish_at']))) ?>"><?= e(fmt_date($first['publish_at'])) ?></time>
+              <?php if ($img && !$fv): ?><span class="nw-img"><img src="<?= e(media_url($img)) ?>" alt="" loading="lazy" width="640" height="400"></span><?php endif; ?>
+              <time class="nw-date<?= ($img || $fv) ? '' : ' no-img' ?>" datetime="<?= e(date('c', strtotime($first['publish_at']))) ?>"><?= e(fmt_date($first['publish_at'])) ?></time>
               <h4><span class="ln"><?= e($first['title']) ?></span></h4>
               <?php if ($x): ?><p><?= e($x) ?></p><?php endif; ?>
             </a>
           </article>
           <?php if ($items): ?>
           <ul class="nw-list" role="list">
-            <?php foreach ($items as $p): $th = thumb_of($p['image'] ?? ''); ?>
+            <?php foreach ($items as $p): $th = thumb_of($p['image'] ?? ''); $pv = post_video($p); ?>
             <li>
               <a href="<?= e($href($p)) ?>">
-                <span class="th"><?php if ($th): ?><img src="<?= e(media_url($th)) ?>" alt="" loading="lazy" width="120" height="96"><?php else: ?><?= icon('news') ?><?php endif; ?></span>
+                <span class="th"><?php if ($th): ?><img src="<?= e(media_url($th)) ?>" alt="" loading="lazy" width="120" height="96"><?php else: ?><?= icon('news') ?><?php endif; ?><?php if ($pv): ?><span class="th-play" title="<?= e(lbl('updates.video')) ?>"><?= icon('play') ?><span class="sr-only"><?= e(lbl('updates.video')) ?>: </span></span><?php endif; ?></span>
                 <span class="nw-body"><span class="ln"><?= e($p['title']) ?></span><time class="nw-date" datetime="<?= e(date('c', strtotime($p['publish_at']))) ?>"><?= e(fmt_date($p['publish_at'])) ?></time></span>
               </a>
             </li>

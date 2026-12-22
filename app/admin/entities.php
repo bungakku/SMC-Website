@@ -170,7 +170,7 @@ return [
         'defaults' => ['status' => 'draft', 'publish_at' => date('Y-m-d H:i:s')],
         'intro' => 'Events, campus news and notices share this list. Pick the category to decide where a post appears on the home page. Posts can be saved as Draft, Published, or Scheduled.',
         'list' => [
-            ['title', 'Title', fn($r) => e($r['title']) . (!empty($r['pinned']) ? ' <span class="badge warn" title="Pinned to the top on the home page">Pinned</span>' : '')],
+            ['title', 'Title', fn($r) => e($r['title']) . (!empty($r['pinned']) ? ' <span class="badge warn" title="Pinned to the top on the home page">Pinned</span>' : '') . (!empty($r['video_url']) ? ' <span class="badge info" title="Has a video">Video</span>' : '')],
             ['category_id', 'Category', fn($r) => e((string) DB::val('SELECT name FROM categories WHERE id = ?', [$r['category_id']]))],
             ['publish_at', 'Date', 'date'],
             ['event_date', 'Event on', fn($r) => $r['event_date'] ? e(fmt_date($r['event_date'], 'd M Y, h:i A')) : '<span class="muted">—</span>'],
@@ -191,6 +191,7 @@ return [
             F('event_date', 'Event date & time (events only)', 'datetime', ['nullable' => 1, 'help' => 'Fill this for items in the Events category. The home page lists upcoming events by this date (oldest first). Leave blank for news and notices.']),
             F('pinned', 'Pin to the top of the home-page section', 'checkbox', ['help' => 'Use for important notices. Pinned items always appear first.']),
             F('image', 'Featured image', 'image', ['nullable' => 1]),
+            F('video_url', 'Video (optional)', 'video', ['nullable' => 1, 'help' => 'Paste a YouTube or Vimeo link (or its embed code). The video plays on the post page above the text and, for Campus News, inside the home-page card. The Featured image above becomes its cover picture (recommended for Vimeo).']),
             F('excerpt', 'Short summary (optional)', 'textarea', ['max' => 400, 'rows' => 3, 'nullable' => 1, 'help' => 'Shown on cards. If blank, the start of the post is used.']),
             F('body', 'Description / full text', 'richtext'),
         ],

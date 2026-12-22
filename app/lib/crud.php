@@ -124,6 +124,8 @@ function field_html(array $f, $v): string
             return '<div class="field">' . $lab . '<input type="password" id="' . $id . '" name="' . $n . '" autocomplete="new-password"' . $req . '>' . $help . '</div>';
         case 'color':
             return '<div class="field">' . $lab . '<input type="color" id="' . $id . '" name="' . $n . '" value="' . ($val ?: '#000000') . '">' . $help . '</div>';
+        case 'video':
+            return '<div class="field">' . $lab . '<input type="text" id="' . $id . '" name="' . $n . '" value="' . $val . '" maxlength="1200" placeholder="https://www.youtube.com/watch?v=…  or  https://vimeo.com/…" autocomplete="off" inputmode="url" spellcheck="false">' . $help . '</div>';
         case 'number':
             return '<div class="field">' . $lab . '<input type="number" id="' . $id . '" name="' . $n . '" value="' . $val . '"' . $req . (isset($f['min']) ? ' min="' . (int) $f['min'] . '"' : '') . (isset($f['max']) ? ' max="' . (int) $f['max'] . '"' : '') . ' step="' . e($f['step'] ?? '1') . '">' . $help . '</div>';
         default:
@@ -164,6 +166,13 @@ function crud_collect(array $fields, array $src, array $files = []): array
                 $val = map_embed_url((string) $raw);
                 if ($val === '' && trim((string) $raw) !== '') {
                     $err[] = "$label: this link cannot be shown on the page. In Google Maps choose Share → Embed a map → COPY HTML and paste the whole code here. (Short links such as maps.app.goo.gl cannot be embedded.)";
+                }
+                break;
+            case 'video':
+                $vid = video_parse((string) $raw);
+                $val = $vid ? $vid['url'] : mb_substr(trim((string) $raw), 0, 1200); // a refused link stays in the box so it can be corrected (nothing is saved while there is an error)
+                if (!$vid && trim((string) $raw) !== '') {
+                    $err[] = "$label: this is not a YouTube or Vimeo link. Paste the video's web address (for example https://www.youtube.com/watch?v=… or https://vimeo.com/123456789) or its embed code.";
                 }
                 break;
             case 'file':

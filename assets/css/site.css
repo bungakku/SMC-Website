@@ -541,7 +541,7 @@ main:not(:has(.cta))+.site-footer::before{content:"";position:absolute;left:0;ri
 
 /* ---- YouTube players ([youtube] shortcode + Media Block) */
 .yt-embed{position:relative;aspect-ratio:16/9;margin:1.6rem 0;border-radius:var(--r);overflow:hidden;background:#0b1020;box-shadow:var(--shadow)}
-.yt-embed iframe,.vid-stage iframe,.vid-play{position:absolute;inset:0;width:100%;height:100%;border:0;display:block}
+.yt-embed iframe,.vid-stage iframe,.nw-vid iframe,.vid-play{position:absolute;inset:0;width:100%;height:100%;border:0;display:block}
 .vid-play{color:#fff;overflow:hidden}
 .vid-play img{width:100%;height:100%;object-fit:cover;transition:transform .7s var(--ease)}
 .vid-play::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 50%,rgba(10,16,32,.5));pointer-events:none}
@@ -552,6 +552,22 @@ main:not(:has(.cta))+.site-footer::before{content:"";position:absolute;left:0;ri
 .vid-btn .i{width:42%;height:42%;margin-left:7%}
 .vid-play:hover .vid-btn{transform:translate(-50%,-50%) scale(1.09);background:#fff}
 @keyframes vidPulse{0%{transform:scale(1);opacity:.7}100%{transform:scale(1.65);opacity:0}}
+
+/* ---- Videos on posts (Campus News card, post page, news cards) */
+.vid-ph{position:absolute;inset:0;background:radial-gradient(120% 120% at 20% 10%,var(--primary) 0,var(--primary-d,#1b2542) 70%)}
+.post-video{margin:0 0 1.6rem}
+.nw-vid{position:relative;aspect-ratio:16/9;border-radius:var(--r);overflow:hidden;background:#0b1020}
+.nw-vid .vid-btn{width:clamp(2.8rem,14%,3.6rem)}
+.nw-feature.has-video .nw-date{margin-top:.8rem}
+.nw-list .th{position:relative}
+.th-play{position:absolute;right:.25rem;bottom:.25rem;width:1.35rem;height:1.35rem;border-radius:50%;background:var(--accent);color:#2b1d05;display:grid;place-items:center;box-shadow:0 2px 6px rgba(0,0,0,.35)}
+.th-play .i{width:.7rem;height:.7rem;margin-left:.08rem}
+.card-media{position:relative}
+.card-play{position:absolute;right:.7rem;bottom:.7rem;width:2.3rem;height:2.3rem;border-radius:50%;background:var(--accent);color:#2b1d05;display:grid;place-items:center;box-shadow:0 3px 10px rgba(0,0,0,.35)}
+.card-play .i{width:1.05rem;height:1.05rem;margin-left:.12rem}
+/* columns set to different counts keep their own height instead of stretching */
+.upd-grid.upd-uneven{align-items:start}
+.upd-grid li:nth-child(7){--n:6}.upd-grid li:nth-child(8){--n:7}.upd-grid li:nth-child(9){--n:8}.upd-grid li:nth-child(10){--n:9}
 
 /* ---- Media Block: photo carousel + video, two equal columns */
 .media-sec{padding-block:clamp(1.6rem,4vw,3rem)}

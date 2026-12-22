@@ -65,9 +65,10 @@ Site settings → Links & footer: paste the full link (https://…) for Facebook
 - Heading: Site settings → Home page → "Media block" (default "Photos & Videos"; type "Media Block" or anything else).
 - Both columns are equal width on desktop and stack on phones. If only one kind exists it is shown centred; with neither, the block is hidden.
 
-## YouTube in pages and posts
-- **Inside any page or post**: type `[youtube https://www.youtube.com/watch?v=XXXXXXXXXXX]` on its own line in the text.
-- Videos use the privacy-enhanced YouTube domain and load only when a visitor presses play.
+## YouTube and Vimeo in pages and posts
+- **Inside any page or post**: type `[youtube https://www.youtube.com/watch?v=XXXXXXXXXXX]`, `[vimeo https://vimeo.com/123456789]` or `[video LINK]` (either site) on its own line in the text.
+- **Campus News video**: see *News & posts* below – one video per post in the **Video** box.
+- Videos use the privacy-enhanced YouTube domain (Vimeo with Do-Not-Track on) and load only when a visitor presses play.
 - The "YouTube channel" button in the Media Block appears when the channel link is set in Site settings → Links & footer.
 
 ## User IDs
@@ -96,11 +97,12 @@ One section, three columns (tabs on phones). Everything comes from **News & post
 
 To add an **event**: News & posts → New → Category *Events* → set **Event date & time** (leave the time at 00:00 for an all-day event) → Publish.
 To make a notice **important**: tick **Pin to the top** (shows an *Important* tag and stays first).
-To change which category feeds a column, or how many items show (2–8): Site settings → Home page.
+To change which category feeds a column, or **how many items each column shows** (1–10, set separately for Events, Campus News and Notices): Site settings → Home page. If the numbers differ, each card simply keeps its own height.
+**Video in Campus News:** edit the post → paste a YouTube or Vimeo link (or its embed code) into **Video**. If it is the big feature entry, it plays inside the card; other entries show a small play badge and open the post, where the video plays above the text. Add a **Featured image** to choose the video's cover picture.
 If a column has nothing, it shows a friendly empty message; if all three are empty, the section is hidden.
 
 ## News & posts
-- Title, category, publish date, image, body, attachments (file or link).
+- Title, category, publish date, image, **video (YouTube or Vimeo link, optional)**, body, attachments (file or link).
 - Status: **Draft** (hidden) · **Published** · **Scheduled** (future date; appears automatically).
 - Optional **Event date** (events) and **Pin to top** (important notices).
 - `/news` lists everything with Load More + category filter; each column's *View all* opens that category.

@@ -3,10 +3,12 @@
 foreach ($posts as $p):
     $href = rtrim($newsBase, '/') . '/' . $p['slug'];
     $img = thumb_of($p['image'] ?? '');
+    $pv = post_video($p);
 ?>
 <article class="card post-card" data-reveal>
   <a class="card-media" href="<?= e($href) ?>" tabindex="-1" aria-hidden="true">
     <?php if ($img): ?><img src="<?= e(media_url($img)) ?>" alt="" loading="lazy" width="640" height="400"><?php else: ?><span class="card-ph"><?= icon('news') ?></span><?php endif; ?>
+    <?php if ($pv): ?><span class="card-play" title="<?= e(lbl('updates.video')) ?>"><?= icon('play') ?></span><?php endif; ?>
   </a>
   <div class="card-body">
     <p class="meta"><?php if (!empty($p['cat_name'])): ?><span class="chip"><?= e($p['cat_name']) ?></span><?php endif; ?><time datetime="<?= e(date('c', strtotime($p['publish_at']))) ?>"><?= e(fmt_date($p['publish_at'])) ?></time></p>

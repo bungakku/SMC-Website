@@ -558,15 +558,85 @@ function youtube_facade(string $id, string $title = 'Video', string $poster = ''
         . '<span class="vid-btn">' . icon('play') . '</span><span class="sr-only">Play video: ' . e($title) . '</span></a>';
 }
 
-/** Page/post body with [youtube LINK] shortcodes turned into click-to-load players. */
+/**
+ * Recognises a YouTube or Vimeo video from a web address (watch, youtu.be, shorts, embed, player.vimeo.com, unlisted-hash links)
+ * or from the whole <iframe> embed code. Returns ['p' => 'yt'|'vimeo', 'id' => …, 'h' => unlisted hash or '', 'url' => canonical link] or null.
+ */
+function video_parse(string $raw): ?array
+{
+    $raw = trim($raw);
+    if ($raw === '' || strlen($raw) > 1200) {
+        return null;
+    }
+    if (stripos($raw, '<iframe') !== false) {
+        if (!preg_match('~\ssrc\s*=\s*(["\'])(.*?)\1~is', $raw, $m)) {
+            return null;
+        }
+        $raw = trim(html_entity_decode($m[2], ENT_QUOTES | ENT_HTML5));
+    }
+    if (strpos($raw, '//') === 0) {
+        $raw = 'https:' . $raw;
+    }
+    if (preg_match('/^\d{6,12}$/', $raw)) {
+        return ['p' => 'vimeo', 'id' => $raw, 'h' => '', 'url' => 'https://vimeo.com/' . $raw];
+    }
+    $yt = youtube_id($raw);
+    if ($yt !== null) {
+        return ['p' => 'yt', 'id' => $yt, 'h' => '', 'url' => 'https://www.youtube.com/watch?v=' . $yt];
+    }
+    $p = parse_url($raw);
+    if (!$p || empty($p['host']) || !in_array(strtolower($p['scheme'] ?? ''), ['http', 'https'], true)) {
+        return null;
+    }
+    $host = strtolower(preg_replace('/^www\./i', '', $p['host']));
+    $path = (string) ($p['path'] ?? '');
+    parse_str((string) ($p['query'] ?? ''), $q);
+    $id = '';
+    $h = '';
+    if ($host === 'player.vimeo.com' && preg_match('~^/video/(\d{6,12})(?:/|$)~', $path, $m)) {
+        $id = $m[1];
+        $h = (string) ($q['h'] ?? '');
+    } elseif ($host === 'vimeo.com' && preg_match('~(?:^|/)(\d{6,12})(?:/([0-9a-f]{8,16}))?/?$~i', $path, $m)) {
+        $id = $m[1];
+        $h = (string) ($m[2] ?? ($q['h'] ?? ''));
+    }
+    if ($id === '') {
+        return null;
+    }
+    $h = preg_match('/^[0-9a-f]{8,16}$/i', $h) ? strtolower($h) : '';
+    return ['p' => 'vimeo', 'id' => $id, 'h' => $h, 'url' => 'https://vimeo.com/' . $id . ($h !== '' ? '/' . $h : '')];
+}
+
+/** Click-to-load poster for a parsed video (YouTube or Vimeo). $poster = a media path used as the cover picture (Vimeo has no cover without one). */
+function video_facade(array $v, string $title = 'Video', string $poster = ''): string
+{
+    if (($v['p'] ?? '') === 'yt') {
+        return youtube_facade($v['id'], $title, $poster);
+    }
+    $cover = $poster !== ''
+        ? '<img src="' . e(media_url($poster)) . '" alt="" loading="lazy" decoding="async" width="1280" height="720">'
+        : '<span class="vid-ph" aria-hidden="true"></span>';
+    return '<a class="vid-play vid-vimeo" href="' . e($v['url']) . '" target="_blank" rel="noopener noreferrer" data-vimeo="' . e($v['id']) . '"'
+        . ($v['h'] !== '' ? ' data-h="' . e($v['h']) . '"' : '') . ' data-title="' . e($title) . '">'
+        . $cover . '<span class="vid-btn">' . icon('play') . '</span><span class="sr-only">Play video: ' . e($title) . '</span></a>';
+}
+
+/** The video attached to a post (parsed), or null. */
+function post_video(array $post): ?array
+{
+    $u = trim((string) ($post['video_url'] ?? ''));
+    return $u !== '' ? video_parse($u) : null;
+}
+
+/** Page/post body with [youtube LINK], [vimeo LINK] and [video LINK] shortcodes turned into click-to-load players. */
 function body_html(?string $html): string
 {
     $html = (string) $html;
-    if (stripos($html, '[youtube') === false) {
+    if (!preg_match('/\[(?:youtube|vimeo|video)\b/i', $html)) {
         return $html;
     }
-    return (string) preg_replace_callback('#(?:<p[^>]*>\s*)?\[youtube\s+([^\]\s<]+)\s*\](?:\s*</p>)?#i', function (array $m): string {
-        $id = youtube_id(html_entity_decode($m[1], ENT_QUOTES | ENT_HTML5));
-        return $id ? '<div class="yt-embed">' . youtube_facade($id, 'Video') . '</div>' : $m[0];
+    return (string) preg_replace_callback('#(?:<p[^>]*>\s*)?\[(?:youtube|vimeo|video)\s+([^\]\s<]+)\s*\](?:\s*</p>)?#i', function (array $m): string {
+        $v = video_parse(html_entity_decode($m[1], ENT_QUOTES | ENT_HTML5));
+        return $v ? '<div class="yt-embed">' . video_facade($v, 'Video') . '</div>' : $m[0];
     }, $html);
 }

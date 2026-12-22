@@ -128,10 +128,19 @@ function site_home(): void
     render_page('templates/home', compact('page', 'banners', 'feed', 'videos', 'photos', 'docs'), $meta + ['is_home' => true]);
 }
 
+/** How many entries a home-page column shows (events | news | notices): own setting, else the old shared one, else 4; always 1-10. */
+function home_count(string $col): int
+{
+    $v = setting('home_items_' . $col, '');
+    if ($v === '' || !is_numeric($v)) {
+        $v = setting('home_items', '4');
+    }
+    return max(1, min(10, is_numeric($v) ? (int) $v : 4));
+}
+
 /** Posts for the home-page "Events, Campus News & Notices" section. */
 function home_feed(): array
 {
-    $n = max(2, min(8, (int) setting('home_items', 4)));
     $cats = DB::all('SELECT id, name, slug FROM categories ORDER BY sort_order, id');
     $find = function (string $key, array $slugs) use ($cats) {
         $want = (int) setting($key, 0);
@@ -159,6 +168,7 @@ function home_feed(): array
     $out = [];
     $today = strtotime('today');
     foreach ($defs as $k => [$key, $slugs]) {
+        $n = home_count($k);
         $cat = $find($key, $slugs);
         $items = [];
         if ($cat) {
@@ -182,7 +192,7 @@ function home_feed(): array
             });
             $items = array_slice($items, 0, $n);
         }
-        $out[$k] = ['cat' => $cat, 'items' => $items];
+        $out[$k] = ['cat' => $cat, 'items' => $items, 'n' => $n];
     }
     return $out;
 }

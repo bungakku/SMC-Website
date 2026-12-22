@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.9.0 – Card counts per column + videos in Campus News
+- **How many entries each home-page column shows** – three separate boxes under **Site settings → Home page**: *Upcoming Events*, *Campus News* and *Notices – how many to show* (1 to 10 each, default 4). They replace the single shared "items per column" box. An upgraded site starts with its old shared number in all three boxes; blank = default. Values outside 1–10 are corrected on Save.
+- **Layout with unequal counts:** when the three numbers are equal the cards stay equal in height exactly as before; when they differ, each card keeps its own height (no empty space under a short list). One Campus News entry shows just the feature; up to ten show the feature plus a list. Phones keep the Events / News / Notices tabs.
+- **Video on any post (Campus News):** new optional **Video** box on **News & posts → New / Edit** (after Featured image). Paste a **YouTube or Vimeo link** (watch, youtu.be, shorts, embed, player.vimeo.com, unlisted-video links) **or the whole embed code**; it is checked, stored as a plain link and an unrecognised link is refused with a message (what you typed stays in the box).
+  - **Home page:** if the feature entry of the Campus News column has a video, its cover plays **inside the card** (16:9, click to play); list entries with a video get a small play badge. The title, date and summary link to the post as before.
+  - **Post page:** the video sits above the text, in place of the big picture. **News list:** cards of posts with a video carry a play badge. Admin list: *Video* tag.
+  - **Cover picture:** the post's Featured image (recommended, especially for Vimeo, which has no automatic cover); otherwise YouTube's own thumbnail; otherwise a neutral cover with the play button.
+  - Players load **only after a click** (YouTube privacy domain; Vimeo with Do-Not-Track on). Nothing else loads from YouTube/Vimeo on the page.
+  - In the text of any page or post you can also type `[vimeo LINK]` or `[video LINK]` (YouTube or Vimeo); `[youtube LINK]` works as before.
+  - New wording item under **Texts & labels → Home page – Events, News & Notices**: "Video" marker (tooltip / screen-reader text on the play badge).
+- **Database:** `posts.video_url` (version 7) – added automatically on the first page load after uploading the files. Content-Security-Policy: `https://player.vimeo.com` added to `frame-src` (no other change).
+- Includes everything in 1.8.0.
+
 ## 1.8.0 – Import from Word (.docx)
 - **Where:** Admin → **Pages & menu** and **News & posts** → *New / Edit* – a box **Import from Word** above the form (next to the Sample text generator; click to open). Not shown for albums, banners, videos or documents (they have no text box).
 - **What it does:** choose a `.docx` file → a **preview** appears → press **Insert into the text box**. Kept: headings, bold / italic / underline, bullet and numbered lists, tables, web and e-mail links, pictures (with their Word description as alt text), footnotes as plain text. Word *Title* style → page title; *Heading 1* → H2, *Heading 2* → H3, *Heading 3–6* → H4 (the page's own title is the only H1). Page-internal links (contents list) and `javascript:` links are dropped.

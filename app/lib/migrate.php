@@ -2,7 +2,7 @@
 declare(strict_types=1);
 
 /** Current schema version. Bump when install/schema.sql changes and add a step below. */
-const DB_VERSION = 6;
+const DB_VERSION = 7;
 
 /** Upgrades an older database in place (safe to run repeatedly). */
 function migrate_run(): void
@@ -46,6 +46,10 @@ function migrate_run(): void
             if (DB::val('SELECT IS_NULLABLE FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? AND COLUMN_NAME = ?', ['result_subjects', $col]) === 'NO') {
                 DB::exec('ALTER TABLE result_subjects MODIFY `' . $col . '` DECIMAL(6,2) NULL DEFAULT NULL');
             }
+        }
+        // v7: optional YouTube / Vimeo video on a post (shown in the Campus News card and on the post page)
+        if (!$has('video_url')) {
+            DB::exec('ALTER TABLE posts ADD COLUMN video_url VARCHAR(300) NULL AFTER pinned');
         }
         if (setting('home_items', '') === '') {
             set_setting('home_items', '4');

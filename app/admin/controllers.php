@@ -115,10 +115,12 @@ function settings_schema(): array
             F('hero_emblem', 'Soft emblem watermark on the home banner, inner-page title banners (when used) and footer band', 'select', ['options' => ['1' => 'Show', '0' => 'Hide'], 'help' => 'Uses the logo above. Hide it if your banner photos are busy.']),
             F('home_eyebrow', 'Welcome section – small heading', 'text', ['max' => 40, 'help' => 'Default: Welcome']),
             F('home_welcome_title', 'Welcome section – heading', 'text', ['max' => 150, 'help' => 'Default: the Home page title. The text itself is edited in Pages → Home.']),
-            F('home_items', 'Events / News / Notices – items per column', 'number', ['min' => 2, 'max' => 8, 'help' => '2 to 8 (default 4).']),
-            F('home_cat_events', 'Events column shows category', 'select', ['options' => $catOpts]),
+            F('home_cat_events', 'Upcoming Events column shows category', 'select', ['options' => $catOpts]),
+            F('home_items_events', 'Upcoming Events – how many to show', 'number', ['min' => 1, 'max' => 10, 'help' => '1 to 10 (default 4). Upcoming events come first, then the most recent past ones.']),
             F('home_cat_news', 'Campus News column shows category', 'select', ['options' => $catOpts]),
+            F('home_items_news', 'Campus News – how many to show', 'number', ['min' => 1, 'max' => 10, 'help' => '1 to 10 (default 4). The first one is shown large, the rest as a list.']),
             F('home_cat_notices', 'Notices column shows category', 'select', ['options' => $catOpts]),
+            F('home_items_notices', 'Notices – how many to show', 'number', ['min' => 1, 'max' => 10, 'help' => '1 to 10 (default 4). Each column has its own number.']),
             F('home_media_eyebrow', 'Media block – small heading', 'text', ['max' => 40, 'help' => 'Default: Moments']),
             F('home_media_title', 'Media block – heading', 'text', ['max' => 100, 'help' => 'Default: Photos & Videos. The block shows the latest 8 photos (Photo gallery) beside your YouTube videos.']),
             F('quick_links', 'Quick-link cards under the banner', 'pairs', ['help' => 'Up to 6. If empty, News, Results, Gallery and Contact are used.']),
@@ -159,6 +161,12 @@ function admin_settings(): void
     if (is_post()) {
         csrf_check();
         [$data, $errors] = crud_collect($flat, $_POST);
+        foreach (['events', 'news', 'notices'] as $c) { // how many entries each home-page column shows: whole number 1-10, blank = default
+            $k = 'home_items_' . $c;
+            if (isset($data[$k]) && $data[$k] !== '') {
+                $data[$k] = max(1, min(10, (int) $data[$k]));
+            }
+        }
         if (!$errors) {
             foreach ($data as $k => $v) {
                 set_setting($k, (string) ($v ?? ''));
@@ -168,7 +176,13 @@ function admin_settings(): void
             redirect('admin/settings');
         }
     }
-    admin_page('admin/settings', ['schema' => $schema, 'vals' => settings_all(true), 'errors' => $errors], 'Settings');
+    $vals = settings_all(true);
+    foreach (['events', 'news', 'notices'] as $c) { // sites upgraded from before 1.9.0 still hold one shared number: show it in all three boxes
+        if (($vals['home_items_' . $c] ?? '') === '') {
+            $vals['home_items_' . $c] = (string) home_count($c);
+        }
+    }
+    admin_page('admin/settings', ['schema' => $schema, 'vals' => $vals, 'errors' => $errors], 'Settings');
 }
 
 // ============================ messages ============================

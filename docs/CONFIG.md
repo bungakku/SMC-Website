@@ -14,7 +14,7 @@ Errors are logged to `storage/logs/error.log`.
 
 ## Admin → Site settings
 - General: school name, tagline, motto, logo, favicon (default: built-in emblem), SEO description, default share image (default: emblem card).
-- Home page: emblem watermark show/hide, welcome heading texts, quick-link cards, Events/News/Notices section (items per column 2–8, and which category feeds each column).
+- Home page: emblem watermark show/hide, welcome heading texts, quick-link cards, Events/News/Notices section (how many entries each column shows – 1 to 10, set separately for Events, Campus News and Notices – and which category feeds each column).
 - Ticker: label, scroll speed (20–200 px/s, default 60).
 - Contact: address, phone, public email, office hours, contact-form recipient, Google Maps embed link, Facebook/Instagram/YouTube.
 - Footer: description, useful/external links (e.g. NBSE), copyright text.

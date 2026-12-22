@@ -256,12 +256,24 @@
     stage.textContent = '';
     stage.appendChild(f);
   }
+  // ---- Vimeo: same click-to-load idea (player.vimeo.com, Do-Not-Track on); unlisted videos carry their hash
+  function vimeoLoad(stage, id, hash, title) {
+    if (!/^\d{6,12}$/.test(id) || (hash && !/^[0-9a-f]{8,16}$/i.test(hash))) return;
+    var f = document.createElement('iframe');
+    f.src = 'https://player.vimeo.com/video/' + id + '?' + (hash ? 'h=' + hash + '&' : '') + 'autoplay=1&dnt=1&playsinline=1';
+    f.title = title || 'Video';
+    f.allow = 'autoplay; fullscreen; picture-in-picture; clipboard-write';
+    f.referrerPolicy = 'strict-origin-when-cross-origin';
+    stage.textContent = '';
+    stage.appendChild(f);
+  }
   document.addEventListener('click', function (e) {
     if (e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || !e.target.closest) return;
-    var a = e.target.closest('a.vid-play[data-yt]');
+    var a = e.target.closest('a.vid-play[data-yt], a.vid-play[data-vimeo]');
     if (!a || !a.parentNode) return;
     e.preventDefault();
-    ytLoad(a.parentNode, a.getAttribute('data-yt'), a.getAttribute('data-title'));
+    if (a.hasAttribute('data-vimeo')) vimeoLoad(a.parentNode, a.getAttribute('data-vimeo'), a.getAttribute('data-h') || '', a.getAttribute('data-title'));
+    else ytLoad(a.parentNode, a.getAttribute('data-yt'), a.getAttribute('data-title'));
   });
   // thumbnail fallback (hq720 is missing for some older videos)
   function ytThumbFix(img) {

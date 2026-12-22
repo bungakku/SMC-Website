@@ -75,6 +75,7 @@ function label_defs(): array
         'updates.tag_imp'     => $a('updates', 'Tag on a pinned (important) post', 'Important', ['max' => 20]),
         'updates.tag_new'     => $a('updates', 'Tag on a notice from the last 7 days', 'New', ['max' => 20]),
         'updates.att_one'     => $a('updates', 'Attachment count – one file', '{n} attachment', ['max' => 40, 'tok' => '{n} = the number']),
+        'updates.video'       => $a('updates', 'Marker (screen readers / tooltip) on a Campus News item that has a video', 'Video', ['max' => 20]),
         'updates.att_many'    => $a('updates', 'Attachment count – several files', '{n} attachments', ['max' => 40, 'tok' => '{n} = the number']),
 
         // ---- news & posts
