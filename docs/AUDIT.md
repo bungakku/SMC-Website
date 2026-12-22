@@ -1,0 +1,48 @@
+# Audit report – v1.2.4
+
+Scope: security, PHP 8.1–8.4 compatibility, accessibility (WCAG 2.1 AA via axe-core), SEO, performance, deployment hygiene.
+Method: full code review of auth/CSRF/CRUD/upload/sanitiser/results/backup code, 185+ automated attack and regression checks (XSS, SQLi, CSRF, role matrix, uploads, path traversal, session handling, hostile input), axe-core on all public and admin pages at desktop and phone widths, SEO/metadata checks, layout-shift and keyboard-focus checks.
+
+## Result
+No critical or high-severity flaw found. No SQL injection, stored/reflected XSS, CSRF bypass, privilege escalation, file-upload execution or path traversal reproduced. Medium/low issues found were fixed (below).
+
+## Fixed in 1.2.4
+| # | Severity | Finding | Fix |
+|---|---|---|---|
+| 1 | Medium | `?cat[]=x` (array instead of text) caused HTTP 500 on public pages; same class possible in POST fields | Arrays dropped from `$_GET`; every sanitiser/collector returns empty for arrays; contact fields scalar-guarded |
+| 2 | Medium | Host header was trusted for sitemap/canonical/mail links (host-spoofing / poisoned links) | `site_origin()`; optional fixed `site_url` in config; Host sanitised otherwise |
+| 3 | Medium | Login timing differed for unknown vs known user (account enumeration) | Dummy Argon2id verify for unknown users |
+| 4 | Low | CSP lacked `object-src 'none'`; no COOP; no HSTS | Added; HSTS only when served over HTTPS |
+| 5 | Low | Admin, marksheet and result pages cacheable by browsers/proxies | `Cache-Control: no-store` |
+| 6 | Low | Backup file names predictable | Random 8-hex suffix; download pattern tightened |
+| 7 | Low | Sessions not expired server-side; rate-limit table grew forever | `gc_maxlifetime` 2 h; random purge of old rows |
+| 8 | Low | Contact form could be flooded from many IPs | Global cap 120/hour plus per-IP limits; mail From uses site domain |
+| 9 | Low | Huge-dimension image upload could exhaust memory | Pixel/memory check with friendly message |
+| 10 | Low | Client IP behind proxy would be the proxy's | Optional `trusted_proxy` config |
+| 11 | Low | `config.php`/`cron-backup.php` protected only via mod_rewrite | Second layer with `FilesMatch` |
+| 12 | A11y | Logo link name ≠ visible text; news cards skipped heading level; editor buttons; 404 contrast | Fixed |
+
+## Accepted / residual risks
+- `img-src` allows `https:` so editors can paste external image links; scripts/styles/frames stay locked to self (+ YouTube no-cookie for videos). Tighten later if external images are never used.
+- Demo (Lorem Ipsum) content contains `<h3>` right after the page title on some pages; replace with real content and use H2 first.
+- Whether `.htaccess` is honoured, PHP execution inside `uploads/`, and HTTPS/HSTS can only be proven on the live server → use **Admin → System check → Run live security test**.
+- Login throttling is per account name and per IP; behind a proxy set `trusted_proxy`.
+- Single-owner design: any "admin" can do everything; give editors/results officers the lower roles.
+
+## Manual checks on Hostinger (once, after go-live)
+From your own computer, each must show an error page (403/404), never code or text:
+```
+https://YOURDOMAIN/config.php
+https://YOURDOMAIN/app/bootstrap.php
+https://YOURDOMAIN/storage/logs/error.log
+https://YOURDOMAIN/storage/backups/
+https://YOURDOMAIN/docs/INSTALL.md
+https://YOURDOMAIN/cron-backup.php
+https://YOURDOMAIN/uploads/
+https://YOURDOMAIN/install/        (must be gone)
+```
+Then: http:// address redirects to https://; padlock shows; Admin → System check shows no **Fix**.
+
+## Test evidence (local, PHP 8.3, MariaDB)
+Security 189 · Admin 95 · Brand 36 · Media 39 · User-ID 36 · Upgrade 15 · SEO all pass · axe: 0 violations on public and admin pages except demo-content heading order · CLS 0.002–0.005 · home ≈ 365 KB, CSS 53 KB, JS 18 KB.
+PHP 8.4: static scan clean (no deprecated implicit-nullable params, `${}` interpolation, dynamic props, or removed functions); not run on 8.4 locally.

@@ -74,7 +74,8 @@ function auth_login(string $login, string $pw, ?string &$err = null): bool
     }
     // A User ID can never contain "@", so it cannot collide with an email.
     $u = DB::one('SELECT * FROM users WHERE (email = ? OR username = ?) AND active = 1', [$email, $email]);
-    $hash = $u['password_hash'] ?? '$2y$10$abcdefghijklmnopqrstuuWQ3h8q0d1e3y2Zk9c2xk0eE7m6s8W5K';
+    // Unknown user: still do one real hash so response time does not reveal whether the ID exists.
+    $hash = $u['password_hash'] ?? password_hash_new('timing-equaliser');
     $ok = password_verify($pw, $hash) && $u;
     if (!$ok) {
         DB::insert('login_attempts', ['ip' => $ip, 'email' => $email, 'at' => now()]);

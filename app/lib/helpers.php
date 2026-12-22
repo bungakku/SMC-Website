@@ -17,12 +17,27 @@ function asset(string $p): string
     return url('assets/' . $p) . '?v=' . (is_file($f) ? filemtime($f) : 1);
 }
 
+function is_https(): bool
+{
+    return (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') || ($_SERVER['SERVER_PORT'] ?? '') == 443
+        || (($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https');
+}
+
+/** Site origin (scheme://host). Uses config 'site_url' when set, which prevents Host-header poisoning of canonical URLs. */
+function site_origin(): string
+{
+    global $CONFIG;
+    $fixed = rtrim((string) ($CONFIG['site_url'] ?? ''), '/');
+    if ($fixed !== '' && preg_match('#^https?://[a-z0-9.\-]+(:\d+)?$#i', $fixed)) {
+        return $fixed;
+    }
+    $host = preg_replace('/[^a-z0-9.\-:\[\]]/i', '', $_SERVER['HTTP_HOST'] ?? 'localhost');
+    return (is_https() ? 'https' : 'http') . '://' . $host;
+}
+
 function abs_url(string $path = ''): string
 {
-    $https = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') || ($_SERVER['SERVER_PORT'] ?? '') == 443
-        || (($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https');
-    $host = preg_replace('/[^a-z0-9.\-:\[\]]/i', '', $_SERVER['HTTP_HOST'] ?? 'localhost');
-    return ($https ? 'https' : 'http') . '://' . $host . url($path);
+    return site_origin() . url($path);
 }
 
 function media_url(?string $p): string
@@ -81,7 +96,19 @@ function json_out($data, int $code = 200): never
 
 function client_ip(): string
 {
-    return substr((string) ($_SERVER['REMOTE_ADDR'] ?? ''), 0, 45);
+    global $CONFIG;
+    $ip = (string) ($_SERVER['REMOTE_ADDR'] ?? '');
+    // Only behind a CDN/proxy you control: set 'trusted_proxy' => true in config.php.
+    if (!empty($CONFIG['trusted_proxy'])) {
+        foreach (['HTTP_CF_CONNECTING_IP', 'HTTP_X_FORWARDED_FOR'] as $h) {
+            $v = trim(explode(',', (string) ($_SERVER[$h] ?? ''))[0]);
+            if ($v !== '' && filter_var($v, FILTER_VALIDATE_IP)) {
+                $ip = $v;
+                break;
+            }
+        }
+    }
+    return substr($ip, 0, 45);
 }
 
 // ---- settings -------------------------------------------------------------
@@ -125,6 +152,9 @@ function session_boot(): void
     session_name('smcsid');
     session_set_cookie_params(['lifetime' => 0, 'path' => BASE ?: '/', 'secure' => $https, 'httponly' => true, 'samesite' => 'Lax']);
     ini_set('session.use_strict_mode', '1');
+    ini_set('session.gc_maxlifetime', '7200');   // matches the 2-hour admin idle timeout
+    ini_set('session.gc_probability', '1');
+    ini_set('session.gc_divisor', '100');
     ini_set('session.use_only_cookies', '1');
     session_save_path(is_writable(STORAGE . '/sessions') ? STORAGE . '/sessions' : (string) session_save_path());
     session_start();
@@ -174,6 +204,9 @@ function rate_limited(string $key, int $max, int $window): bool
 {
     $k = hash('sha256', $key);
     $t = time();
+    if (random_int(1, 200) === 1) {   // occasional clean-up of expired counters
+        DB::exec('DELETE FROM rate_limits WHERE reset_at < ?', [$t - 86400]);
+    }
     $row = DB::one('SELECT hits, reset_at FROM rate_limits WHERE rkey = ?', [$k]);
     if (!$row || (int) $row['reset_at'] < $t) {
         DB::exec('REPLACE INTO rate_limits (rkey, hits, reset_at) VALUES (?, 1, ?)', [$k, $t + $window]);

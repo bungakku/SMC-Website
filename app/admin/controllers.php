@@ -193,6 +193,20 @@ function admin_message_delete(string $id): void
 }
 
 // ============================ backups ============================
+function admin_system(): void
+{
+    require_perm('settings');
+    $probe = false;
+    if (is_post()) {
+        csrf_check();
+        $probe = true;
+        @set_time_limit(90);
+        audit('system check');
+    }
+    $groups = syscheck_run($probe);
+    admin_page('admin/system', ['groups' => $groups, 'probed' => $probe], 'System check');
+}
+
 function admin_backup(): void
 {
     require_perm('backup');
@@ -214,7 +228,7 @@ function admin_backup(): void
 function admin_backup_download(string $file): void
 {
     require_perm('backup');
-    if (!preg_match('/^backup-\d{8}-\d{6}\.sql(\.gz)?$/', $file) || !is_file(STORAGE . '/backups/' . $file)) {
+    if (!preg_match('/^backup-\d{8}-\d{6}(-[a-f0-9]{8})?\.sql(\.gz)?$/', $file) || !is_file(STORAGE . '/backups/' . $file)) {
         abort(404);
     }
     audit('backup download', $file);

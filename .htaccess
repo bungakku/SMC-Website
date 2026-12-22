@@ -22,6 +22,11 @@ DirectoryIndex index.php
   Require all denied
 </FilesMatch>
 
+# Second layer (works even if mod_rewrite rules are ignored)
+<FilesMatch "^(config(\.sample)?|cron-backup)\.php$">
+  Require all denied
+</FilesMatch>
+
 <IfModule mod_headers.c>
   Header always set X-Content-Type-Options "nosniff"
   <FilesMatch "\.(css|js|woff2|jpg|jpeg|png|webp|gif|svg|ico)$">

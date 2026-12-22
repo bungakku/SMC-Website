@@ -175,7 +175,7 @@
     ];
     btns.forEach(function (d) {
       if (d === '|') { var s = document.createElement('span'); s.className = 'sep'; bar.appendChild(s); return; }
-      var b = document.createElement('button'); b.type = 'button'; b.textContent = d[0]; b.title = d[1]; b.setAttribute('aria-label', d[1]);
+      var b = document.createElement('button'); b.type = 'button'; b.textContent = d[0]; b.title = d[1]; var vt = d[0].replace(/[^A-Za-z0-9 ]/g, '').trim().toLowerCase(); b.setAttribute('aria-label', vt && d[1].toLowerCase().indexOf(vt) < 0 ? d[0] + ' – ' + d[1] : d[1]);
       b.addEventListener('mousedown', function (e) { e.preventDefault(); }); b.addEventListener('click', function () { d[2](b); }); bar.appendChild(b);
     });
     var sync = function () { ta.value = src ? ta.value : area.innerHTML; };

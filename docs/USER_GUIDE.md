@@ -76,6 +76,9 @@ Home banners → image, optional heading / sub-heading, optional button text + l
 - Bulk: Import / export → download template → fill → upload CSV. Same Roll+Class+Term+Year updates the row.
 - Public search: Roll No + Class + Term + Year. Marksheet is printable.
 
+## System check
+Admin → **System check** (administrators). The first table is instant. **Run live security test** also requests sensitive addresses (config file, source code, logs, backups, uploads) from outside to prove they are blocked on your hosting. Run it after the first upload, after every update, and after changing hosting settings. Anything marked **Fix** needs action; **Check** is advice.
+
 ## Backups
 Admin → Backups → Create. Download and keep safe. Also copy `uploads/` folder now and then.
 

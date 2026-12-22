@@ -279,6 +279,7 @@ function site_results(array $page, string $method): void
         }
         $subs = DB::all('SELECT * FROM result_subjects WHERE result_id = ? ORDER BY sort_order', [$id]);
         header('X-Robots-Tag: noindex, nofollow');
+        header('Cache-Control: private, no-store');
         view('templates/marksheet', ['r' => $r, 'subs' => $subs, 'mx' => res_max()]);
         return;
     }
@@ -299,6 +300,9 @@ function site_results(array $page, string $method): void
             }
         }
     }
+    if ($found) {
+        header('Cache-Control: private, no-store');
+    }
     $subs = $found ? DB::all('SELECT * FROM result_subjects WHERE result_id = ? ORDER BY sort_order', [$found['id']]) : [];
     $meta = page_meta($page);
     if ($searched) {
@@ -316,7 +320,8 @@ function site_contact(array $page, string $method): void
     if ($method === 'POST') {
         csrf_check();
         foreach ($old as $k => $_) {
-            $old[$k] = $k === 'message' ? mb_substr(trim((string) ($_POST[$k] ?? '')), 0, 3000) : clean_text($_POST[$k] ?? '', $k === 'email' ? 190 : 200);
+            $in = $_POST[$k] ?? '';
+            $old[$k] = $k === 'message' ? mb_substr(trim(is_scalar($in) ? (string) $in : ''), 0, 3000) : clean_text($in, $k === 'email' ? 190 : 200);
         }
         $tooFast = time() - (int) ($_SESSION['ct'] ?? 0) < 3;
         if (!empty($_POST['website']) || $tooFast) {
@@ -332,7 +337,7 @@ function site_contact(array $page, string $method): void
         if (mb_strlen($old['message']) < 10) {
             $errors[] = 'Please write a message (at least 10 characters).';
         }
-        if (!$errors && rate_limited('contact:' . client_ip(), 5, 3600)) {
+        if (!$errors && (rate_limited('contact:' . client_ip(), 5, 3600) || rate_limited('contact:all', 120, 3600))) {
             $errors[] = 'You have sent several messages recently. Please try again later.';
         }
         if (!$errors) {
@@ -341,7 +346,7 @@ function site_contact(array $page, string $method): void
             if ($to !== '' && filter_var($to, FILTER_VALIDATE_EMAIL)) {
                 $subject = '[' . setting('site_name') . '] ' . ($old['subject'] ?: 'New contact message');
                 $body = "Name: {$old['name']}\nEmail: {$old['email']}\nPhone: {$old['phone']}\n\n{$old['message']}";
-                $from = 'noreply@' . preg_replace('/^www\./', '', (string) preg_replace('/:\d+$/', '', $_SERVER['HTTP_HOST'] ?? 'localhost'));
+                $from = 'noreply@' . preg_replace('/^www\./', '', (string) preg_replace('/:\d+$/', '', (string) parse_url(site_origin(), PHP_URL_HOST)));
                 @mail($to, preg_replace('/[\r\n]+/', ' ', mb_encode_mimeheader($subject)), $body, 'From: ' . $from . "\r\nReply-To: " . str_replace(["\r", "\n"], '', $old['email']) . "\r\nContent-Type: text/plain; charset=UTF-8");
             }
             flash('Thank you. Your message has been received.');

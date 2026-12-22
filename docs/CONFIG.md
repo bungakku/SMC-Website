@@ -7,6 +7,8 @@
 | timezone | PHP + MySQL zone, default `Asia/Kolkata` |
 | secret | random key signing marksheet links |
 | debug | `true` shows errors (keep `false` in production) |
+| site_url | optional, e.g. `'https://smc.example.org'` (no trailing slash). Fixes the public address used in sitemap, canonical/share links and e-mails. Recommended once the domain is final |
+| trusted_proxy | optional, `true` only if the site sits behind Cloudflare or another proxy (so visitor IPs for rate limits are read from `CF-Connecting-IP` / `X-Forwarded-For`). Leave unset on plain Hostinger |
 
 Errors are logged to `storage/logs/error.log`.
 

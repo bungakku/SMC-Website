@@ -5,12 +5,12 @@ define('ROOT', dirname(__DIR__));
 define('APP', __DIR__);
 define('UPLOAD_DIR', ROOT . '/uploads');
 define('STORAGE', ROOT . '/storage');
-const APP_VERSION = '1.2.3';
+const APP_VERSION = '1.2.4';
 
 $CONFIG = is_file(ROOT . '/config.php') ? require ROOT . '/config.php' : null;
 define('BASE', rtrim(str_replace('\\', '/', dirname($_SERVER['SCRIPT_NAME'] ?? '/')), '/'));
 
-foreach (['helpers', 'db', 'auth', 'sanitize', 'upload', 'crud', 'results', 'backup', 'migrate'] as $lib) {
+foreach (['helpers', 'db', 'auth', 'sanitize', 'upload', 'crud', 'results', 'backup', 'migrate', 'syscheck'] as $lib) {
     require APP . '/lib/' . $lib . '.php';
 }
 
@@ -51,4 +51,17 @@ header('X-Content-Type-Options: nosniff');
 header('X-Frame-Options: SAMEORIGIN');
 header('Referrer-Policy: strict-origin-when-cross-origin');
 header('Permissions-Policy: camera=(), microphone=(), geolocation=()');
-header("Content-Security-Policy: default-src 'self'; img-src 'self' data: https:; style-src 'self' 'unsafe-inline'; script-src 'self' 'nonce-" . CSP_NONCE . "'; font-src 'self'; frame-src https://www.google.com https://maps.google.com https://www.youtube-nocookie.com; frame-ancestors 'self'; base-uri 'self'; form-action 'self'");
+header('Cross-Origin-Opener-Policy: same-origin');
+if (is_https() && !$debug) {
+    header('Strict-Transport-Security: max-age=15552000');
+}
+if (str_starts_with(request_path(), 'admin')) {
+    header('Cache-Control: no-store, max-age=0');
+    header('Pragma: no-cache');
+}
+foreach ($_GET as $k => $v) {   // query strings are always scalar here; ?x[]=y would otherwise raise type errors
+    if (is_array($v)) {
+        unset($_GET[$k]);
+    }
+}
+header("Content-Security-Policy: default-src 'self'; object-src 'none'; img-src 'self' data: https:; style-src 'self' 'unsafe-inline'; script-src 'self' 'nonce-" . CSP_NONCE . "'; font-src 'self'; frame-src https://www.google.com https://maps.google.com https://www.youtube-nocookie.com; frame-ancestors 'self'; base-uri 'self'; form-action 'self'");

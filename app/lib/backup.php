@@ -9,7 +9,7 @@ function backup_create(): string
         mkdir($dir, 0755, true);
     }
     $gz = function_exists('gzopen');
-    $path = $dir . '/backup-' . date('Ymd-His') . '.sql' . ($gz ? '.gz' : '');
+    $path = $dir . '/backup-' . date('Ymd-His') . '-' . bin2hex(random_bytes(4)) . '.sql' . ($gz ? '.gz' : '');
     $fh = $gz ? gzopen($path, 'wb9') : fopen($path, 'wb');
     if (!$fh) {
         throw new RuntimeException('Cannot write the backup file.');

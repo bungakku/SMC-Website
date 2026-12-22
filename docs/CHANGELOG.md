@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.2.4 – Audit release
+Full security, PHP 8.4, accessibility, SEO and performance audit. Details: `docs/AUDIT.md`. No database change (still version 4).
+- **New: Admin → System check** – one click confirms PHP/extensions, folder permissions, debug off, HTTPS, leftover `install/`, backups, and *live-tests* that `config.php`, `app/`, logs, backups, `docs/` and PHP-in-`uploads/` are really blocked on your hosting.
+- Security: `?param[]=x` on public pages no longer causes a server error (also hardened every form field against array input); sanitiser/CRUD ignore non-text values.
+- Security: CSP now includes `object-src 'none'`; added `Cross-Origin-Opener-Policy`; HSTS sent automatically when the site is on HTTPS; admin pages and result/marksheet pages are never cached (`no-store`).
+- Security: unknown-user and wrong-password logins now take the same time (no account-name probing); sessions expire server-side after 2 hours idle; rate-limit table self-cleans.
+- Security: backup file names carry a random suffix; `.htaccess` blocks `config.php`/`cron-backup.php` by file name as a second layer.
+- Optional `config.php` keys: `site_url` (fixed public address used in sitemap, canonical links and e-mails – stops Host-header spoofing) and `trusted_proxy` (set `true` only behind Cloudflare/proxy so visitor IPs are read correctly). See `docs/CONFIG.md`.
+- Contact form: extra global hourly cap against spam floods; mail "From" uses the site's own domain.
+- Uploads: very large images are refused with a clear message instead of exhausting memory.
+- Accessibility: header logo link name matches visible text; news card titles use correct heading level; editor toolbar button names include their visible label; 404 number has enough contrast.
+
 ## 1.2.3
 - **Sign in with User ID or email**: the login box now accepts either. Set a User ID per person in Admin → Users (optional; 3–40 characters, letters/numbers/dot/dash/underscore, not case-sensitive, unique). People without a User ID keep signing in with email.
 - Installer: optional "Admin user ID" field.

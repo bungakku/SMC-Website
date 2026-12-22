@@ -19,7 +19,7 @@ final class Router
         foreach ($this->routes as [$methods, $re, $h]) {
             if (in_array($method, $methods, true) && preg_match($re, $path, $m)) {
                 array_shift($m);
-                $h(...array_map('rawurldecode', $m));
+                $h(...$m);   // request_path() is already URL-decoded
                 return;
             }
         }
@@ -44,6 +44,7 @@ $R->add('GET|POST', 'admin/settings', 'admin_settings');
 $R->add('GET', 'admin/messages', 'admin_messages');
 $R->add('GET', 'admin/messages/{id}', 'admin_message_view');
 $R->add('POST', 'admin/messages/{id}/delete', 'admin_message_delete');
+$R->add('GET|POST', 'admin/system', 'admin_system');
 $R->add('GET|POST', 'admin/backup', 'admin_backup');
 $R->add('GET', 'admin/backup/download/{file}', 'admin_backup_download');
 

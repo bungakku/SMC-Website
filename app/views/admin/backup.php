@@ -7,4 +7,4 @@
 <div class="tbl-wrap"><table class="tbl"><thead><tr><th>File</th><th>Created</th><th>Size</th><th class="r">Download</th></tr></thead><tbody>
 <?php foreach ($files as $f): ?><tr><td><code><?= e($f['name']) ?></code></td><td><?= e(date('d M Y, H:i', $f['time'])) ?></td><td><?= e(number_format($f['size'] / 1024, 1)) ?> KB</td><td class="r"><a class="btn small" href="<?= e(url('admin/backup/download/' . $f['name'])) ?>">Download</a></td></tr><?php endforeach; ?>
 </tbody></table></div><?php endif; ?>
-<p class="muted small">The last 20 backups are kept on the server. For automatic daily backups see docs/BACKUP.md (Hostinger Cron Job).</p>
+<p class="muted small">The last 20 backups are kept on the server. For automatic daily backups see docs/DATABASE.md (Hostinger Cron Job).</p>

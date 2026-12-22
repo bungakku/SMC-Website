@@ -20,6 +20,8 @@ Works in a subfolder too (base path auto-detected). Domain = root is the target.
 ## Go-live checklist
 - [ ] `install/` deleted
 - [ ] HTTPS forced
+- [ ] Admin → **System check** → *Run live security test* shows no red "Fix" items
+- [ ] `site_url` set in `config.php` (see CONFIG.md)
 - [ ] Logo + favicon uploaded (Settings → General)
 - [ ] Placeholder banners/photos replaced or deleted
 - [ ] School address/phone/email set
@@ -33,3 +35,4 @@ Works in a subfolder too (base path auto-detected). Domain = root is the target.
 1. Admin → Backups → create + download a backup.
 2. Upload new files over the old ones. **Never overwrite** `config.php`, `uploads/`, `storage/`; do not re-upload `install/`.
 3. Open the site once: database upgrades itself (see DATABASE.md).
+4. Admin → System check → Run live security test.

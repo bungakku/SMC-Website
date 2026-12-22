@@ -2,9 +2,9 @@
 declare(strict_types=1);
 
 /** Allow-list HTML sanitiser for rich-text fields. */
-function clean_html(string $html): string
+function clean_html(mixed $html): string
 {
-    $html = trim($html);
+    $html = is_scalar($html) ? trim((string) $html) : '';
     if ($html === '') {
         return '';
     }
@@ -107,16 +107,22 @@ function clean_html(string $html): string
 }
 
 /** Plain text clamp/trim helper for single-line inputs. */
-function clean_text(?string $s, int $max = 255): string
+function clean_text(mixed $s, int $max = 255): string
 {
+    if (is_array($s) || is_object($s)) {
+        return '';
+    }
     $s = trim((string) $s);
     $s = preg_replace('/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/u', '', $s) ?? '';
     return mb_substr($s, 0, $max);
 }
 
 /** Accept only http(s) / relative URLs (blocks javascript: etc.). */
-function clean_url(?string $u, int $max = 500): string
+function clean_url(mixed $u, int $max = 500): string
 {
+    if (is_array($u) || is_object($u)) {
+        return '';
+    }
     $u = trim((string) $u);
     if ($u === '') {
         return '';

@@ -50,8 +50,13 @@ final class Upload
             throw new RuntimeException('Only JPG, PNG, GIF or WebP images are allowed.');
         }
         $info = @getimagesize($f['tmp_name']);
-        if (!$info || $info[0] * $info[1] > 40000000) {
-            throw new RuntimeException('Image is invalid or too large (max ~40 megapixels).');
+        if (!$info || $info[0] < 1 || $info[1] < 1) {
+            throw new RuntimeException('Image is invalid.');
+        }
+        $lim = self::memoryBytes();
+        $need = (int) ($info[0] * $info[1] * 4 * 3.2) + 32 * 1048576;   // decoded + 2 resized copies + overhead
+        if ($info[0] * $info[1] > 40000000 || ($lim > 0 && $need > $lim)) {
+            throw new RuntimeException('Image is too large to process (' . round($info[0] * $info[1] / 1000000, 1) . ' megapixels). Please resize it to under 4000 pixels wide and try again.');
         }
         $src = @imagecreatefromstring((string) file_get_contents($f['tmp_name']));
         if (!$src) {
@@ -77,9 +82,7 @@ final class Upload
         $bh = imagesy($big);
         $thumb = self::scaled($src, $w, $h, 640);
         self::save($thumb, "$abs/$base-t.$ext", $ext);
-        foreach ([$src, $big, $thumb] as $im) {
-            imagedestroy($im);
-        }
+        unset($src, $big, $thumb);   // GdImage objects are freed automatically
 
         $title = $title !== '' ? $title : pathinfo((string) $f['name'], PATHINFO_FILENAME);
         $row = [
@@ -89,6 +92,16 @@ final class Upload
         ];
         $row['id'] = DB::insert('media', $row);
         return $row;
+    }
+
+    private static function memoryBytes(): int
+    {
+        $v = trim((string) ini_get('memory_limit'));
+        if ($v === '' || $v === '-1') {
+            return 0;
+        }
+        $n = (int) $v;
+        return match (strtolower(substr($v, -1))) { 'g' => $n * 1073741824, 'm' => $n * 1048576, 'k' => $n * 1024, default => $n };
     }
 
     private static function scaled(GdImage $src, int $w, int $h, int $max): GdImage

@@ -88,6 +88,9 @@ function crud_collect(array $fields, array $src, array $files = []): array
     foreach ($fields as $f) {
         $n = $f['name'];
         $raw = $src[$n] ?? null;
+        if (is_array($raw) && $f['type'] !== 'pairs') {
+            $raw = '';
+        }
         $label = $f['label'];
         switch ($f['type']) {
             case 'checkbox':

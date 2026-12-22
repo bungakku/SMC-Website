@@ -10,7 +10,7 @@ foreach ($posts as $p):
   </a>
   <div class="card-body">
     <p class="meta"><?php if (!empty($p['cat_name'])): ?><span class="chip"><?= e($p['cat_name']) ?></span><?php endif; ?><time datetime="<?= e(date('c', strtotime($p['publish_at']))) ?>"><?= e(fmt_date($p['publish_at'])) ?></time></p>
-    <h3><a href="<?= e($href) ?>"><?= e($p['title']) ?></a></h3>
+    <h2><a href="<?= e($href) ?>"><?= e($p['title']) ?></a></h2>
     <?php $x = $p['excerpt'] ?: excerpt($p['body'], 130); if ($x): ?><p class="card-text"><?= e($x) ?></p><?php endif; ?>
     <a class="more" href="<?= e($href) ?>">Read more <?= icon('arrow') ?></a>
   </div>

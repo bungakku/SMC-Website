@@ -27,7 +27,7 @@ $socHtml = social_html('sm');
 <?php endif; ?>
   <div class="mast">
     <div class="container mast-in">
-      <a class="brand" href="<?= e(url('')) ?>" aria-label="<?= e($siteName) ?> – home">
+      <a class="brand" href="<?= e(url('')) ?>">
         <?php if ($logo): ?><img src="<?= e(media_url(thumb_of($logo))) ?>" alt="" class="brand-logo" width="64" height="64" decoding="async"><?php endif; ?>
         <span class="brand-text"><span class="brand-name"><?= e($siteName) ?></span><?php if (setting('tagline')): ?><span class="brand-tag"><?= e(setting('tagline')) ?></span><?php endif; ?></span>
       </a>
