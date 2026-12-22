@@ -29,7 +29,7 @@ $socHtml = social_html('sm');
     <div class="container mast-in">
       <a class="brand" href="<?= e(url('')) ?>">
         <?php if ($logo): ?><img src="<?= e(media_url(thumb_of($logo))) ?>" alt="" class="brand-logo" width="64" height="64" decoding="async"><?php endif; ?>
-        <span class="brand-text"><span class="brand-name"><?= e($siteName) ?></span><?php if (setting('tagline')): ?><span class="brand-tag"><?= e(setting('tagline')) ?></span><?php endif; ?></span>
+        <span class="brand-text"><span class="brand-name"><?= ap_brand_html($siteName) ?></span><?php if (setting('tagline')): ?><span class="brand-tag"><?= e(setting('tagline')) ?></span><?php endif; ?></span>
       </a>
       <button type="button" class="nav-toggle" aria-expanded="false" aria-controls="site-nav" data-nav-toggle>
         <span class="sr-only">Menu</span><?= icon('menu', 'ic-open') ?><?= icon('close', 'ic-close') ?>

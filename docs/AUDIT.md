@@ -22,7 +22,16 @@ No critical or high-severity flaw found. No SQL injection, stored/reflected XSS,
 | 11 | Low | `config.php`/`cron-backup.php` protected only via mod_rewrite | Second layer with `FilesMatch` |
 | 12 | A11y | Logo link name ≠ visible text; news cards skipped heading level; editor buttons; 404 contrast | Fixed |
 
+## Appearance (1.3.0)
+- Input: server-side whitelist per control (hex colours only, numeric clamp/step, fixed option lists, tag-stripped short text); unknown keys, arrays and bad values dropped. Fuzz tests with `</style><script>`, `;}body{display:none`, `url(javascript:)`, oversized numbers, array/scalar `ap` – nothing reaches the page.
+- Admin only (`settings` permission), CSRF on save and draft endpoints, every save audited. Editors get 403.
+- Preview: `?ap_preview=1` is honoured only for a signed-in administrator; page is `no-store` + `noindex`; the draft lives in that admin's session and is never served to anyone else. CSP gains `frame-src 'self'` only (no `unsafe-eval`).
+- Preview script accepts messages only from the parent window of the same origin and only whitelisted body classes.
+- Accessibility: admin page and public pages with heavy customisation pass axe (WCAG 2.1 AA + best-practice) on desktop/tablet/mobile; contrast pair warnings in the editor.
+- Tests: `test_appearance.py` (backend, 60+ checks), `test_appearance_ui.py` (browser: live preview, devices, presets, resets, contrast badge, save/reset-all, axe).
+
 ## Accepted / residual risks
+- Appearance: an administrator can still choose unattractive combinations (e.g. a huge logo); the preview and contrast hints are guidance, not locks.
 - `img-src` allows `https:` so editors can paste external image links; scripts/styles/frames stay locked to self (+ YouTube no-cookie for videos). Tighten later if external images are never used.
 - Demo (Lorem Ipsum) content contains `<h3>` right after the page title on some pages; replace with real content and use H2 first.
 - Whether `.htaccess` is honoured, PHP execution inside `uploads/`, and HTTPS/HSTS can only be proven on the live server → use **Admin → System check → Run live security test**.

@@ -17,6 +17,7 @@ if (can('results')) {
     $groups['Exam results'] = [['admin/results', 'All results', 'award'], ['admin/results/import', 'Import / export', 'file'], ['admin/results/settings', 'Results settings', 'file']];
 }
 $site = [];
+if (can('settings')) { $site[] = ['admin/appearance', 'Appearance', 'file']; }
 if (can('settings')) { $site[] = ['admin/settings', 'Site settings', 'file']; }
 if (can('users')) { $site[] = ['admin/c/users', 'Users', 'file']; }
 if (can('backup')) { $site[] = ['admin/backup', 'Backups', 'file']; }

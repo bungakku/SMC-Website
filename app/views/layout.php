@@ -7,8 +7,13 @@ $desc = $meta['description'] ?? (string) setting('meta_description', '');
 $logoSet = (string) setting('logo', '');
 $img = (empty($meta['is_home']) ? ($meta['image'] ?? '') : '') ?: (string) setting('og_image', '') ?: ($logoSet === 'assets/img/logo.webp' ? 'assets/img/og-default.jpg' : $logoSet);
 $imgAbs = $img ? (preg_match('#^https?://#i', $img) ? $img : abs_url(ltrim(media_rel($img), '/'))) : '';
-$primary = safe_color((string) setting('color_primary', ''), '#2c3b66');
-$accent = safe_color((string) setting('color_accent', ''), '#c8962e');
+$apv = ap_values();
+$apPreview = ap_is_preview();
+if ($apPreview) {
+    @header('Cache-Control: no-store');
+    @header('X-Robots-Tag: noindex, nofollow');
+}
+$primary = $apv['primary'] ?? '#2c3b66';
 $fav = (string) setting('favicon', '') ?: 'assets/img/favicon-32.png';
 $touch = (string) setting('favicon', '') ?: 'assets/img/apple-touch-icon.png';
 $emblemPath = preg_replace('/[^A-Za-z0-9_\-.\/:%]/', '', media_url($logoSet));
@@ -36,14 +41,16 @@ $flashList = flashes();
 <?php if ($desc): ?><meta property="og:description" content="<?= e($desc) ?>"><?php endif; ?>
 <?php if ($imgAbs): ?><meta property="og:image" content="<?= e($imgAbs) ?>"><meta name="twitter:card" content="summary_large_image"><?php endif; ?>
 <link rel="icon" href="<?= e(media_url($fav)) ?>"><link rel="apple-touch-icon" href="<?= e(media_url($touch)) ?>">
-<link rel="preload" href="<?= e(url('assets/fonts/inter.woff2')) ?>" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="<?= e(url('assets/fonts/fraunces.woff2')) ?>" as="font" type="font/woff2" crossorigin>
+<?php foreach (ap_preload_fonts($apv) as $pf): ?><link rel="preload" href="<?= e(url('assets/fonts/' . $pf . '.woff2')) ?>" as="font" type="font/woff2" crossorigin>
+<?php endforeach; ?>
 <link rel="stylesheet" href="<?= e(asset('css/site.css')) ?>">
-<style>:root{--primary:<?= e($primary) ?>;--primary-d:<?= e(shade($primary, -0.35)) ?>;--primary-l:<?= e(shade($primary, 0.9)) ?>;--accent:<?= e($accent) ?>;--accent-d:<?= e(shade($accent, -0.3)) ?><?= $emblemPath !== '' ? ';--emblem:url("' . $emblemPath . '")' : '' ?>}</style>
+<?php if ($emblemPath !== ''): ?><style>:root{--emblem:url("<?= $emblemPath ?>")}</style><?php endif; ?>
+<style id="ap-css"><?= ap_css($apv) ?></style>
+<?php if ($apPreview): ?><meta name="robots" content="noindex, nofollow"><?php endif; ?>
 <?php if (!empty($meta['jsonld'])): ?><script type="application/ld+json"><?= json_encode($meta['jsonld'], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) ?></script><?php endif; ?>
 <script nonce="<?= CSP_NONCE ?>">document.documentElement.className='js'</script>
 </head>
-<body class="<?= $emblemOn ? 'has-emblem' : '' ?>">
+<body class="<?= e(trim(($emblemOn ? 'has-emblem ' : '') . implode(' ', ap_classes($apv)))) ?>"<?= $apPreview ? ' data-ap-preview="1"' : '' ?>>
 <?php view('partials/sprite'); ?>
 <a class="skip" href="#main">Skip to main content</a>
 <?php view('partials/header', ['by' => $by, 'crumbIds' => $crumbIds, 'siteName' => $siteName]); ?>
@@ -54,5 +61,6 @@ $flashList = flashes();
 </main>
 <?php view('partials/footer', ['siteName' => $siteName, 'footerPages' => $footerPages, 'year' => $year]); ?>
 <script src="<?= e(asset('js/site.js')) ?>" defer></script>
+<?php if ($apPreview): ?><script src="<?= e(asset('js/ap-preview.js')) ?>" defer></script><?php endif; ?>
 </body>
 </html>

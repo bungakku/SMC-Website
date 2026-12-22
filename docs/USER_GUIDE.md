@@ -7,8 +7,19 @@ Login: `https://yourdomain/admin` – enter your **User ID or email**, then pass
 - **Browser icon**: leave empty to use the built-in emblem icon, or upload your own.
 - **Motto**: Site settings → General → Motto (shown under the school name in the footer).
 - **Watermark**: the soft emblem on the banner, page headers and footer band can be turned off in Site settings → Home page.
-- **Colours**: Site settings → Colours. Defaults come from the logo (navy + gold).
+- **Colours, fonts, logo size & position, menu, layout**: Admin → **Appearance** (see below). Defaults come from the logo (navy + gold).
 - Motion is gentle (waves, drifting shapes, fades) and switches off automatically for visitors who prefer reduced motion.
+
+## Appearance (Admin → Appearance)
+Administrators only. Left: controls in folded sections. Right: live preview of the real site.
+1. Pick a **colour set** for a quick start, or open a section and change single items.
+2. Watch the preview. Use **Desktop / Tablet / Mobile** to check each screen, and the page list to look at other pages.
+3. Press **Save changes**. Nothing is public until then ("Unsaved changes" shows while you have edits).
+- **Empty box = Auto** (the school's standard value). The faint number inside is the current value. ↺ puts one item back; **Reset this section** / **Reset all** go further.
+- **Desktop / Tablet / Mobile boxes**: fill only the screens you want to change. Tablet falls back to Desktop, Mobile falls back to Tablet.
+- **Logo position** moves the logo left/right/above/below the school name (e.g. *above* on mobile). **Highlighted word** colours part of the name (type e.g. `Cathedral`).
+- Green/red text under colours is the **contrast check**: keep it green (4.5:1 or more) so text stays readable for everyone.
+- A pale text on a pale background, or a huge logo, can look bad – the preview shows it before you save.
 
 ## Social icons
 Site settings → Links & footer: paste the full link (https://…) for Facebook, Instagram, YouTube, X, WhatsApp (`https://wa.me/91XXXXXXXXXX`) and LinkedIn. Icons show in the top bar, footer and Contact page. Leave a field empty to hide that icon.

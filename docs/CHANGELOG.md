@@ -1,5 +1,20 @@
 # Changelog
 
+## 1.3.0 – Appearance customiser
+Inspired by the BungAku Theme's WordPress Customizer, rebuilt for this CMS: **Admin → Appearance** (administrators only), with a live preview beside the controls.
+- **Live preview**: your real site in a frame (Desktop / Tablet / Mobile, any page). Changes show instantly; nothing goes live until **Save changes**. Unsaved drafts are never visible to visitors.
+- **Header & logo**: show/hide logo, logo position (left / right / above / below the name), logo size, name & tagline alignment and size, tagline show/hide, highlighted word(s) in the school name, header colours, header height, fixed or scrolling header – each size/alignment can be set **separately for desktop, tablet and mobile** (empty = automatic).
+- **Menu**: text size, spacing, colours, underline, drop-down panel colours, mobile menu colours, hamburger button size/colours.
+- **Colours**: main + accent, page background, text, heading, link and link-hover colours. Five ready **colour sets** (School navy, Heritage maroon, Forest green, Royal blue, Charcoal & gold). A **contrast checker** under text/background pairs warns below 4.5:1.
+- **Typography**: body & heading font (built-in Inter/Fraunces or safe system fonts – nothing is downloaded from third parties), body size, line height, heading scale.
+- **Layout**: page width, space between sections (compact / normal / spacious), sidebar left/right and width, corner roundness (0–20 px).
+- **Top bar, footer, news cards**: top bar show/hide + colours + icon size, social icon colours, footer columns/spacing/colours, news columns, show/hide image, category, date, excerpt, "read more", excerpt length. "Calm mode" switches decorative animation off.
+- Every control has a ↺ reset; each section has "Reset this section"; "Reset all" restores the standard look. Defaults are not stored, so future design updates still apply to anything you did not change.
+- The old **Site settings → Colours** fields moved here (existing colours are kept automatically).
+- No custom-CSS box by design: every value is validated (colours, ranges, fixed lists), so a typo cannot break or compromise the site.
+- Database: new setting key `appearance` (no schema change, still version 4). Upgrade = upload files; nothing else.
+- Test coverage: `docs/AUDIT.md` → "Appearance (1.3.0)".
+
 ## 1.2.5
 - **Sharper corners** across the whole site and admin: buttons, cards, boards, panels, inputs, tags and tables now use small radii (4–8 px) instead of 12–22 px / pill shapes. Round icon buttons (slider arrows, pause, social, lightbox) became rounded squares to match. Round logo, dots and the video play button stay round.
 - Home "Welcome" photo corners softened (leaf shape reduced).

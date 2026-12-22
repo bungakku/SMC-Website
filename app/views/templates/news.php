@@ -16,7 +16,7 @@ $qs = fn(array $a) => '?' . http_build_query(array_filter($a, fn($v) => $v !== n
     <?php endif; ?>
 
     <?php if ($posts): ?>
-      <div class="cards" data-loadmore-list><?php view('partials/post_cards', ['posts' => $posts, 'newsBase' => $newsBase]); ?></div>
+      <div class="cards news-cards" data-loadmore-list><?php view('partials/post_cards', ['posts' => $posts, 'newsBase' => $newsBase]); ?></div>
       <?php if ($pages > 1): ?>
       <nav class="pager" aria-label="Pagination" data-pager data-next="<?= $pg < $pages ? $pg + 1 : 0 ?>" data-url="<?= e($newsBase . $qs(['cat' => $cat['slug'] ?? null, 'partial' => '1'])) ?>">
         <?php if ($pg > 1): ?><a class="btn btn-ghost" href="<?= e($newsBase . $qs(['cat' => $cat['slug'] ?? null, 'page' => $pg - 1])) ?>" rel="prev">&larr; Newer</a><?php endif; ?>

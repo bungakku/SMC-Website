@@ -18,7 +18,7 @@ Errors are logged to `storage/logs/error.log`.
 - Ticker: label, scroll speed (20–200 px/s, default 60).
 - Contact: address, phone, public email, office hours, contact-form recipient, Google Maps embed link, Facebook/Instagram/YouTube.
 - Footer: description, useful/external links (e.g. NBSE), copyright text.
-- Colours: main (navy default) and accent (gold default); a red from the logo cross is used for small highlights.
+- Colours, fonts, header, menu and layout: moved to **Admin → Appearance** (setting keys `appearance` JSON, plus legacy `color_primary` / `color_accent`). No free-form CSS is accepted: colours must be `#rgb`/`#rrggbb`, numbers are clamped, choices come from fixed lists.
 
 ## Admin → Exam Results → Results settings
 Default max marks per component (Internal 10, External 70, Practical 20), grade table is fixed: A+ ≥90, A ≥80, B+ ≥70, B ≥60, C ≥50, D ≥40, F below.

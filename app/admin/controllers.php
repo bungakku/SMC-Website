@@ -140,10 +140,6 @@ function settings_schema(): array
             F('footer_about', 'Footer description', 'textarea', ['rows' => 3, 'max' => 400]),
             F('copyright_text', 'Copyright text (after the year)', 'text', ['max' => 200, 'help' => 'Default: "<School name>. All rights reserved."']),
         ],
-        'Appearance' => [
-            F('color_primary', 'Main colour', 'color', ['help' => 'Defaults to the navy of the school logo (#2c3b66).']),
-            F('color_accent', 'Accent colour', 'color', ['help' => 'Default #c8962e.']),
-        ],
     ];
 }
 
@@ -193,6 +189,44 @@ function admin_message_delete(string $id): void
 }
 
 // ============================ backups ============================
+function admin_appearance(): void
+{
+    require_perm('settings');
+    if (is_post()) {
+        csrf_check();
+        if (isset($_POST['reset_all'])) {
+            ap_save([]);
+            unset($_SESSION['ap_draft']);
+            audit('appearance reset');
+            flash('Appearance reset to the defaults.');
+        } else {
+            ap_save(ap_sanitize($_POST['ap'] ?? []));
+            unset($_SESSION['ap_draft']);
+            audit('appearance');
+            flash('Appearance saved.');
+        }
+        redirect('admin/appearance');
+    }
+    unset($_SESSION['ap_draft']);
+    $pages = [];
+    foreach (all_pages() as $p) {
+        if (empty($p['link_url'])) {
+            $pages[] = [$p['title'], page_url($p)];
+        }
+    }
+    admin_page('admin/appearance', ['vals' => ap_values(true), 'pages' => array_slice($pages, 0, 14)], 'Appearance');
+}
+
+/** Live preview: remember the unsaved values for this admin session and return the CSS they produce. */
+function admin_appearance_draft(): void
+{
+    require_perm('settings');
+    csrf_check();
+    $clean = ap_sanitize($_POST['ap'] ?? []);
+    $_SESSION['ap_draft'] = $clean;
+    json_out(['css' => ap_css($clean), 'classes' => ap_classes($clean), 'accent' => $clean['accent_text'] ?? '']);
+}
+
 function admin_system(): void
 {
     require_perm('settings');

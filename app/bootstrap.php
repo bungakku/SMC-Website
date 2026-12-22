@@ -5,12 +5,12 @@ define('ROOT', dirname(__DIR__));
 define('APP', __DIR__);
 define('UPLOAD_DIR', ROOT . '/uploads');
 define('STORAGE', ROOT . '/storage');
-const APP_VERSION = '1.2.5';
+const APP_VERSION = '1.3.0';
 
 $CONFIG = is_file(ROOT . '/config.php') ? require ROOT . '/config.php' : null;
 define('BASE', rtrim(str_replace('\\', '/', dirname($_SERVER['SCRIPT_NAME'] ?? '/')), '/'));
 
-foreach (['helpers', 'db', 'auth', 'sanitize', 'upload', 'crud', 'results', 'backup', 'migrate', 'syscheck'] as $lib) {
+foreach (['helpers', 'db', 'auth', 'sanitize', 'upload', 'crud', 'results', 'backup', 'migrate', 'syscheck', 'appearance'] as $lib) {
     require APP . '/lib/' . $lib . '.php';
 }
 
@@ -64,4 +64,4 @@ foreach ($_GET as $k => $v) {   // query strings are always scalar here; ?x[]=y 
         unset($_GET[$k]);
     }
 }
-header("Content-Security-Policy: default-src 'self'; object-src 'none'; img-src 'self' data: https:; style-src 'self' 'unsafe-inline'; script-src 'self' 'nonce-" . CSP_NONCE . "'; font-src 'self'; frame-src https://www.google.com https://maps.google.com https://www.youtube-nocookie.com; frame-ancestors 'self'; base-uri 'self'; form-action 'self'");
+header("Content-Security-Policy: default-src 'self'; object-src 'none'; img-src 'self' data: https:; style-src 'self' 'unsafe-inline'; script-src 'self' 'nonce-" . CSP_NONCE . "'; font-src 'self'; frame-src 'self' https://www.google.com https://maps.google.com https://www.youtube-nocookie.com; frame-ancestors 'self'; base-uri 'self'; form-action 'self'");
