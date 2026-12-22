@@ -32,7 +32,7 @@ $socHtml = social_html('sm');
         <span class="brand-text"><span class="brand-name"><?= ap_brand_html($siteName) ?></span><?php if (setting('tagline')): ?><span class="brand-tag"><?= e(setting('tagline')) ?></span><?php endif; ?></span>
       </a>
       <button type="button" class="nav-toggle" aria-expanded="false" aria-controls="site-nav" data-nav-toggle>
-        <span class="sr-only">Menu</span><?= icon('menu', 'ic-open') ?><?= icon('close', 'ic-close') ?>
+        <span class="sr-only"><?= e(lbl('site.menu')) ?></span><?= icon('menu', 'ic-open') ?><?= icon('close', 'ic-close') ?>
       </button>
       <nav id="site-nav" class="site-nav" aria-label="Main">
         <?= render_menu($by, 0, $crumbIds) ?>

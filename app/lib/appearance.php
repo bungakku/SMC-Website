@@ -68,6 +68,8 @@ function ap_controls(): array
         'logo_size'    => ['g' => 'header', 't' => 'num', 'l' => 'Logo size', 'd' => true, 'min' => 24, 'max' => 160, 'step' => 2, 'u' => 'px', 'v' => '--logo-w', 'f' => 'px', 'hint' => [64, 64, 64]],
         'title_align'  => ['g' => 'header', 't' => 'select', 'l' => 'Name & tagline alignment', 'd' => true, 'o' => ['left' => 'Left', 'center' => 'Centre', 'right' => 'Right'], 'v' => '--brand-ta', 'f' => 'raw', 'hint' => ['Left', 'Same as larger', 'Same as larger']],
         'title_size'   => ['g' => 'header', 't' => 'num', 'l' => 'School name size', 'd' => true, 'ind' => 1, 'min' => 12, 'max' => 40, 'step' => 1, 'u' => 'px', 'v' => '--brand-fs', 'f' => 'rem', 'hint' => [18, 17, 15]],
+        'title_wrap'   => ['g' => 'header', 't' => 'select', 'l' => 'School name lines', 'd' => true, 'ind' => 1, 'o' => ['auto' => 'Automatic (wraps to fit)', 'one' => 'One line', 'break' => 'Only at my line breaks'], 'x' => 'title_wrap', 'hint' => ['Automatic', 'Automatic', 'Automatic'], 'h' => 'Automatic: the name wraps to fit (and uses your line breaks, if any). One line: never wraps. Only at my line breaks: breaks where you typed <br> below. Each screen size can differ.'],
+        'title_text'   => ['g' => 'header', 't' => 'text', 'br' => 1, 'l' => 'School name in the header (optional)', 'max' => 120, 'h' => 'Empty = the name from Site settings. Type <br> where the name should start a new line, e.g. St. Mary\'s<br>Cathedral HSS. Only the header uses this text.'],
         'tag_show'     => ['g' => 'header', 't' => 'select', 'l' => 'Tagline', 'd' => true, 'ind' => 1, 'o' => ['1' => 'Show', '0' => 'Hide'], 'v' => '--tag-disp', 'm' => ['1' => 'block', '0' => 'none'], 'hint' => ['Show', 'Show', 'Hide']],
         'tag_size'     => ['g' => 'header', 't' => 'num', 'l' => 'Tagline size', 'd' => true, 'min' => 9, 'max' => 20, 'step' => 0.5, 'u' => 'px', 'v' => '--tag-fs', 'f' => 'rem', 'hint' => [11.5, 11.5, 11.5]],
         'accent_text'  => ['g' => 'header', 't' => 'text', 'l' => 'Highlighted part of the school name', 'max' => 60, 'rl' => 1, 'h' => 'Type the words from the school name to show in the highlight colour, e.g. "Cathedral". Leave empty for a single colour.'],
@@ -239,6 +241,17 @@ function ap_clean_one(array $c, mixed $raw): ?string
         case 'bool':
             return $raw === '1' || $raw === '0' ? $raw : null;
         case 'text':
+            if (!empty($c['br'])) {
+                // keep only line-break markers: "<br>", "<br/>", "<br />" (any case) and newlines become one canonical "<br>"
+                $raw = preg_replace('~<\s*br\s*/?\s*>|\R~iu', "\x01", $raw) ?? '';
+                $t = strip_tags($raw);
+                $t = preg_replace('/[\x00\x02-\x1F\x7F]+/u', ' ', $t) ?? '';
+                $t = preg_replace('/\s*\x01[\s\x01]*/u', "\x01", $t) ?? '';
+                $t = trim($t, " \x01");
+                $t = mb_substr($t, 0, (int) ($c['max'] ?? 60), 'UTF-8');
+                $t = trim($t, " \x01");
+                return $t === '' ? null : str_replace("\x01", '<br>', $t);
+            }
             $t = trim(strip_tags($raw));
             $t = preg_replace('/[\x00-\x1F\x7F]+/u', ' ', $t) ?? '';
             $t = mb_substr($t, 0, (int) ($c['max'] ?? 60), 'UTF-8');
@@ -380,6 +393,14 @@ function ap_special(string $kind, string $val, array $v): string
             $r = (float) $val;
             $f = fn(float $n) => rtrim(rtrim(number_format($n, 1, '.', ''), '0'), '.');
             return '--r:' . $f($r) . 'px;--r-lg:' . $f(round($r * 1.33, 1)) . 'px;--r-sm:' . $f(round($r * 0.66, 1)) . 'px;--r-leaf:0;';
+        case 'title_wrap':
+            // white-space, max width of the brand block, whether typed line breaks show, and an ellipsis safety net
+            return match ($val) {
+                'one'   => '--brand-ws:nowrap;--brand-mw:none;--brand-br:none;--brand-ov:hidden;--brand-to:ellipsis;',
+                'break' => '--brand-ws:nowrap;--brand-mw:none;--brand-br:inline;--brand-ov:hidden;--brand-to:ellipsis;',
+                'auto'  => '--brand-ws:normal;--brand-mw:22rem;--brand-br:inline;--brand-ov:visible;--brand-to:clip;',
+                default => '',
+            };
         case 'font_body':
             return isset(AP_FONTS[$val]) && $val !== 'inter' ? '--ff:' . AP_FONTS[$val][1] . ';' : '';
         case 'font_heading':
@@ -482,15 +503,26 @@ function ap_preload_fonts(array $v): array
     return $out;
 }
 
-/** School name with the highlighted words wrapped (first occurrence, case-sensitive). */
+/**
+ * Header school name: the optional header text (with its own line breaks) or the site name, with the highlighted
+ * words wrapped (first occurrence, case-sensitive). Everything is escaped; only <br class="nb"> is emitted as markup.
+ */
 function ap_brand_html(string $name): string
 {
+    $custom = ap('title_text');
+    if ($custom !== '') {
+        $name = $custom;
+    }
+    $name = str_replace('<br>', "\n", $name);
     $acc = ap('accent_text');
     if ($acc !== '' && ($pos = mb_strpos($name, $acc, 0, 'UTF-8')) !== false) {
         $len = mb_strlen($acc, 'UTF-8');
-        return e(mb_substr($name, 0, $pos, 'UTF-8')) . '<span class="brand-accent">' . e($acc) . '</span>' . e(mb_substr($name, $pos + $len, null, 'UTF-8'));
+        $html = e(mb_substr($name, 0, $pos, 'UTF-8')) . '<span class="brand-accent">' . e($acc) . '</span>' . e(mb_substr($name, $pos + $len, null, 'UTF-8'));
+    } else {
+        $html = e($name);
     }
-    return e($name);
+    // a space before each break keeps the words apart when breaks are switched off (One line / Automatic on a small screen)
+    return str_replace("\n", ' <br class="nb">', $html);
 }
 
 /** Save a sanitised map: JSON row plus the two legacy colour settings. */

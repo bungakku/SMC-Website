@@ -1,9 +1,9 @@
 <?php
 /** @var array $feed @var string $newsBase */
 $cols = [
-    'events'  => ['Upcoming Events', 'cal', 'No upcoming events right now. Please check back soon.', 'Events'],
-    'news'    => ['Campus News', 'news', 'No campus news yet.', 'News'],
-    'notices' => ['Notices', 'bell', 'No notices at the moment.', 'Notices'],
+    'events'  => [lbl('updates.events_h'), 'cal', lbl('updates.events_empty'), lbl('updates.events_tab')],
+    'news'    => [lbl('updates.news_h'), 'news', lbl('updates.news_empty'), lbl('updates.news_tab')],
+    'notices' => [lbl('updates.notices_h'), 'bell', lbl('updates.notices_empty'), lbl('updates.notices_tab')],
 ];
 $href = fn(array $p): string => rtrim($newsBase, '/') . '/' . $p['slug'];
 $recent = time() - 7 * 86400;
@@ -11,8 +11,8 @@ $recent = time() - 7 * 86400;
 <section class="section tint updates" id="updates" data-updates aria-labelledby="upd-h">
   <div class="container">
     <header class="sec-head" data-reveal>
-      <div><p class="eyebrow">What&rsquo;s happening</p><h2 id="upd-h">Events, Campus News &amp; Notices</h2></div>
-      <a class="btn btn-ghost" href="<?= e($newsBase) ?>">View all <?= icon('arrow') ?></a>
+      <div><p class="eyebrow"><?= e(lbl('updates.eyebrow')) ?></p><h2 id="upd-h"><?= e(lbl('updates.title')) ?></h2></div>
+      <a class="btn btn-ghost" href="<?= e($newsBase) ?>"><?= e(lbl('updates.view_all')) ?> <?= icon('arrow') ?></a>
     </header>
 
     <div class="upd-tabs" role="group" aria-label="Choose a section">
@@ -28,7 +28,7 @@ $recent = time() - 7 * 86400;
       <section class="upd-col upd-<?= $k ?>" id="upd-<?= $k ?>" aria-labelledby="uh-<?= $k ?>">
         <header class="upd-head">
           <h3 id="uh-<?= $k ?>"><span class="upd-ic"><?= icon($c[1]) ?></span><?= e($c[0]) ?></h3>
-          <?php if ($items): ?><a class="upd-all" href="<?= e($allUrl) ?>">View all <?= icon('arrow') ?></a><?php endif; ?>
+          <?php if ($items): ?><a class="upd-all" href="<?= e($allUrl) ?>"><?= e(lbl('updates.view_all')) ?> <?= icon('arrow') ?></a><?php endif; ?>
         </header>
 
         <?php if (!$items): ?>
@@ -46,8 +46,8 @@ $recent = time() - 7 * 86400;
                 <span class="ev-body">
                   <span class="ev-title"><?= e($p['title']) ?></span>
                   <span class="ev-meta">
-                    <?php if (!empty($p['_today'])): ?><span class="tag tag-today">Today</span><?php elseif (!$p['_upcoming']): ?><span class="tag tag-past">Past</span><?php endif; ?>
-                    <?php if (!empty($p['pinned'])): ?><span class="tag tag-imp">Important</span><?php endif; ?>
+                    <?php if (!empty($p['_today'])): ?><span class="tag tag-today"><?= e(lbl('updates.tag_today')) ?></span><?php elseif (!$p['_upcoming']): ?><span class="tag tag-past"><?= e(lbl('updates.tag_past')) ?></span><?php endif; ?>
+                    <?php if (!empty($p['pinned'])): ?><span class="tag tag-imp"><?= e(lbl('updates.tag_imp')) ?></span><?php endif; ?>
                     <?= e(date('D, j M Y', $t)) ?><?= $timed ? ' &middot; ' . e(date('g:i A', $t)) : '' ?>
                   </span>
                 </span>
@@ -93,10 +93,10 @@ $recent = time() - 7 * 86400;
                 <span class="nt-body">
                   <span class="ln"><?= e($p['title']) ?></span>
                   <span class="nt-meta">
-                    <?php if (!empty($p['pinned'])): ?><span class="tag tag-imp">Important</span><?php endif; ?>
-                    <?php if ($isNew): ?><span class="tag tag-new">New</span><?php endif; ?>
+                    <?php if (!empty($p['pinned'])): ?><span class="tag tag-imp"><?= e(lbl('updates.tag_imp')) ?></span><?php endif; ?>
+                    <?php if ($isNew): ?><span class="tag tag-new"><?= e(lbl('updates.tag_new')) ?></span><?php endif; ?>
                     <time datetime="<?= e(date('c', strtotime($p['publish_at']))) ?>"><?= e(fmt_date($p['publish_at'])) ?></time>
-                    <?php if ((int) $p['att_n'] > 0): ?><span class="nt-att"><?= icon('clip') ?><?= (int) $p['att_n'] ?> attachment<?= (int) $p['att_n'] > 1 ? 's' : '' ?></span><?php endif; ?>
+                    <?php if ((int) $p['att_n'] > 0): ?><span class="nt-att"><?= icon('clip') ?><?= e(lbl((int) $p['att_n'] > 1 ? 'updates.att_many' : 'updates.att_one', ['n' => (int) $p['att_n']])) ?></span><?php endif; ?>
                   </span>
                 </span>
               </a>

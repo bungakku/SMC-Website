@@ -66,6 +66,14 @@ https://YOURDOMAIN/install/        (must be gone)
 ```
 Then: http:// address redirects to https://; padlock shows; Admin → System check shows no **Fix**.
 
+## 1.5.0 review notes (titles, header name, editable texts)
+- Editable texts: stored as plain text only (tags stripped, control characters removed, per-entry length limit, unknown keys ignored); every use is escaped at output (`e(lbl())`), including attribute values. Saved by `settings`-permission users only, CSRF-protected, audited. Checked with script/`onerror` payloads on every public template: nothing unescaped.
+- Header name text: only `<br>` is kept as a marker; everything else is stripped and the rest escaped. The mode value is an allow-list (`auto|one|break`), so no CSS can be injected.
+- Live preview receives the header name as plain text and builds nodes with `createTextNode` (no `innerHTML`).
+- `show_title` is a 0/1 column; the heading stays in the page as a screen-reader heading when hidden (accessibility and SEO unchanged).
+
 ## Test evidence (local, PHP 8.3, MariaDB)
+1.5.0 additions: v1.5.0 backend 81 checks (migration 4→5, title switch on every template, header name sanitising, labels save/escape/limits/reset, registry ⇄ views integrity) · v1.5.0 browser 40 checks (desktop/tablet/phone, axe on new admin screen and hidden-title page) · default HTML identical to 1.4.1 on 12 URLs. All earlier suites re-run green on fresh databases.
+
 Security 192 · Admin 95 · Brand 36 · Media 39 · User-ID 36 · Editor UI 51 · XSS UI 19 · Installer 13 · Upgrade 15 · SEO all pass · axe: 0 violations on public and admin pages except demo-content heading order · CLS 0.002–0.005 · home ≈ 365 KB, CSS 53 KB, JS 18 KB.
 PHP 8.4: static scan clean (no deprecated implicit-nullable params, `${}` interpolation, dynamic props, or removed functions); not run on 8.4 locally.

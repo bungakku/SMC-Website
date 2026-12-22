@@ -1,6 +1,6 @@
 <?php /** @var array $schema @var array $vals @var array $errors */ ?>
 <div class="page-title"><h1>Site settings</h1></div>
-<p class="help">Colours, fonts, logo size, header, menu and layout are in <a href="<?= e(url('admin/appearance')) ?>">Appearance</a>.</p>
+<p class="help">Colours, fonts, logo size, header, menu and layout are in <a href="<?= e(url('admin/appearance')) ?>">Appearance</a>. Headings, button texts and other wording on the pages are in <a href="<?= e(url('admin/labels')) ?>">Texts &amp; labels</a>.</p>
 <?php if ($errors): ?><div class="flash err" role="alert"><ul><?php foreach ($errors as $er): ?><li><?= e($er) ?></li><?php endforeach; ?></ul></div><?php endif; ?>
 <form method="post" class="form" novalidate>
   <?= csrf_field() ?>

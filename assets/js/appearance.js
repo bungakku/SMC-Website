@@ -212,7 +212,7 @@
       .then(function (r) { if (!r.ok) { throw new Error(r.status); } return r.json(); })
       .then(function (j) {
         if (mine !== seq) { return; }
-        last = { type: 'ap-draft', css: j.css, classes: j.classes, accent: j.accent };
+        last = { type: 'ap-draft', css: j.css, classes: j.classes, accent: j.accent, brand: j.brand };
         if (needReload) { needReload = false; frame.contentWindow.location.reload(); } else { post(last); }
         say('Preview updated');
       })

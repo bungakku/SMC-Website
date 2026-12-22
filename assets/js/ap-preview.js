@@ -6,19 +6,33 @@
   if (!body || !body.hasAttribute('data-ap-preview')) { return; }
   var skip = (body.getAttribute('data-ap-skip') || '').split('|').filter(Boolean);
 
-  function brand(accent) {
+  /* name: the header text with "\n" where a line break was typed ('' = keep what the page rendered). */
+  function brand(name, accent) {
     var el = document.querySelector('.brand-name');
     if (!el) { return; }
-    var name = el.textContent;
+    if (typeof name !== 'string' || name === '') {
+      name = Array.prototype.map.call(el.childNodes, function (n) { return n.nodeName === 'BR' ? '\n' : n.textContent; }).join('').replace(/ \n/g, '\n');
+    }
     el.textContent = '';
+    function add(parent, txt) {
+      txt.split('\n').forEach(function (part, k) {
+        if (k) {
+          parent.appendChild(document.createTextNode(' '));
+          var br = document.createElement('br');
+          br.className = 'nb';
+          parent.appendChild(br);
+        }
+        if (part) { parent.appendChild(document.createTextNode(part)); }
+      });
+    }
     var i = accent ? name.indexOf(accent) : -1;
-    if (i < 0) { el.textContent = name; return; }
-    el.appendChild(document.createTextNode(name.slice(0, i)));
+    if (i < 0) { add(el, name); return; }
+    add(el, name.slice(0, i));
     var s = document.createElement('span');
     s.className = 'brand-accent';
     s.textContent = accent;
     el.appendChild(s);
-    el.appendChild(document.createTextNode(name.slice(i + accent.length)));
+    add(el, name.slice(i + accent.length));
   }
 
   window.addEventListener('message', function (e) {
@@ -29,7 +43,7 @@
     if (st && typeof d.css === 'string') { st.textContent = d.css; }
     Array.prototype.slice.call(body.classList).forEach(function (c) { if (c.indexOf('ap-') === 0) { body.classList.remove(c); } });
     (d.classes || []).forEach(function (c) { if (/^ap-[a-z0-9-]+$/.test(c)) { body.classList.add(c); } });
-    brand(typeof d.accent === 'string' ? d.accent : '');
+    brand(typeof d.brand === 'string' ? d.brand : '', typeof d.accent === 'string' ? d.accent : '');
   });
 
   /* Is this URL a normal public page of this site (not admin, not a file download)? */

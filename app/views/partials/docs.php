@@ -1,6 +1,6 @@
 <?php /** @var array $docs */ if (!empty($docs)): ?>
 <section class="docs" aria-labelledby="docs-h">
-  <h2 id="docs-h">Downloads &amp; documents</h2>
+  <h2 id="docs-h"><?= e(lbl('docs.title')) ?></h2>
   <ul role="list" class="doc-list">
     <?php foreach ($docs as $d): $ext = file_ext_label($d['url']); $isFile = $ext !== 'LINK'; ?>
     <li>

@@ -19,6 +19,7 @@ if (can('results')) {
 $site = [];
 if (can('settings')) { $site[] = ['admin/appearance', 'Appearance', 'file']; }
 if (can('settings')) { $site[] = ['admin/settings', 'Site settings', 'file']; }
+if (can('settings')) { $site[] = ['admin/labels', 'Texts & labels', 'file']; }
 if (can('users')) { $site[] = ['admin/c/users', 'Users', 'file']; }
 if (can('backup')) { $site[] = ['admin/backup', 'Backups', 'file']; }
 if (can('settings')) { $site[] = ['admin/system', 'System check', 'file']; }

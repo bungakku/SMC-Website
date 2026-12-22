@@ -20,6 +20,15 @@ Administrators only. Left: controls in folded sections. Right: live preview of t
 - **Logo position** moves the logo left/right/above/below the school name (e.g. *above* on mobile). **Highlighted word** colours part of the name (type e.g. `Cathedral`).
 - Green/red text under colours is the **contrast check**: keep it green (4.5:1 or more) so text stays readable for everyone.
 - A pale text on a pale background, or a huge logo, can look bad – the preview shows it before you save.
+- **School name lines** (Header & logo): *Automatic* wraps the name to fit; *One line* never wraps (long names end in "…" – best for desktop only); *Only at my line breaks* breaks only where you typed `<br>`. Choose per screen size; an empty box = Automatic.
+- **School name in the header (optional)**: type the name with `<br>` where a new line should start, e.g. `St. Mary's Cathedral<br>Higher Secondary School`. Only the header uses it. Empty = the name from Site settings.
+
+## Texts & labels (Admin → Texts & labels)
+Change the headings, buttons and short messages visitors see (e.g. *Events, Campus News & Notices*, *Photo Gallery* headings, *Send message*, *Find your result*, footer column names).
+- Open a section, type your wording. **Empty box = standard wording** (shown faintly and under the box). ↺ puts one text back; **Reset all texts** (bottom) puts everything back.
+- Use **Find a text** to jump to one (e.g. type *notices*).
+- Keep placeholders such as `{n}` (a number) or `{page}` / `{pages}` where shown.
+- Plain text only (no HTML). Page titles and menu names stay in *Pages & menu*; school name, tagline, motto in *Site settings*; slide and quick-link titles in their own lists.
 
 ## Social icons
 Site settings → Links & footer: paste the full link (https://…) for Facebook, Instagram, YouTube, X, WhatsApp (`https://wa.me/91XXXXXXXXXX`) and LinkedIn. Icons show in the top bar, footer and Contact page. Leave a field empty to hide that icon.
@@ -75,6 +84,7 @@ If a column has nothing, it shows a friendly empty message; if all three are emp
 - *Show in menu / footer* controls placement; ▲▼ reorders within a level.
 - Attach PDFs/documents to a page: *Documents & Downloads* → New → choose the page → upload file. They show as a download list on that page (e.g. fee structure, NBSE disclosure).
 - Home, News, Gallery, Exam Results, Contact use special templates (one each).
+- **Show the title on the page**: untick to hide that page's big heading (the page keeps its menu name). On Home this hides the heading under "Welcome". Page content is not touched.
 
 ## Photo gallery
 Create an album, select many photos at once. Cover image is optional (first photo is used if empty).

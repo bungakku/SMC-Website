@@ -52,7 +52,7 @@ $flashList = flashes();
 </head>
 <body class="<?= e(trim(($emblemOn ? 'has-emblem ' : '') . implode(' ', ap_classes($apv)))) ?>"<?= $apPreview ? ' data-ap-preview="1" data-ap-skip="' . e((string) parse_url(url('admin'), PHP_URL_PATH) . '|' . (string) parse_url(url('uploads'), PHP_URL_PATH)) . '"' : '' ?>>
 <?php view('partials/sprite'); ?>
-<a class="skip" href="#main">Skip to main content</a>
+<a class="skip" href="#main"><?= e(lbl('site.skip')) ?></a>
 <?php view('partials/header', ['by' => $by, 'crumbIds' => $crumbIds, 'siteName' => $siteName]); ?>
 <?php if ($ticker) { view('partials/ticker', ['items' => $ticker]); } ?>
 <main id="main" tabindex="-1">

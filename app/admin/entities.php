@@ -65,13 +65,14 @@ return [
     'pages' => [
         'table' => 'pages', 'label' => 'Page', 'plural' => 'Pages', 'perm' => 'content', 'sortable' => true, 'scope' => 'parent_id',
         'timestamps' => true, 'order' => 'sort_order, id',
-        'defaults' => ['template' => 'default', 'show_in_menu' => 1, 'status' => 'published', 'parent_id' => 0],
+        'defaults' => ['template' => 'default', 'show_in_menu' => 1, 'show_title' => 1, 'status' => 'published', 'parent_id' => 0],
         'rows' => fn() => $pageTree(),
         'intro' => 'Pages form the website menu. Choose a parent to create a child page (drop-down menu). Use ▲ ▼ to reorder pages inside the same level.',
         'list' => [
             ['title', 'Title', function ($r) use ($templateNames) {
                 return '<span style="padding-left:' . ((int) $r['_depth'] * 1.4) . 'rem">' . ($r['_depth'] ? '↳ ' : '') . '<strong>' . e($r['title']) . '</strong></span>'
-                    . ($r['template'] !== 'default' ? ' <span class="badge info">' . e($templateNames[$r['template']] ?? $r['template']) . '</span>' : '');
+                    . ($r['template'] !== 'default' ? ' <span class="badge info">' . e($templateNames[$r['template']] ?? $r['template']) . '</span>' : '')
+                    . (isset($r['show_title']) && !(int) $r['show_title'] ? ' <span class="badge">title hidden</span>' : '');
             }],
             ['slug', 'URL', fn($r) => '<code>/' . e($r['template'] === 'home' ? '' : page_path_admin($r)) . '</code>'],
             ['show_in_menu', 'In menu', 'bool'],
@@ -79,6 +80,7 @@ return [
         ],
         'fields' => [
             F('title', 'Page title', 'text', ['required' => 1, 'max' => 200]),
+            F('show_title', 'Show the title on the page', 'checkbox', ['help' => 'Untick to hide the heading shown at the top of this page (on the home page: the heading under "Welcome"). The page keeps its name in the menu and for search engines; the content is not affected.']),
             F('slug', 'URL slug', 'text', ['max' => 120, 'help' => 'Part of the web address. Leave blank to create it from the title.']),
             F('parent_id', 'Parent page', 'select', ['options' => $pageOptions($excludeId), 'help' => 'Choose a parent to make this a child page in the menu.']),
             F('template', 'Page type', 'select', ['options' => $templateNames, 'help' => 'Special types (News, Gallery, Exam results, Contact, Home) can be used by only one page each.']),

@@ -49,6 +49,39 @@
     if (m && !window.confirm(m)) e.preventDefault();
   });
 
+  // texts & labels: live filter, per-row reset, changed marker
+  (function () {
+    var q = $('[data-lbl-filter]');
+    if (!q) return;
+    var rows = $$('[data-lbl-row]'), groups = $$('[data-lbl-group]'), none = document.getElementById('lbl-none'), count = document.getElementById('lbl-count');
+    function mark(r) {
+      var i = $('[data-lbl-input]', r);
+      r.classList.toggle('is-changed', i.value.trim() !== '' && i.value.trim() !== i.getAttribute('placeholder'));
+    }
+    function tally() {
+      var n = rows.filter(function (r) { return r.classList.contains('is-changed'); }).length;
+      if (count) count.textContent = n + ' changed from the default';
+    }
+    function filter() {
+      var t = q.value.trim().toLowerCase(), any = false;
+      rows.forEach(function (r) { var hit = !t || r.getAttribute('data-search').indexOf(t) !== -1 || $('[data-lbl-input]', r).value.toLowerCase().indexOf(t) !== -1; r.hidden = !hit; if (hit) any = true; });
+      groups.forEach(function (g) {
+        var vis = $$('[data-lbl-row]', g).some(function (r) { return !r.hidden; });
+        g.hidden = !vis;
+        if (t && vis) g.open = true;
+      });
+      if (none) none.hidden = any;
+    }
+    q.addEventListener('input', filter);
+    rows.forEach(function (r) {
+      mark(r);
+      var i = $('[data-lbl-input]', r);
+      i.addEventListener('input', function () { mark(r); tally(); });
+      $('[data-lbl-reset]', r).addEventListener('click', function () { i.value = ''; mark(r); tally(); i.focus(); });
+    });
+    tally();
+  })();
+
   // settings tabs
   $$('[data-tabs]').forEach(function (t) {
     $$('button', t).forEach(function (b) {

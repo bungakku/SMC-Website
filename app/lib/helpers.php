@@ -332,6 +332,12 @@ function all_pages(): array
     return $pages;
 }
 
+/** Whether a page's own title heading is displayed (default yes; older rows without the column too). */
+function page_shows_title(array $p): bool
+{
+    return !array_key_exists('show_title', $p) || (int) $p['show_title'] === 1;
+}
+
 function page_path(array $p): string
 {
     $pages = all_pages();

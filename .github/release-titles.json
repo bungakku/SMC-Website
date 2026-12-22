@@ -11,5 +11,6 @@
   "1.3.2": "SMC Website 1.3.2 - Appearance review fixes",
   "1.3.3": "SMC Website 1.3.3 - Scanner findings (VibeScan)",
   "1.4.0": "SMC Website 1.4.0 - New visual editor (TinyMCE)",
-  "1.4.1": "SMC Website 1.4.1 - Installer hardening (VibeScan item 4)"
+  "1.4.1": "SMC Website 1.4.1 - Installer hardening (VibeScan item 4)",
+  "1.5.0": "SMC Website 1.5.0 - Titles and wording you can control"
 }

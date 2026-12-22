@@ -1,6 +1,6 @@
 <?php
 /** @var array $page @var array $docs @var array $nav @var array $crumbs */
-view('partials/page_head', ['heading' => $page['title'], 'crumbs' => $crumbs]);
+view('partials/page_head', ['heading' => $page['title'], 'crumbs' => $crumbs, 'showTitle' => page_shows_title($page)]);
 $root = $nav['root'];
 $kids = $nav['kids'];
 $hasSide = !empty($kids[(int) $root['id']]);

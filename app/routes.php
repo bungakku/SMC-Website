@@ -45,6 +45,7 @@ $R->add('GET', 'admin/messages', 'admin_messages');
 $R->add('GET', 'admin/messages/{id}', 'admin_message_view');
 $R->add('POST', 'admin/messages/{id}/delete', 'admin_message_delete');
 $R->add('GET|POST', 'admin/system', 'admin_system');
+$R->add('GET|POST', 'admin/labels', 'admin_labels');
 $R->add('GET|POST', 'admin/appearance', 'admin_appearance');
 $R->add('POST', 'admin/appearance/draft', 'admin_appearance_draft');
 $R->add('GET|POST', 'admin/backup', 'admin_backup');

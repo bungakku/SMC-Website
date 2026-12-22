@@ -96,7 +96,7 @@ function settings_schema(): array
     }
     return [
         'General' => [
-            F('site_name', 'School name', 'text', ['required' => 1, 'max' => 150]),
+            F('site_name', 'School name', 'text', ['required' => 1, 'max' => 150, 'help' => 'To control how the name breaks into lines in the header, use Appearance → Header & logo.']),
             F('tagline', 'Tagline (optional)', 'text', ['max' => 150]),
             F('motto', 'Motto (optional)', 'text', ['max' => 100, 'help' => 'Shown in the footer under the school name.']),
             F('logo', 'Logo', 'image', ['help' => 'Transparent PNG/WebP, square or round, works best.']),
@@ -224,7 +224,27 @@ function admin_appearance_draft(): void
     csrf_check();
     $clean = ap_sanitize($_POST['ap'] ?? []);
     ap_draft_set($clean);
-    json_out(['css' => ap_css($clean), 'classes' => ap_classes($clean), 'accent' => $clean['accent_text'] ?? '']);
+    json_out(['css' => ap_css($clean), 'classes' => ap_classes($clean), 'accent' => $clean['accent_text'] ?? '', 'brand' => str_replace('<br>', "\n", $clean['title_text'] ?? (string) setting('site_name', 'School'))]);
+}
+
+/** Admin → Texts & labels: every public heading, button and short message with its default. */
+function admin_labels(): void
+{
+    require_perm('settings');
+    if (is_post()) {
+        csrf_check();
+        if (isset($_POST['reset_all'])) {
+            labels_reset_all();
+            audit('labels reset');
+            flash('All texts and labels are back to their defaults.');
+        } else {
+            $n = labels_save(is_array($_POST['lb'] ?? null) ? $_POST['lb'] : []);
+            audit('labels');
+            flash($n ? 'Texts saved. ' . $n . ' changed from the default.' : 'Texts saved. Everything uses the default wording.');
+        }
+        redirect('admin/labels');
+    }
+    admin_page('admin/labels', ['groups' => label_groups(), 'defs' => label_defs()], 'Texts & labels');
 }
 
 function admin_system(): void

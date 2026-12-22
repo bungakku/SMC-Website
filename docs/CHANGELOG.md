@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.5.0 – Titles and wording you can control
+- **Hide a page's title.** Pages → edit → tick/untick **Show the title on the page**. Off = the big heading at the top of that page is hidden (the page keeps its name in the menu, the browser tab and for search engines; a screen-reader heading stays). On the **Home** page it removes the heading under "Welcome" (the one that read "Home"). If an explicit Welcome heading is typed in Texts & labels it still shows. The coloured title band shrinks to a slim breadcrumb strip. Pages list shows a "title hidden" tag. Default = shown, so nothing changes until you untick it.
+- **School name in the header.** Appearance → Header & logo: **School name lines** (Automatic wrap / One line / Only at my line breaks – set separately for desktop, tablet and phone) and **School name in the header (optional)** where you type `<br>` for a line break (e.g. `St. Mary's Cathedral<br>Higher Secondary School`). Empty = the name from Site settings. One-line mode shows "…" instead of running under the menu button. Live preview updates as you type.
+- **Texts & labels** (new: Admin → Site → Texts & labels). 86 headings, button names, form labels, empty-state messages and tags that were fixed in the code are now editable: Home page blocks, Events/News/Notices block, News and posts, Photo gallery, Contact page (and the "message sent" notice), Exam results form and marksheet, footer column headings, ticker label, "Home" in the breadcrumb, skip link / menu button (screen readers). Each shows its default, a ↺ reset, and a search box. Empty = default. Only changes are stored. Texts with numbers use placeholders (`{n}`, `{page}`, `{pages}`).
+- Existing text settings (welcome eyebrow/heading, photos & videos heading, ticker label) are the same settings as before; they now also appear in Texts & labels and stay in step with Site settings.
+- Texts are plain text (tags are removed), length-limited and escaped on output. The footer credit line is not editable.
+- With nothing changed, public pages are byte-for-byte the same as 1.4.1 apart from whitespace (checked on 12 URLs).
+- Fixed: the Appearance preview flattened typed line breaks while previewing.
+- Database version 5: `pages.show_title` (added automatically on first visit, default 1). Upgrade is files-only plus that automatic step.
+
 ## 1.4.1 – Installer hardening (VibeScan item 4)
 - The installer now **deletes itself** after a successful install (`index.php`, `lorem.php`, `schema.sql`, folder). If the server will not let it, it keeps a deny-all `.htaccess` and the dashboard/System check keep warning until the folder is removed by hand. Not done on PHP's built-in development server, or when `config.php` had to be created by hand.
 - An installed site's `/install/` now answers a bare **404** (GET and POST) with `Cache-Control: no-store` – it no longer says "already installed" or links to the admin.

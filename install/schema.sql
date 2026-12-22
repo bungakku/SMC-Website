@@ -47,6 +47,7 @@ CREATE TABLE IF NOT EXISTS pages (
   link_url VARCHAR(500) NULL,
   show_in_menu TINYINT(1) NOT NULL DEFAULT 1,
   show_in_footer TINYINT(1) NOT NULL DEFAULT 0,
+  show_title TINYINT(1) NOT NULL DEFAULT 1,
   sort_order INT NOT NULL DEFAULT 0,
   status ENUM('draft','published') NOT NULL DEFAULT 'published',
   created_at DATETIME NOT NULL,

@@ -4,7 +4,7 @@ view('partials/page_head', ['heading' => $album['title'], 'crumbs' => $crumbs, '
 ?>
 <section class="section">
   <div class="container">
-    <p><a class="more" href="<?= e($galBase) ?>">&larr; All albums</a></p>
+    <p><a class="more" href="<?= e($galBase) ?>"><?= e(lbl('gallery.all_albums')) ?></a></p>
     <?php if ($photos): ?>
     <ul class="grid-photos" role="list" data-lightbox>
       <?php foreach ($photos as $i => $ph): ?>
@@ -15,7 +15,7 @@ view('partials/page_head', ['heading' => $album['title'], 'crumbs' => $crumbs, '
       </li>
       <?php endforeach; ?>
     </ul>
-    <?php else: ?><p class="empty">No photos in this album yet.</p><?php endif; ?>
+    <?php else: ?><p class="empty"><?= e(lbl('gallery.album_empty')) ?></p><?php endif; ?>
   </div>
 </section>
 <dialog class="lightbox" data-lightbox-dialog aria-label="Photo viewer">

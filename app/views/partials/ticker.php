@@ -21,7 +21,7 @@ $render = function (array $items, bool $hidden) {
 };
 ?>
 <section class="ticker" aria-label="Latest announcements" data-ticker data-speed="<?= $speed ?>" data-feed="<?= e(url('api/ticker')) ?>">
-  <div class="ticker-label"><span class="pulse" aria-hidden="true"></span><?= e(setting('ticker_label', 'Latest')) ?></div>
+  <div class="ticker-label"><span class="pulse" aria-hidden="true"></span><?= e(lbl('ticker.label')) ?></div>
   <div class="ticker-viewport">
     <div class="ticker-track" style="--dur:<?= $dur ?>s">
       <?php $render($items, false); $render($items, true); ?>

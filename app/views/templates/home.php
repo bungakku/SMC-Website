@@ -34,7 +34,7 @@ foreach (all_pages() as $p) {
         <div class="container">
           <?php if ($b['title']): ?><p class="slide-title"><?= e($b['title']) ?></p><?php endif; ?>
           <?php if ($b['subtitle']): ?><p class="slide-sub"><?= e($b['subtitle']) ?></p><?php endif; ?>
-          <?php if ($b['link_url']): ?><a class="btn btn-accent" href="<?= e(media_url($b['link_url'])) ?>"><?= e($b['link_text'] ?: 'Learn more') ?> <?= icon('arrow') ?></a><?php endif; ?>
+          <?php if ($b['link_url']): ?><a class="btn btn-accent" href="<?= e(media_url($b['link_url'])) ?>"><?= e($b['link_text'] ?: lbl('home.slide_btn')) ?> <?= icon('arrow') ?></a><?php endif; ?>
         </div>
       </figcaption>
       <?php endif; ?>
@@ -80,8 +80,9 @@ foreach (all_pages() as $p) {
 <section class="section welcome">
   <div class="container split">
     <div class="welcome-text" data-reveal>
-      <p class="eyebrow"><?= e(setting('home_eyebrow', 'Welcome')) ?></p>
-      <h2><?= e(setting('home_welcome_title') ?: $page['title']) ?></h2>
+      <p class="eyebrow"><?= e(lbl('home.eyebrow')) ?></p>
+      <?php $welcomeTitle = lbl('home.welcome_title') !== '' ? lbl('home.welcome_title') : (page_shows_title($page) ? (string) $page['title'] : ''); ?>
+      <?php if ($welcomeTitle !== ''): ?><h2><?= e($welcomeTitle) ?></h2><?php endif; ?>
       <div class="prose"><?= body_html($page["body"]) ?></div>
     </div>
     <?php if (!empty($page['image'])): ?>
@@ -108,10 +109,10 @@ if ($hasP || $hasV):
   <div class="container">
     <div class="media-panel" data-reveal>
       <header class="media-head">
-        <div><p class="eyebrow"><?= e(setting('home_media_eyebrow') ?: 'Moments') ?></p><h2 id="media-h"><?= e(setting('home_media_title') ?: 'Photos & Videos') ?></h2></div>
+        <div><p class="eyebrow"><?= e(lbl('home.media_eyebrow')) ?></p><h2 id="media-h"><?= e(lbl('home.media_title')) ?></h2></div>
         <div class="media-links">
-          <?php if ($hasP && template_page('gallery')): ?><a class="btn btn-accent" href="<?= e($galUrl) ?>">Open gallery <?= icon('arrow') ?></a><?php endif; ?>
-          <?php if ($hasV && $ytOk): ?><a class="btn btn-light" href="<?= e($ytUrl) ?>" target="_blank" rel="noopener noreferrer">YouTube channel <?= icon('arrow') ?></a><?php endif; ?>
+          <?php if ($hasP && template_page('gallery')): ?><a class="btn btn-accent" href="<?= e($galUrl) ?>"><?= e(lbl('home.open_gallery')) ?> <?= icon('arrow') ?></a><?php endif; ?>
+          <?php if ($hasV && $ytOk): ?><a class="btn btn-light" href="<?= e($ytUrl) ?>" target="_blank" rel="noopener noreferrer"><?= e(lbl('home.youtube')) ?> <?= icon('arrow') ?></a><?php endif; ?>
         </div>
       </header>
       <div class="media-grid<?= $hasP && $hasV ? '' : ' solo' ?>">
@@ -173,8 +174,8 @@ if ($hasP || $hasV):
 <section class="cta">
   <div class="container cta-in" data-reveal>
     <div>
-      <h2>Have a question?</h2>
-      <p>Get in touch with the school office.</p>
+      <h2><?= e(lbl('home.cta_title')) ?></h2>
+      <p><?= e(lbl('home.cta_text')) ?></p>
     </div>
     <div class="cta-btns">
       <?php if ($adm): ?><a class="btn btn-accent" href="<?= e(page_url($adm)) ?>"><?= e($adm['title']) ?> <?= icon('arrow') ?></a><?php endif; ?>

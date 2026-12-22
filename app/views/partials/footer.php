@@ -15,19 +15,19 @@ $ext = setting_json('external_links');
     </div>
     <?php if ($footerPages): ?>
     <nav class="foot-col" aria-label="Footer">
-      <h2>Explore</h2>
+      <h2><?= e(lbl('footer.explore')) ?></h2>
       <ul role="list"><?php foreach ($footerPages as $p): ?><li><a href="<?= e(page_url($p)) ?>"><?= e($p['title']) ?></a></li><?php endforeach; ?></ul>
     </nav>
     <?php endif; ?>
     <?php if ($ext): ?>
     <nav class="foot-col" aria-label="Useful links">
-      <h2>Useful links</h2>
+      <h2><?= e(lbl('footer.links')) ?></h2>
       <ul role="list"><?php foreach ($ext as $l): ?><li><a href="<?= e(media_url($l['url'])) ?>" target="_blank" rel="noopener noreferrer"><?= e($l['title']) ?></a></li><?php endforeach; ?></ul>
     </nav>
     <?php endif; ?>
     <?php if (setting('address') || setting('phone') || setting('email')): ?>
     <div class="foot-col">
-      <h2>Contact</h2>
+      <h2><?= e(lbl('footer.contact')) ?></h2>
       <ul role="list" class="foot-contact">
         <?php if (setting('address')): ?><li><?= icon('pin') ?><span><?= nl2br(e(setting('address'))) ?></span></li><?php endif; ?>
         <?php if (setting('phone')): ?><li><?= icon('phone') ?><a href="tel:<?= e(preg_replace('/[^0-9+]/', '', (string) setting('phone'))) ?>"><?= e(setting('phone')) ?></a></li><?php endif; ?>

@@ -325,7 +325,7 @@ function site_contact(array $page, string $method): void
         }
         $tooFast = time() - (int) ($_SESSION['ct'] ?? 0) < 3;
         if (!empty($_POST['website']) || $tooFast) {
-            flash('Thank you. Your message has been received.');
+            flash(lbl('contact.thanks'));
             redirect($curl);
         }
         if ($old['name'] === '') {
@@ -349,7 +349,7 @@ function site_contact(array $page, string $method): void
                 $from = 'noreply@' . preg_replace('/^www\./', '', (string) preg_replace('/:\d+$/', '', (string) parse_url(site_origin(), PHP_URL_HOST)));
                 @mail($to, preg_replace('/[\r\n]+/', ' ', mb_encode_mimeheader($subject)), $body, 'From: ' . $from . "\r\nReply-To: " . str_replace(["\r", "\n"], '', $old['email']) . "\r\nContent-Type: text/plain; charset=UTF-8");
             }
-            flash('Thank you. Your message has been received.');
+            flash(lbl('contact.thanks'));
             redirect($curl);
         }
     } else {
