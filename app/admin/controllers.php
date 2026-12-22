@@ -96,7 +96,7 @@ function settings_schema(): array
     }
     return [
         'General' => [
-            F('site_name', 'School name', 'text', ['required' => 1, 'max' => 150, 'help' => 'To control how the name breaks into lines in the header, use Appearance → Header & logo.']),
+            F('site_name', 'School name', 'text', ['required' => 1, 'max' => 150, 'help' => 'You can type <br> where the name should start a new line (shown in the header and footer; everywhere else it becomes a space). More header options: Appearance → Header & logo.']),
             F('tagline', 'Tagline (optional)', 'text', ['max' => 150]),
             F('motto', 'Motto (optional)', 'text', ['max' => 100, 'help' => 'Shown in the footer under the school name.']),
             F('logo', 'Logo', 'image', ['help' => 'Transparent PNG/WebP, square or round, works best.']),
@@ -104,8 +104,12 @@ function settings_schema(): array
             F('meta_description', 'Default site description (SEO)', 'textarea', ['max' => 320, 'rows' => 2]),
             F('og_image', 'Default share image (optional)', 'image'),
         ],
+        'Inner pages' => [
+            F('page_banner', 'Heading of inner pages', 'select', ['options' => ['plain' => 'Plain heading (no banner)', 'banner' => 'Coloured title banner with breadcrumb'], 'help' => 'Plain = the page title sits directly above the content. The per-page "Show the title on the page" switch still applies.']),
+            F('section_menu', '"In this section" menu beside a page', 'select', ['options' => ['0' => 'Hide', '1' => 'Show when the page has related pages'], 'help' => 'The list of sibling and child pages shown beside the text (above it on phones). The same pages stay in the main menu drop-downs.']),
+        ],
         'Home page' => [
-            F('hero_emblem', 'Soft emblem watermark on banner, inner-page headers and footer band', 'select', ['options' => ['1' => 'Show', '0' => 'Hide'], 'help' => 'Uses the logo above. Hide it if your banner photos are busy.']),
+            F('hero_emblem', 'Soft emblem watermark on the home banner, inner-page title banners (when used) and footer band', 'select', ['options' => ['1' => 'Show', '0' => 'Hide'], 'help' => 'Uses the logo above. Hide it if your banner photos are busy.']),
             F('home_eyebrow', 'Welcome section – small heading', 'text', ['max' => 40, 'help' => 'Default: Welcome']),
             F('home_welcome_title', 'Welcome section – heading', 'text', ['max' => 150, 'help' => 'Default: the Home page title. The text itself is edited in Pages → Home.']),
             F('home_items', 'Events / News / Notices – items per column', 'number', ['min' => 2, 'max' => 8, 'help' => '2 to 8 (default 4).']),
@@ -224,7 +228,7 @@ function admin_appearance_draft(): void
     csrf_check();
     $clean = ap_sanitize($_POST['ap'] ?? []);
     ap_draft_set($clean);
-    json_out(['css' => ap_css($clean), 'classes' => ap_classes($clean), 'accent' => $clean['accent_text'] ?? '', 'brand' => str_replace('<br>', "\n", $clean['title_text'] ?? (string) setting('site_name', 'School'))]);
+    json_out(['css' => ap_css($clean), 'classes' => ap_classes($clean), 'accent' => $clean['accent_text'] ?? '', 'brand' => name_breaks((string) ($clean['title_text'] ?? setting('site_name', 'School')))]);
 }
 
 /** Admin → Texts & labels: every public heading, button and short message with its default. */

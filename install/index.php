@@ -159,11 +159,11 @@ if (!$installed && $ok && ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             // banners (temporary placeholder images – replace in Admin > Home banners)
             $bn = $pdo->prepare('INSERT INTO banners (title, subtitle, image, link_url, link_text, sort_order, status) VALUES (?,?,?,?,?,?,1)');
             if ($demo) {
-                $bn->execute([$v['site_name'], 'Lorem ipsum dolor sit amet, consectetur adipiscing elit.', 'assets/img/placeholder/hero-1.jpg', 'admissions', 'Lorem ipsum', 1]);
+                $bn->execute([trim((string) preg_replace('/\s+/u', ' ', (string) preg_replace('~<\s*br\s*/?\s*>~i', ' ', $v['site_name']))), 'Lorem ipsum dolor sit amet, consectetur adipiscing elit.', 'assets/img/placeholder/hero-1.jpg', 'admissions', 'Lorem ipsum', 1]);
                 $bn->execute(['Lorem ipsum dolor sit amet', 'Sed do eiusmod tempor incididunt ut labore.', 'assets/img/placeholder/hero-2.jpg', 'news', 'Read more', 2]);
                 $bn->execute(['Consectetur adipiscing elit', 'Ut enim ad minim veniam, quis nostrud.', 'assets/img/placeholder/hero-3.jpg', 'gallery', 'View gallery', 3]);
             } else {
-                $bn->execute([$v['site_name'], 'Lerie – Kohima', 'assets/img/placeholder/hero-1.jpg', null, null, 1]);
+                $bn->execute([trim((string) preg_replace('/\s+/u', ' ', (string) preg_replace('~<\s*br\s*/?\s*>~i', ' ', $v['site_name']))), 'Lerie – Kohima', 'assets/img/placeholder/hero-1.jpg', null, null, 1]);
                 $bn->execute(['News & Announcements', null, 'assets/img/placeholder/hero-2.jpg', 'news', 'Read latest news', 2]);
                 $bn->execute(['Photo Gallery', null, 'assets/img/placeholder/hero-3.jpg', 'gallery', 'View photos', 3]);
             }

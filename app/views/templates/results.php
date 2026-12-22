@@ -2,7 +2,7 @@
 /** @var array $page @var ?array $found @var array $subs @var string $error @var array $old @var array $opts @var array $mx @var string $rurl @var array $crumbs @var array $docs */
 view('partials/page_head', ['heading' => $page['title'], 'crumbs' => $crumbs, 'showTitle' => page_shows_title($page)]);
 $logo = (string) setting('logo', '');
-$inst = (string) setting('res_institute', '') ?: (string) setting('site_name', '');
+$inst = plain_name((string) setting('res_institute', '')) ?: school_name('');
 $tag = (string) setting('res_tagline', '');
 $fmt = fn($n) => rtrim(rtrim(number_format((float) $n, 2, '.', ''), '0'), '.');
 $sel = function (string $name, string $label, array $values, string $cur) {

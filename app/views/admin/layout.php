@@ -25,7 +25,7 @@ if (can('backup')) { $site[] = ['admin/backup', 'Backups', 'file']; }
 if (can('settings')) { $site[] = ['admin/system', 'System check', 'file']; }
 $site[] = ['admin/account', 'My account', 'file'];
 $groups['Site'] = $site;
-$siteName = (string) setting('site_name', 'School');
+$siteName = school_name('School');
 ?><!doctype html>
 <html lang="en">
 <head>

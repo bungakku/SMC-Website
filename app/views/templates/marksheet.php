@@ -1,7 +1,7 @@
 <?php
 /** @var array $r @var array $subs @var array $mx */
 $logo = (string) setting('logo', '');
-$inst = (string) setting('res_institute', '') ?: (string) setting('site_name', '');
+$inst = plain_name((string) setting('res_institute', '')) ?: school_name('');
 $tag = (string) setting('res_tagline', '');
 $primary = safe_color((string) setting('color_primary', ''), '#2c3b66');
 $fmt = fn($n) => rtrim(rtrim(number_format((float) $n, 2, '.', ''), '0'), '.');

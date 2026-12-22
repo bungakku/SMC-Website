@@ -3,7 +3,7 @@
 view('partials/page_head', ['heading' => $page['title'], 'crumbs' => $crumbs, 'showTitle' => page_shows_title($page)]);
 $root = $nav['root'];
 $kids = $nav['kids'];
-$hasSide = !empty($kids[(int) $root['id']]);
+$hasSide = setting('section_menu', '0') === '1' && !empty($kids[(int) $root['id']]);
 $cur = (int) $page['id'];
 $curIds = array_map(fn($c) => (int) $c['id'], $crumbs);
 $tree = function (int $parent, int $depth) use (&$tree, $kids, $cur, $curIds): string {

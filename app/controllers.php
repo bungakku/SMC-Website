@@ -108,18 +108,18 @@ function site_page(array $page, string $method): void
 
 function site_home(): void
 {
-    $page = template_page('home') ?? ['id' => 0, 'title' => (string) setting('site_name', 'Home'), 'body' => '', 'image' => '', 'meta_title' => '', 'meta_desc' => '', 'template' => 'home', 'slug' => 'home', 'parent_id' => 0];
+    $page = template_page('home') ?? ['id' => 0, 'title' => school_name('Home'), 'body' => '', 'image' => '', 'meta_title' => '', 'meta_desc' => '', 'template' => 'home', 'slug' => 'home', 'parent_id' => 0];
     $banners = DB::all('SELECT * FROM banners WHERE status = 1 ORDER BY sort_order, id');
     $feed = home_feed();
     $videos = DB::all('SELECT * FROM videos WHERE status = 1 ORDER BY sort_order, id LIMIT 6');
     $photos = DB::all('SELECT ph.*, a.title AS album_title FROM album_photos ph JOIN albums a ON a.id = ph.album_id AND a.status = 1 ORDER BY ph.id DESC LIMIT 8');
     $docs = $page['id'] ? DB::all('SELECT * FROM documents WHERE page_id = ? AND status = 1 ORDER BY sort_order, id', [$page['id']]) : [];
     $meta = page_meta($page) + [];
-    $meta['title'] = $page['meta_title'] ?: (string) setting('site_name', $page['title']);
+    $meta['title'] = $page['meta_title'] ?: school_name((string) $page['title']);
     $meta['description'] = $page['meta_desc'] ?: (string) setting('meta_description', excerpt($page['body'], 155));
     $meta['canonical'] = abs_url('');
     $meta['jsonld'] = [
-        '@context' => 'https://schema.org', '@type' => 'EducationalOrganization', 'name' => setting('site_name'),
+        '@context' => 'https://schema.org', '@type' => 'EducationalOrganization', 'name' => school_name(''),
         'url' => abs_url(''), 'logo' => media_url((string) setting('logo')) ? abs_url(ltrim(media_rel((string) setting('logo')), '/')) : null,
         'telephone' => setting('phone') ?: null, 'email' => setting('email') ?: null,
         'address' => setting('address') ? ['@type' => 'PostalAddress', 'streetAddress' => setting('address')] : null,
@@ -236,7 +236,7 @@ function news_show(array $parent, string $slug): void
         'title' => $post['title'], 'description' => $post['excerpt'] ?: excerpt($post['body'], 155), 'image' => $post['image'],
         'canonical' => abs_url(page_path($parent) . '/' . $post['slug']), 'type' => 'article',
         'jsonld' => ['@context' => 'https://schema.org', '@type' => 'NewsArticle', 'headline' => $post['title'], 'datePublished' => date('c', strtotime($post['publish_at'])),
-            'image' => $post['image'] ? abs_url(ltrim(media_rel($post['image']), '/')) : null, 'publisher' => ['@type' => 'Organization', 'name' => setting('site_name')]],
+            'image' => $post['image'] ? abs_url(ltrim(media_rel($post['image']), '/')) : null, 'publisher' => ['@type' => 'Organization', 'name' => school_name('')]],
     ];
     $meta['jsonld'] = array_filter($meta['jsonld'], fn($v) => $v !== null);
     render_page('templates/post', compact('post', 'att', 'prev', 'next', 'parent') + ['newsBase' => $base, 'crumbs' => breadcrumbs($parent)], $meta);
@@ -344,7 +344,7 @@ function site_contact(array $page, string $method): void
             DB::insert('messages', $old + ['ip' => client_ip(), 'is_read' => 0, 'created_at' => now()]);
             $to = (string) setting('contact_to_email', '');
             if ($to !== '' && filter_var($to, FILTER_VALIDATE_EMAIL)) {
-                $subject = '[' . setting('site_name') . '] ' . ($old['subject'] ?: 'New contact message');
+                $subject = '[' . school_name('') . '] ' . ($old['subject'] ?: 'New contact message');
                 $body = "Name: {$old['name']}\nEmail: {$old['email']}\nPhone: {$old['phone']}\n\n{$old['message']}";
                 $from = 'noreply@' . preg_replace('/^www\./', '', (string) preg_replace('/:\d+$/', '', (string) parse_url(site_origin(), PHP_URL_HOST)));
                 @mail($to, preg_replace('/[\r\n]+/', ' ', mb_encode_mimeheader($subject)), $body, 'From: ' . $from . "\r\nReply-To: " . str_replace(["\r", "\n"], '', $old['email']) . "\r\nContent-Type: text/plain; charset=UTF-8");

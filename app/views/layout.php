@@ -1,6 +1,6 @@
 <?php
 /** @var string $content @var array $meta */
-$siteName = (string) setting('site_name', 'School');
+$siteName = school_name('School');
 $title = $meta['title'] ?? $siteName;
 $fullTitle = !empty($meta['is_home']) || $title === $siteName ? $title : $title . ' | ' . $siteName;
 $desc = $meta['description'] ?? (string) setting('meta_description', '');

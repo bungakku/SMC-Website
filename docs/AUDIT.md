@@ -72,12 +72,18 @@ Then: http:// address redirects to https://; padlock shows; Admin → System che
 - Live preview receives the header name as plain text and builds nodes with `createTextNode` (no `innerHTML`).
 - `show_title` is a 0/1 column; the heading stays in the page as a screen-reader heading when hidden (accessibility and SEO unchanged).
 
+## 1.5.2 review notes (name breaks, inner-page heading)
+- The School name is still stored as typed and always output through `e()`. New helpers (`name_breaks`, `plain_name`, `school_name`, `school_name_html`) only convert `<br>` variants (regex `<\s*br\s*/?\s*>`, case-insensitive) to newlines/spaces; `school_name_html()` re-emits a literal `<br>` between escaped lines. Verified with `<script>` in the name: shown as text on every public page.
+- `page_banner` / `section_menu` are allow-listed selects; any other stored value behaves as the default (plain heading / menu hidden).
+- Every inner page still has exactly one `<h1>` (visible, or `sr-only` when the title is switched off).
+
 ## 1.5.1 review notes (marksheet, optional marks)
 - Marksheet: no new inputs; the logo comes from the existing `logo` setting through `media_url()` and is output escaped, `alt=""` (decorative; the school name is the heading next to it).
 - Optional marks: Internal/Practical text is normalised server-side (`res_opt`): empty / dash variants / `NA` / `N/A` / `nil` → NULL, anything else numeric is clamped to 0…maximum, non-numeric garbage becomes 0 as before. External is clamped and never NULL. All values go through prepared statements; the "dash or blank" setting is an allow-list (`dash|blank`, anything else = dash).
 - The screen-reader text for an empty cell comes from the editable label `results.na` (plain text, escaped).
 
 ## Test evidence (local, PHP 8.3, MariaDB)
+1.5.2 additions: name-break backend 40+ checks (4 spellings × 10 pages: no literal `<br>`, title/og/JSON-LD/copyright plain, header and footer keep the break, markup escaped, marksheet/result institute plain) · banner and section-menu switches incl. invalid values · browser test (settings round trip, heading below header, no overflow at 1280 and 390 px on 8 page types, axe clean on plain pages and banner mode) · with banner + menu on, HTML identical to 1.4.1 (diffs 0).
 1.5.1 additions: v1.5.1 backend 48 checks (migration 5→6 keeps zeros, import/export/round trip with NULL vs 0, per-subject maximum / grade / percentage, form NULL vs 0 and unchanged re-save, card + marksheet dashes, blank mode, invalid setting, label override) · v1.5.1 browser 31 checks (print layout at A4 width: logo 25 mm, left, aligned with table, one page; PDF text; phone width without overflow; admin form live total; axe on card, marksheet, admin form and settings) · default HTML identical to 1.4.1 on 14 URLs. All earlier suites re-run green on fresh databases.
 
 1.5.0 additions: v1.5.0 backend 81 checks (migration 4→5, title switch on every template, header name sanitising, labels save/escape/limits/reset, registry ⇄ views integrity) · v1.5.0 browser 40 checks (desktop/tablet/phone, axe on new admin screen and hidden-title page) · default HTML identical to 1.4.1 on 12 URLs. All earlier suites re-run green on fresh databases.

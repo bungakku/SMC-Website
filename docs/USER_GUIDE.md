@@ -84,6 +84,8 @@ If a column has nothing, it shows a friendly empty message; if all three are emp
 - *Show in menu / footer* controls placement; ▲▼ reorders within a level.
 - Attach PDFs/documents to a page: *Documents & Downloads* → New → choose the page → upload file. They show as a download list on that page (e.g. fee structure, NBSE disclosure).
 - Home, News, Gallery, Exam Results, Contact use special templates (one each).
+- **Inner-page heading and side menu** (Site settings → *Inner pages*): by default every page shows just its title above the content. Choose *Coloured title banner with breadcrumb* for the old look, and *Show* under "In this section" menu to list a page's related pages beside the text.
+- **Line break in the school name:** in Site settings → School name type `<br>` where the name should start a new line, e.g. `ST. MARY'S CATHEDRAL<br>Higher Secondary School`. Header and footer break there; browser tab, e-mails and search engines show it as one line.
 - **Show the title on the page**: untick to hide that page's big heading (the page keeps its menu name). On Home this hides the heading under "Welcome". Page content is not touched.
 
 ## Photo gallery

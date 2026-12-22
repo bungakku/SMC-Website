@@ -1,5 +1,5 @@
 <?php /** @var string $err @var string $email */
-$siteName = (string) setting('site_name', 'School'); ?><!doctype html>
+$siteName = school_name('School'); ?><!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow">
 <title>Sign in – <?= e($siteName) ?></title><link rel="stylesheet" href="<?= e(asset('css/admin.css')) ?>"></head>
 <body class="login-body">

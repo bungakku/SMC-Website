@@ -144,6 +144,32 @@ function set_setting(string $k, string $v): void
     settings_all(true);
 }
 
+/** Line-break markers typed into a name (<br>, <br/>, <BR />) turned into real newlines. */
+function name_breaks(string $s): string
+{
+    return (string) preg_replace('~<\s*br\s*/?\s*>~i', "\n", $s);
+}
+
+/** A name as plain text: every typed line break becomes one space (page titles, e-mails, search engines, copyright line, marksheet). */
+function plain_name(string $s): string
+{
+    return trim((string) preg_replace('/\s+/u', ' ', name_breaks($s)));
+}
+
+/** The school name for text uses: breaks typed into Site settings → School name never show as "<br>". */
+function school_name(string $default = 'School'): string
+{
+    $n = plain_name((string) setting('site_name', ''));
+    return $n !== '' ? $n : $default;
+}
+
+/** The school name as safe HTML where a line break is welcome (footer): breaks become <br>, everything else is escaped. */
+function school_name_html(string $default = 'School'): string
+{
+    $parts = array_values(array_filter(array_map(fn($l) => trim((string) preg_replace('/[ \t]+/u', ' ', $l)), explode("\n", name_breaks((string) setting('site_name', '')))), fn($l) => $l !== ''));
+    return $parts ? implode('<br>', array_map('e', $parts)) : e($default);
+}
+
 function setting_json(string $k): array
 {
     $v = json_decode((string) setting($k, '[]'), true);

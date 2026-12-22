@@ -513,7 +513,7 @@ function ap_brand_html(string $name): string
     if ($custom !== '') {
         $name = $custom;
     }
-    $name = str_replace('<br>', "\n", $name);
+    $name = name_breaks($name);
     $acc = ap('accent_text');
     if ($acc !== '' && ($pos = mb_strpos($name, $acc, 0, 'UTF-8')) !== false) {
         $len = mb_strlen($acc, 'UTF-8');

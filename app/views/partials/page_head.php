@@ -1,6 +1,20 @@
 <?php
 /** @var string $heading @var array $crumbs @var bool|null $showTitle */
 $showTitle = $showTitle ?? true;
+// Site settings → Pages: "plain" (default) = just the heading; "banner" = coloured title band with breadcrumb.
+if (setting('page_banner', 'plain') !== 'banner'):
+    if ($showTitle): ?>
+<div class="page-title">
+  <div class="container">
+    <h1><?= e($heading) ?></h1>
+    <?php if (!empty($lead)): ?><p class="lead"><?= e($lead) ?></p><?php endif; ?>
+  </div>
+</div>
+<?php else: ?>
+<h1 class="sr-only"><?= e($heading) ?></h1>
+<?php endif;
+    return;
+endif;
 ?>
 <section class="page-head<?= $showTitle ? '' : ' is-slim' ?>">
   <div class="container">

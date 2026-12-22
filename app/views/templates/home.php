@@ -1,6 +1,6 @@
 <?php
 /** @var array $page @var array $banners @var array $feed @var array $videos @var array $photos @var array $docs */
-$siteName = (string) setting('site_name', 'School');
+$siteName = school_name('School');
 $quick = setting_json('quick_links');
 if (!$quick) {
     foreach (['news', 'results', 'gallery', 'contact'] as $t) {
