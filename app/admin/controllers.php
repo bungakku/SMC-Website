@@ -98,12 +98,14 @@ function settings_schema(): array
         'General' => [
             F('site_name', 'School name', 'text', ['required' => 1, 'max' => 150]),
             F('tagline', 'Tagline (optional)', 'text', ['max' => 150]),
-            F('logo', 'Logo', 'image', ['help' => 'Square or transparent PNG works best.']),
-            F('favicon', 'Browser icon (optional)', 'image', ['help' => 'Falls back to the logo.']),
+            F('motto', 'Motto (optional)', 'text', ['max' => 100, 'help' => 'Shown in the footer under the school name.']),
+            F('logo', 'Logo', 'image', ['help' => 'Transparent PNG/WebP, square or round, works best.']),
+            F('favicon', 'Browser icon (optional)', 'image', ['help' => 'Leave empty to use the built-in school emblem icon.']),
             F('meta_description', 'Default site description (SEO)', 'textarea', ['max' => 320, 'rows' => 2]),
             F('og_image', 'Default share image (optional)', 'image'),
         ],
         'Home page' => [
+            F('hero_emblem', 'Soft emblem watermark on banner, inner-page headers and footer band', 'select', ['options' => ['1' => 'Show', '0' => 'Hide'], 'help' => 'Uses the logo above. Hide it if your banner photos are busy.']),
             F('home_eyebrow', 'Welcome section – small heading', 'text', ['max' => 40, 'help' => 'Default: Welcome']),
             F('home_welcome_title', 'Welcome section – heading', 'text', ['max' => 150, 'help' => 'Default: the Home page title. The text itself is edited in Pages → Home.']),
             F('home_items', 'Events / News / Notices – items per column', 'number', ['min' => 2, 'max' => 8, 'help' => '2 to 8 (default 4).']),
@@ -133,7 +135,7 @@ function settings_schema(): array
             F('copyright_text', 'Copyright text (after the year)', 'text', ['max' => 200, 'help' => 'Default: "<School name>. All rights reserved."']),
         ],
         'Appearance' => [
-            F('color_primary', 'Main colour', 'color', ['help' => 'Match this to the school logo. Default #7a1f2b.']),
+            F('color_primary', 'Main colour', 'color', ['help' => 'Defaults to the navy of the school logo (#2c3b66).']),
             F('color_accent', 'Accent colour', 'color', ['help' => 'Default #c8962e.']),
         ],
     ];

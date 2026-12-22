@@ -358,7 +358,7 @@ function post_visible_sql(string $alias = 'p'): string
 function thumb_of(?string $p): string
 {
     $p = (string) $p;
-    if ($p === '' || !str_starts_with($p, 'uploads/')) {
+    if ($p === '' || !(str_starts_with($p, 'uploads/') || str_starts_with($p, 'assets/img/'))) {
         return $p;
     }
     $t = preg_replace('/(\.[a-z0-9]+)$/i', '-t$1', $p);

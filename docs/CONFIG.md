@@ -11,12 +11,12 @@
 Errors are logged to `storage/logs/error.log`.
 
 ## Admin → Site settings
-- General: school name, tagline, logo, favicon, SEO description, default share image.
-- Home page: welcome heading texts, quick-link cards, Events/News/Notices section (items per column 2–8, and which category feeds each column).
+- General: school name, tagline, motto, logo, favicon (default: built-in emblem), SEO description, default share image (default: emblem card).
+- Home page: emblem watermark show/hide, welcome heading texts, quick-link cards, Events/News/Notices section (items per column 2–8, and which category feeds each column).
 - Ticker: label, scroll speed (20–200 px/s, default 60).
 - Contact: address, phone, public email, office hours, contact-form recipient, Google Maps embed link, Facebook/Instagram/YouTube.
 - Footer: description, useful/external links (e.g. NBSE), copyright text.
-- Colours: main (burgundy default) and accent (gold default).
+- Colours: main (navy default) and accent (gold default); a red from the logo cross is used for small highlights.
 
 ## Admin → Exam Results → Results settings
 Default max marks per component (Internal 10, External 70, Practical 20), grade table is fixed: A+ ≥90, A ≥80, B+ ≥70, B ≥60, C ≥50, D ≥40, F below.

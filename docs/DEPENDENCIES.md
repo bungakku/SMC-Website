@@ -13,7 +13,8 @@ None. No Composer, npm, jQuery or CDN at runtime.
 |---|---|---|
 | Fraunces variable (woff2) | Fontsource `@fontsource-variable/fraunces` 5.3.0 | SIL OFL 1.1 |
 | Inter variable (woff2) | Fontsource `@fontsource-variable/inter` 5.3.0 | SIL OFL 1.1 |
-| Placeholder photos / logo | Generated placeholders | Replace with school's own |
+| School emblem (logo, favicon, share card) | Supplied by the school | School's own |
+| Placeholder banners/photos | Generated gradients | Replace with school's own |
 
 ## Browser support
 Current Chrome, Edge, Firefox, Safari (iOS 15+). Uses `<dialog>`, `IntersectionObserver`, CSS `@view-transition` (progressive).

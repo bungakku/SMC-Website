@@ -10,7 +10,7 @@
 2. Upload **contents** of this folder to `public_html/`.
 3. Open `https://yourdomain/install/`.
 4. Fill DB details, school name, admin name/email/password (10+ chars, letters + numbers), timezone (`Asia/Kolkata`).
-5. Tick **sample content** only if you want a demo ticker item, notice, news post, event and album (deletable later).
+5. Leave **Lorem Ipsum sample content** ticked for a fully populated demo (page text, banners, ticker, 4 events, 4 news, 4 notices, photo album, placeholder phone/email/address). Untick for bare pages. Replace/delete everything later from the dashboard.
 6. Submit → `config.php` is written, tables + 15 default pages are created.
 7. **Delete the `install/` folder** (File Manager). Dashboard warns until you do.
 8. Log in at `/admin` → Site settings: set logo, address, phone, email, social/external links.
@@ -20,4 +20,4 @@ Installer refuses to run if `config.php` exists or users exist. To start over: d
 
 ## Default pages
 Home · About Us (Vision, Mission, Staff, NBSE Mandatory Public Disclosure) · Academics (Exam Results) · Facilities (Hostel & Transport) · Admissions (Fee Structure) · News & Events · Photo Gallery · Contact.
-All bodies say "Content for this page will be added soon." — no school facts are pre-filled.
+With sample content on, every page holds Lorem Ipsum text; with it off, bodies say "Content for this page will be added soon." No school facts are pre-filled (the only real text taken from the logo is the motto *Truth, Love & Service*, editable in Site settings).

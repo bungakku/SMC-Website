@@ -54,6 +54,10 @@ foreach (all_pages() as $p) {
 <?php else: ?>
   <div class="hero-fallback"><div class="container"><p class="slide-title"><?= e($siteName) ?></p><?php if (setting('tagline')): ?><p class="slide-sub"><?= e(setting('tagline')) ?></p><?php endif; ?></div></div>
 <?php endif; ?>
+  <div class="wave" aria-hidden="true">
+    <svg class="w1" viewBox="0 0 2880 120" preserveAspectRatio="none"><path d="M0 62C240 22 480 22 720 62S1200 102 1440 62 1920 22 2160 62 2640 102 2880 62V120H0Z"/></svg>
+    <svg class="w2" viewBox="0 0 2880 120" preserveAspectRatio="none"><path d="M0 88C240 58 480 58 720 88S1200 118 1440 88 1920 58 2160 88 2640 118 2880 88V120H0Z"/></svg>
+  </div>
 </section>
 
 <?php if ($quick): ?>

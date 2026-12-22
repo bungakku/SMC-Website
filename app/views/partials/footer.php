@@ -8,8 +8,8 @@ $soc = ['facebook' => 'fb', 'instagram' => 'ig', 'youtube' => 'yt'];
   <div class="container foot-grid">
     <div class="foot-about">
       <a class="foot-brand" href="<?= e(url('')) ?>">
-        <?php if ($logo): ?><img src="<?= e(media_url($logo)) ?>" alt="" width="48" height="48" loading="lazy"><?php endif; ?>
-        <span><?= e($siteName) ?></span>
+        <?php if ($logo): ?><span class="foot-logo"><img src="<?= e(media_url(thumb_of($logo))) ?>" alt="" width="72" height="72" loading="lazy" decoding="async"></span><?php endif; ?>
+        <span class="foot-name"><?= e($siteName) ?><?php if (setting('motto')): ?><small><?= e(setting('motto')) ?></small><?php endif; ?></span>
       </a>
       <?php if (setting('footer_about')): ?><p><?= nl2br(e(setting('footer_about'))) ?></p><?php endif; ?>
       <div class="social">

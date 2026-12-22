@@ -3,7 +3,7 @@
 $logo = (string) setting('logo', '');
 $inst = (string) setting('res_institute', '') ?: (string) setting('site_name', '');
 $tag = (string) setting('res_tagline', '');
-$primary = safe_color((string) setting('color_primary', ''), '#7a1f2b');
+$primary = safe_color((string) setting('color_primary', ''), '#2c3b66');
 $fmt = fn($n) => rtrim(rtrim(number_format((float) $n, 2, '.', ''), '0'), '.');
 ?><!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">

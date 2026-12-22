@@ -2,7 +2,7 @@
 body{margin:0;background:#e9e5df;font:14px/1.5 "Segoe UI",Roboto,Arial,sans-serif;color:#111}
 .bar{position:sticky;top:0;background:#222;padding:.6rem;text-align:center}
 .bar button{font:600 14px inherit;font-family:inherit;padding:.6rem 1.4rem;border:0;border-radius:6px;background:#c8962e;cursor:pointer}
-.sheet{width:210mm;min-height:297mm;margin:1rem auto;background:#fff;padding:14mm 14mm;border:6px double var(--c,#7a1f2b);position:relative}
+.sheet{width:210mm;min-height:297mm;margin:1rem auto;background:#fff;padding:14mm 14mm;border:6px double var(--c,#2c3b66);position:relative}
 .mh{display:flex;align-items:center;justify-content:center;gap:1rem;text-align:center;border-bottom:2px solid var(--c);padding-bottom:.8rem}
 .mh img{width:72px;height:72px;object-fit:contain}.mh h1{margin:0;font:700 22px Georgia,serif;color:var(--c)}.mh p{margin:.2rem 0 0;color:#444}
 .mt{text-align:center;font:700 16px Georgia,serif;margin:1rem 0;text-transform:uppercase;letter-spacing:.06em}

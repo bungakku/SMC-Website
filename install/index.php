@@ -63,6 +63,8 @@ if (!$installed && $ok && ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             foreach (preg_split('/;\s*\n/', (string) file_get_contents(__DIR__ . '/schema.sql')) as $stmt) {
                 if (trim($stmt) !== '') { $pdo->exec($stmt); }
             }
+            require_once __DIR__ . '/lorem.php';
+            $demo = $v['demo'] === '1';
             $now = date('Y-m-d H:i:s');
             $pdo->beginTransaction();
 
@@ -73,37 +75,48 @@ if (!$installed && $ok && ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
 
             // settings
             $set = [
-                'site_name' => $v['site_name'], 'tagline' => 'Lerie – Kohima', 'logo' => 'assets/img/logo-placeholder.svg',
+                'site_name' => $v['site_name'], 'tagline' => 'Lerie – Kohima', 'logo' => 'assets/img/logo.webp', 'hero_emblem' => '1', 'motto' => 'Truth, Love & Service',
                 'ticker_label' => 'Latest', 'ticker_speed' => '60', 'home_items' => '4', 'db_version' => '2',
-                'color_primary' => '#7a1f2b', 'color_accent' => '#c8962e',
+                'color_primary' => '#2c3b66', 'color_accent' => '#c8962e',
                 'res_max_internal' => '10', 'res_max_external' => '70', 'res_max_practical' => '20', 'res_code_label' => 'Code', 'res_period_mode' => 'auto',
                 'contact_to_email' => strtolower($v['admin_email']),
             ];
+            if ($demo) {
+                $set += [
+                    'home_welcome_title' => 'Lorem ipsum dolor sit amet',
+                    'meta_description' => 'Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore.',
+                    'footer_about' => "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.",
+                    'address' => "Lorem ipsum dolor sit amet,\nLerie, Kohima, Nagaland",
+                    'phone' => '+91 00000 00000', 'email' => 'info@example.com',
+                    'office_hours' => "Lorem ipsum: 00:00 – 00:00\nDolor sit: 00:00 – 00:00",
+                ];
+            }
             $ins = $pdo->prepare('INSERT INTO settings (skey, svalue) VALUES (?,?)');
             foreach ($set as $k => $val) { $ins->execute([$k, $val]); }
 
             // pages
             $placeholder = '<p>Content for this page will be added soon.</p>';
             $pg = $pdo->prepare('INSERT INTO pages (parent_id, title, slug, template, body, show_in_menu, show_in_footer, sort_order, status, created_at, updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,?)');
-            $add = function (int $parent, string $title, string $tpl, int $order, bool $footer = false, ?string $slug = null, ?string $body = null) use ($pg, $pdo, $now, $placeholder): int {
-                $pg->execute([$parent, $title, $slug ?? slug($title), $tpl, $body ?? ($tpl === 'home' ? '' : $placeholder), 1, $footer ? 1 : 0, $order, 'published', $now, $now]);
+            $add = function (int $parent, string $title, string $tpl, int $order, bool $footer = false, ?string $slug = null, ?string $body = null) use ($pg, $pdo, $now, $placeholder, $demo): int {
+                $pg->execute([$parent, $title, $slug ?? slug($title), $tpl, $body ?? ($demo ? lorem_page($slug ?? slug($title)) : ($tpl === 'home' ? '' : $placeholder)), 1, $footer ? 1 : 0, $order, 'published', $now, $now]);
                 return (int) $pdo->lastInsertId();
             };
-            $add(0, 'Home', 'home', 1, false, 'home');
+            $homeId = $add(0, 'Home', 'home', 1, false, 'home');
+            if ($demo) { $pdo->prepare('UPDATE pages SET image = ? WHERE id = ?')->execute(['assets/img/placeholder/photo-3.jpg', $homeId]); }
             $about = $add(0, 'About Us', 'default', 2);
             $add($about, 'Vision', 'default', 1);
             $add($about, 'Mission', 'default', 2);
             $add($about, 'Staff', 'default', 3);
             $add($about, 'NBSE Mandatory Public Disclosure', 'default', 4, true, 'nbse-mandatory-public-disclosure');
             $acad = $add(0, 'Academics', 'default', 3);
-            $add($acad, 'Exam Results', 'results', 1, true, 'exam-results', '');
+            $add($acad, 'Exam Results', 'results', 1, true, 'exam-results', $demo ? lorem_page('exam-results') : '');
             $fac = $add(0, 'Facilities', 'default', 4);
             $add($fac, 'Hostel & Transport', 'default', 1, false, 'hostel-transport');
             $adm = $add(0, 'Admissions', 'default', 5, true, 'admissions');
             $add($adm, 'Fee Structure', 'default', 1, true, 'fee-structure');
-            $add(0, 'News & Events', 'news', 6, false, 'news', '');
-            $add(0, 'Photo Gallery', 'gallery', 7, false, 'gallery', '');
-            $add(0, 'Contact', 'contact', 8, true, 'contact', '');
+            $add(0, 'News & Events', 'news', 6, false, 'news', $demo ? lorem_page('news') : '');
+            $add(0, 'Photo Gallery', 'gallery', 7, false, 'gallery', $demo ? lorem_page('gallery') : '');
+            $add(0, 'Contact', 'contact', 8, true, 'contact', $demo ? lorem_page('contact') : '');
 
             // categories
             $cat = $pdo->prepare('INSERT INTO categories (name, slug, sort_order) VALUES (?,?,?)');
@@ -111,18 +124,45 @@ if (!$installed && $ok && ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
 
             // banners (temporary placeholder images – replace in Admin > Home banners)
             $bn = $pdo->prepare('INSERT INTO banners (title, subtitle, image, link_url, link_text, sort_order, status) VALUES (?,?,?,?,?,?,1)');
-            $bn->execute([$v['site_name'], 'Lerie – Kohima', 'assets/img/placeholder/hero-1.jpg', null, null, 1]);
-            $bn->execute(['News & Announcements', null, 'assets/img/placeholder/hero-2.jpg', 'news', 'Read latest news', 2]);
-            $bn->execute(['Photo Gallery', null, 'assets/img/placeholder/hero-3.jpg', 'gallery', 'View photos', 3]);
+            if ($demo) {
+                $bn->execute([$v['site_name'], 'Lorem ipsum dolor sit amet, consectetur adipiscing elit.', 'assets/img/placeholder/hero-1.jpg', 'admissions', 'Lorem ipsum', 1]);
+                $bn->execute(['Lorem ipsum dolor sit amet', 'Sed do eiusmod tempor incididunt ut labore.', 'assets/img/placeholder/hero-2.jpg', 'news', 'Read more', 2]);
+                $bn->execute(['Consectetur adipiscing elit', 'Ut enim ad minim veniam, quis nostrud.', 'assets/img/placeholder/hero-3.jpg', 'gallery', 'View gallery', 3]);
+            } else {
+                $bn->execute([$v['site_name'], 'Lerie – Kohima', 'assets/img/placeholder/hero-1.jpg', null, null, 1]);
+                $bn->execute(['News & Announcements', null, 'assets/img/placeholder/hero-2.jpg', 'news', 'Read latest news', 2]);
+                $bn->execute(['Photo Gallery', null, 'assets/img/placeholder/hero-3.jpg', 'gallery', 'View photos', 3]);
+            }
 
-            if ($v['demo'] === '1') {
-                $pdo->prepare('INSERT INTO ticker_items (text, url, new_tab, sort_order, status, created_at, updated_at) VALUES (?,?,?,?,1,?,?)')
-                    ->execute(['Sample announcement – edit or delete this in Admin → News ticker.', null, 0, 1, $now, $now]);
-                $po = $pdo->prepare("INSERT INTO posts (title, slug, excerpt, body, category_id, status, publish_at, event_date, pinned, created_at, updated_at) VALUES (?,?,?,?,?, 'published', ?,?,?,?,?)");
-                $po->execute(['Sample notice', 'sample-notice', 'This is a sample notice. Edit or delete it from Admin → News & posts.', '<p>This is a sample notice. Edit or delete it from <strong>Admin → News &amp; posts</strong>.</p>', 2, $now, null, 1, $now, $now]);
-                $po->execute(['Sample campus news', 'sample-campus-news', 'Another sample post to show how campus news looks.', '<p>Another sample post. Replace it with real school news.</p>', 1, date('Y-m-d H:i:s', time() - 3600), null, 0, $now, $now]);
-                $po->execute(['Sample event', 'sample-event', 'A sample upcoming event. Set its date in Admin → News & posts → Event date.', '<p>A sample upcoming event. Replace it with a real one.</p>', 3, date('Y-m-d H:i:s', time() - 7200), date('Y-m-d 10:00:00', strtotime('+10 days')), 0, $now, $now]);
-                $pdo->prepare('INSERT INTO albums (title, slug, description, sort_order, status, created_at) VALUES (?,?,?,?,1,?)')->execute(['Sample album', 'sample-album', 'Temporary sample photos – delete this album and add your own.', 1, $now]);
+            if ($demo) {
+                $tk = $pdo->prepare('INSERT INTO ticker_items (text, url, new_tab, sort_order, status, created_at, updated_at) VALUES (?,?,?,?,1,?,?)');
+                foreach (['Lorem ipsum dolor sit amet, consectetur adipiscing elit.', 'Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.', 'Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris.'] as $i => $t) {
+                    $tk->execute([$t, null, 0, $i + 1, $now, $now]);
+                }
+                $po = $pdo->prepare("INSERT INTO posts (title, slug, excerpt, body, image, category_id, status, publish_at, event_date, pinned, created_at, updated_at) VALUES (?,?,?,?,?,?, 'published', ?,?,?,?,?)");
+                $ago = fn(int $h) => date('Y-m-d H:i:s', time() - $h * 3600);
+                $at = fn(int $d, string $t) => date('Y-m-d ' . $t, strtotime("+$d days"));
+                $ex = ['Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor.', 'Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi.', 'Duis aute irure dolor in reprehenderit in voluptate velit esse cillum.', 'Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia.'];
+                $body = lorem_p(0) . lorem_p(1);
+                // [title, category (1 news, 2 notices, 3 events), hours ago, event datetime, pinned, image]
+                $rows = [
+                    ['Lorem ipsum dolor sit amet', 3, 30, $at(5, '09:30:00'), 0, null],
+                    ['Consectetur adipiscing elit sed do', 3, 50, $at(12, '00:00:00'), 1, null],
+                    ['Eiusmod tempor incididunt ut labore', 3, 20, $at(18, '17:00:00'), 0, null],
+                    ['Ut enim ad minim veniam quis', 3, 60, $at(30, '10:00:00'), 0, null],
+                    ['Duis aute irure dolor in reprehenderit', 1, 8, null, 0, 'assets/img/placeholder/photo-2.jpg'],
+                    ['Excepteur sint occaecat cupidatat non', 1, 30, null, 0, 'assets/img/placeholder/photo-4.jpg'],
+                    ['Sunt in culpa qui officia deserunt', 1, 72, null, 0, null],
+                    ['Nemo enim ipsam voluptatem quia', 1, 120, null, 0, null],
+                    ['Lorem ipsum notice dolor sit amet', 2, 12, null, 1, null],
+                    ['Consectetur adipiscing elit sed do', 2, 36, null, 0, null],
+                    ['Eiusmod tempor incididunt ut labore', 2, 96, null, 0, null],
+                    ['Ut enim ad minim veniam quis nostrud', 2, 200, null, 0, null],
+                ];
+                foreach ($rows as $i => [$t, $c, $h, $ev, $pin, $img]) {
+                    $po->execute([$t, slug($t) . '-' . ($i + 1), $ex[$i % 4], $body, $img, $c, $ago($h), $ev, $pin, $now, $now]);
+                }
+                $pdo->prepare('INSERT INTO albums (title, slug, description, sort_order, status, created_at) VALUES (?,?,?,?,1,?)')->execute(['Lorem ipsum album', 'lorem-ipsum-album', 'Lorem ipsum dolor sit amet, consectetur adipiscing elit.', 1, $now]);
                 $aid = (int) $pdo->lastInsertId();
                 $ph = $pdo->prepare('INSERT INTO album_photos (album_id, image, thumb, caption, sort_order) VALUES (?,?,?,?,?)');
                 for ($i = 1; $i <= 6; $i++) { $ph->execute([$aid, "assets/img/placeholder/photo-$i.jpg", "assets/img/placeholder/photo-$i-t.jpg", null, $i]); }
@@ -153,16 +193,16 @@ if (!$installed && $ok && ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
 <style>
 body{margin:0;font:16px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif;background:#f5f2ed;color:#1f1a1d}
 main{max-width:44rem;margin:2rem auto;padding:0 1rem 4rem}
-h1{font:600 1.9rem Georgia,serif;margin:.2rem 0 .3rem;color:#7a1f2b}h2{font:600 1.15rem Georgia,serif;margin:1.6rem 0 .6rem}
+h1{font:600 1.9rem Georgia,serif;margin:.2rem 0 .3rem;color:#2c3b66}h2{font:600 1.15rem Georgia,serif;margin:1.6rem 0 .6rem}
 .card{background:#fff;border:1px solid #e6e0d8;border-radius:14px;padding:1.4rem 1.5rem;margin:1rem 0}
 label{display:block;font-weight:600;font-size:.9rem;margin:.9rem 0 .25rem}input,select{width:100%;padding:.65rem .8rem;border:1.5px solid #d6cdc0;border-radius:10px;font:inherit}
 .row{display:grid;grid-template-columns:1fr 1fr;gap:0 1rem}@media(max-width:600px){.row{grid-template-columns:1fr}}
-button{margin-top:1.4rem;background:#7a1f2b;color:#fff;border:0;border-radius:10px;padding:.8rem 1.6rem;font:600 1rem inherit;cursor:pointer}button:hover{background:#4f1219}
+button{margin-top:1.4rem;background:#2c3b66;color:#fff;border:0;border-radius:10px;padding:.8rem 1.6rem;font:600 1rem inherit;cursor:pointer}button:hover{background:#4f1219}
 .ok{color:#14663a}.bad{color:#9b1c1c;font-weight:600}ul{list-style:none;padding:0;margin:0}li{padding:.2rem 0}
 .err{background:#fdecec;border:1px solid #f0bcbc;color:#9b1c1c;border-radius:10px;padding:.8rem 1rem;margin:1rem 0}.err ul{list-style:disc;padding-left:1.2rem}
 .hint{color:#6f656b;font-size:.85rem}.chk{display:flex;gap:.5rem;align-items:center;font-weight:500}.chk input{width:auto}
 textarea{width:100%;min-height:12rem;font:13px/1.4 monospace}code{background:#efe9df;padding:.1rem .35rem;border-radius:5px}
-a.btn{display:inline-block;margin-top:1rem;background:#7a1f2b;color:#fff;padding:.8rem 1.6rem;border-radius:10px;text-decoration:none;font-weight:600}
+a.btn{display:inline-block;margin-top:1rem;background:#2c3b66;color:#fff;padding:.8rem 1.6rem;border-radius:10px;text-decoration:none;font-weight:600}
 </style></head><body><main>
 <h1>School website installer</h1>
 <?php if ($installed && !$done): ?>
@@ -194,7 +234,7 @@ a.btn{display:inline-block;margin-top:1rem;background:#7a1f2b;color:#fff;padding
     <div class="row"><div><label for="admin_name">Your name</label><input id="admin_name" name="admin_name" value="<?= h($v['admin_name']) ?>" required></div><div><label for="admin_email">Admin email (login)</label><input id="admin_email" type="email" name="admin_email" value="<?= h($v['admin_email']) ?>" required></div>
     <div><label for="admin_pass">Password</label><input id="admin_pass" type="password" name="admin_pass" required autocomplete="new-password"><span class="hint">10+ characters, letters and numbers</span></div><div><label for="admin_pass2">Repeat password</label><input id="admin_pass2" type="password" name="admin_pass2" required autocomplete="new-password"></div></div>
     <label for="timezone">Time zone</label><input id="timezone" name="timezone" value="<?= h($v['timezone']) ?>" required>
-    <label class="chk"><input type="checkbox" name="demo" value="1" <?= $v['demo'] === '1' ? 'checked' : '' ?>> Add sample ticker item, posts and photo album (you can delete them later)</label>
+    <label class="chk"><input type="checkbox" name="demo" value="1" <?= $v['demo'] === '1' ? 'checked' : '' ?>> Add Lorem Ipsum sample content – page text, ticker, events, news, notices, photos (replace or delete later from the dashboard)</label>
     <button type="submit">Install website</button>
   </form>
   <?php endif; ?>

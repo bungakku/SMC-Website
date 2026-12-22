@@ -2,6 +2,14 @@
 
 Login: `https://yourdomain/admin`
 
+## Logo & look
+- **Logo**: Site settings → General → Logo (transparent PNG/WebP, square or round). Used in the header, footer, share cards and marksheets. The school emblem is built in by default.
+- **Browser icon**: leave empty to use the built-in emblem icon, or upload your own.
+- **Motto**: Site settings → General → Motto (shown under the school name in the footer).
+- **Watermark**: the soft emblem on the banner, page headers and footer band can be turned off in Site settings → Home page.
+- **Colours**: Site settings → Colours. Defaults come from the logo (navy + gold).
+- Motion is gentle (waves, drifting shapes, fades) and switches off automatically for visitors who prefer reduced motion.
+
 ## Roles
 | Role | Can do |
 |---|---|

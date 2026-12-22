@@ -4,11 +4,15 @@ $siteName = (string) setting('site_name', 'School');
 $title = $meta['title'] ?? $siteName;
 $fullTitle = !empty($meta['is_home']) || $title === $siteName ? $title : $title . ' | ' . $siteName;
 $desc = $meta['description'] ?? (string) setting('meta_description', '');
-$img = $meta['image'] ?? (string) setting('og_image', '') ?: (string) setting('logo', '');
+$logoSet = (string) setting('logo', '');
+$img = (empty($meta['is_home']) ? ($meta['image'] ?? '') : '') ?: (string) setting('og_image', '') ?: ($logoSet === 'assets/img/logo.webp' ? 'assets/img/og-default.jpg' : $logoSet);
 $imgAbs = $img ? (preg_match('#^https?://#i', $img) ? $img : abs_url(ltrim(media_rel($img), '/'))) : '';
-$primary = safe_color((string) setting('color_primary', ''), '#7a1f2b');
+$primary = safe_color((string) setting('color_primary', ''), '#2c3b66');
 $accent = safe_color((string) setting('color_accent', ''), '#c8962e');
-$fav = (string) setting('favicon', '') ?: (string) setting('logo', '');
+$fav = (string) setting('favicon', '') ?: 'assets/img/favicon-32.png';
+$touch = (string) setting('favicon', '') ?: 'assets/img/apple-touch-icon.png';
+$emblemPath = preg_replace('/[^A-Za-z0-9_\-.\/:%]/', '', media_url($logoSet));
+$emblemOn = $logoSet !== '' && setting('hero_emblem', '1') === '1';
 $crumbIds = array_map(fn($p) => (int) $p['id'], $crumbs ?? []);
 $by = menu_tree('show_in_menu');
 $ticker = live_ticker();
@@ -31,15 +35,15 @@ $flashList = flashes();
 <meta property="og:url" content="<?= e($meta['canonical'] ?? abs_url(request_path())) ?>">
 <?php if ($desc): ?><meta property="og:description" content="<?= e($desc) ?>"><?php endif; ?>
 <?php if ($imgAbs): ?><meta property="og:image" content="<?= e($imgAbs) ?>"><meta name="twitter:card" content="summary_large_image"><?php endif; ?>
-<?php if ($fav): ?><link rel="icon" href="<?= e(media_url($fav)) ?>"><?php endif; ?>
+<link rel="icon" href="<?= e(media_url($fav)) ?>"><link rel="apple-touch-icon" href="<?= e(media_url($touch)) ?>">
 <link rel="preload" href="<?= e(url('assets/fonts/inter.woff2')) ?>" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="<?= e(url('assets/fonts/fraunces.woff2')) ?>" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="<?= e(asset('css/site.css')) ?>">
-<style>:root{--primary:<?= e($primary) ?>;--primary-d:<?= e(shade($primary, -0.35)) ?>;--primary-l:<?= e(shade($primary, 0.9)) ?>;--accent:<?= e($accent) ?>;--accent-d:<?= e(shade($accent, -0.25)) ?>}</style>
+<style>:root{--primary:<?= e($primary) ?>;--primary-d:<?= e(shade($primary, -0.35)) ?>;--primary-l:<?= e(shade($primary, 0.9)) ?>;--accent:<?= e($accent) ?>;--accent-d:<?= e(shade($accent, -0.3)) ?><?= $emblemPath !== '' ? ';--emblem:url("' . $emblemPath . '")' : '' ?>}</style>
 <?php if (!empty($meta['jsonld'])): ?><script type="application/ld+json"><?= json_encode($meta['jsonld'], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) ?></script><?php endif; ?>
 <script nonce="<?= CSP_NONCE ?>">document.documentElement.className='js'</script>
 </head>
-<body>
+<body class="<?= $emblemOn ? 'has-emblem' : '' ?>">
 <?php view('partials/sprite'); ?>
 <a class="skip" href="#main">Skip to main content</a>
 <?php view('partials/header', ['by' => $by, 'crumbIds' => $crumbIds, 'siteName' => $siteName]); ?>
