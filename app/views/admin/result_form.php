@@ -3,9 +3,9 @@ $r = $row ?? []; $isEdit = !empty($r['id']);
 $fmt = fn($n) => rtrim(rtrim(number_format((float) $n, 2, '.', ''), '0'), '.');
 $rowHtml = function (array $s = []) use ($fmt, $mx): string {
     return '<tr class="srow"><td><input name="s_code[]" value="' . e($s['code'] ?? '') . '" maxlength="30" aria-label="Code"></td><td><input name="s_name[]" value="' . e($s['name'] ?? '') . '" maxlength="150" aria-label="Subject"></td>'
-        . '<td><input name="s_int[]" type="number" step="0.01" min="0" max="' . $mx['internal'] . '" value="' . e(isset($s['internal']) ? $fmt($s['internal']) : '') . '" data-m="i" aria-label="Internal"></td>'
+        . '<td><input name="s_int[]" type="number" step="0.01" min="0" max="' . $mx['internal'] . '" value="' . e(isset($s['internal']) ? $fmt($s['internal']) : '') . '" placeholder="–" data-m="i" aria-label="Internal (empty = none)"></td>'
         . '<td><input name="s_ext[]" type="number" step="0.01" min="0" max="' . $mx['external'] . '" value="' . e(isset($s['external']) ? $fmt($s['external']) : '') . '" data-m="e" aria-label="External"></td>'
-        . '<td><input name="s_prac[]" type="number" step="0.01" min="0" max="' . $mx['practical'] . '" value="' . e(isset($s['practical']) ? $fmt($s['practical']) : '') . '" data-m="p" aria-label="Practical"></td>'
+        . '<td><input name="s_prac[]" type="number" step="0.01" min="0" max="' . $mx['practical'] . '" value="' . e(isset($s['practical']) ? $fmt($s['practical']) : '') . '" placeholder="–" data-m="p" aria-label="Practical (empty = none)"></td>'
         . '<td class="tot" data-tot>0</td><td><button type="button" class="btn small ghost" data-remove-row aria-label="Remove subject">×</button></td></tr>';
 };
 ?>
@@ -23,8 +23,8 @@ $rowHtml = function (array $s = []) use ($fmt, $mx): string {
   </div>
   <div class="field field-check"><label><input type="checkbox" name="status" value="1" <?= (!$isEdit && !is_post()) || !empty($r['status']) ? 'checked' : '' ?>> Visible to the public</label></div>
   <h2>Subjects &amp; marks</h2>
-  <p class="muted small">Maximum per subject: Internal <?= $fmt($mx['internal']) ?>, External <?= $fmt($mx['external']) ?>, Practical <?= $fmt($mx['practical']) ?>. Marks above the maximum are reduced automatically. Totals and grades are calculated on save.</p>
-  <div class="tbl-wrap"><table class="tbl marks-edit"><thead><tr><th>Code</th><th>Subject</th><th>Internal</th><th>External</th><th>Practical</th><th>Total</th><th></th></tr></thead>
+  <p class="muted small">Maximum per subject: Internal <?= $fmt($mx['internal']) ?>, External <?= $fmt($mx['external']) ?>, Practical <?= $fmt($mx['practical']) ?>. Marks above the maximum are reduced automatically. Totals and grades are calculated on save.<br><strong>Leave Internal or Practical empty</strong> for a subject that has none (it shows a dash and is not counted in that subject&rsquo;s maximum). Type <strong>0</strong> only when the student really scored zero.</p>
+  <div class="tbl-wrap"><table class="tbl marks-edit"><thead><tr><th>Code</th><th>Subject</th><th>Internal</th><th>External</th><th>Practical</th><th>Total</th><th><span class="sr-only">Remove</span></th></tr></thead>
     <tbody data-rows>
       <?php foreach ($subs ?: [[]] as $s) { echo $rowHtml($s); } ?>
     </tbody>

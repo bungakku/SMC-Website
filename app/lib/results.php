@@ -25,6 +25,34 @@ function res_clamp($v, float $max): float
     return $max > 0 ? min($v, $max) : $v;
 }
 
+/**
+ * Internal / Practical marks: null = the subject has none (blank cell, "-", "–", "NA", "N/A"); a number, including 0, is a mark.
+ * (0 means the student scored zero; null means there is nothing to score, so it is also left out of the subject's maximum.)
+ */
+function res_opt($v, float $max): ?float
+{
+    if ($v === null) {
+        return null;
+    }
+    if (is_string($v)) {
+        $t = trim($v);
+        if ($t === '' || preg_match('~^(?:[-\x{2010}-\x{2015}\x{2212}]+|n\.?/?a\.?|nil)$~iu', $t)) {
+            return null;
+        }
+    }
+    return res_clamp($v, $max);
+}
+
+/** HTML for an Internal / Practical cell: the mark, or the "no marks" sign (dash or blank, see Results settings). */
+function res_cell($v): string
+{
+    if ($v === null) {
+        $sign = setting('res_na_display', 'dash') === 'blank' ? '' : '–';
+        return ($sign !== '' ? '<span aria-hidden="true">' . $sign . '</span>' : '') . '<span class="sr-only">' . e(lbl('results.na')) . '</span>';
+    }
+    return e(rtrim(rtrim(number_format((float) $v, 2, '.', ''), '0'), '.'));
+}
+
 /** Neutralise spreadsheet formula injection and control chars. */
 function res_text(?string $s, int $max = 150): string
 {
@@ -69,26 +97,29 @@ function res_save(array $h, array $subjects, ?int $id = null): array
         }
     }
     $mx = res_max();
-    $perSubject = $mx['internal'] + $mx['external'] + $mx['practical'];
     $rows = [];
     $sum = 0.0;
+    $maxTotal = 0.0;
     foreach ($subjects as $s) {
         $name = res_text($s['name'] ?? '', 150);
         if ($name === '') {
             continue;
         }
-        $i = res_clamp($s['internal'] ?? 0, $mx['internal']);
+        // Internal and Practical are judged per subject: no marks (null) means the component does not exist for this subject,
+        // so it is not counted in that subject's maximum either.
+        $i = res_opt($s['internal'] ?? null, $mx['internal']);
         $x = res_clamp($s['external'] ?? 0, $mx['external']);
-        $p = res_clamp($s['practical'] ?? 0, $mx['practical']);
-        $t = round($i + $x + $p, 2);
+        $p = res_opt($s['practical'] ?? null, $mx['practical']);
+        $t = round(($i ?? 0) + $x + ($p ?? 0), 2);
+        $subMax = $mx['external'] + ($i !== null ? $mx['internal'] : 0) + ($p !== null ? $mx['practical'] : 0);
         $sum += $t;
+        $maxTotal += $subMax;
         $rows[] = ['code' => res_text($s['code'] ?? '', 30), 'name' => $name, 'internal' => $i, 'external' => $x, 'practical' => $p,
-            'total' => $t, 'grade' => res_grade($perSubject > 0 ? $t / $perSubject * 100 : 0)];
+            'total' => $t, 'grade' => res_grade($subMax > 0 ? $t / $subMax * 100 : 0)];
     }
     if (!$rows) {
         throw new RuntimeException('Add at least one subject.');
     }
-    $maxTotal = count($rows) * $perSubject;
     $pct = $maxTotal > 0 ? round($sum / $maxTotal * 100, 2) : 0;
     $h += ['total' => round($sum, 2), 'max_total' => $maxTotal, 'percentage' => $pct, 'grade' => res_grade((float) $pct),
         'lookup_key' => res_key($h['roll_no'], $h['class'], $h['term'], $h['year'])];
@@ -151,7 +182,7 @@ function res_import(string $path): array
             if (($r[$c + 1] ?? '') === '') {
                 continue;
             }
-            $subs[] = ['code' => $r[$c] ?? '', 'name' => $r[$c + 1] ?? '', 'internal' => $r[$c + 2] ?? 0, 'external' => $r[$c + 3] ?? 0, 'practical' => $r[$c + 4] ?? 0];
+            $subs[] = ['code' => $r[$c] ?? '', 'name' => $r[$c + 1] ?? '', 'internal' => $r[$c + 2] ?? '', 'external' => $r[$c + 3] ?? 0, 'practical' => $r[$c + 4] ?? ''];
         }
         try {
             $res = res_save(['roll_no' => $r[0], 'student_name' => $r[1], 'class' => $r[2], 'section' => $r[3], 'term' => $r[4], 'year' => $r[5], 'status' => 1], $subs);
@@ -191,7 +222,7 @@ function res_export_csv(): never
     foreach ($rows as $r) {
         $line = [$r['roll_no'], $r['student_name'], $r['class'], $r['section'], $r['term'], $r['year']];
         foreach ($subs[$r['id']] ?? [] as $s) {
-            array_push($line, $s['code'], $s['name'], $s['internal'] + 0, $s['external'] + 0, $s['practical'] + 0);
+            array_push($line, $s['code'], $s['name'], $s['internal'] === null ? '' : $s['internal'] + 0, $s['external'] + 0, $s['practical'] === null ? '' : $s['practical'] + 0);
         }
         fputcsv($o, $line, ',', '"', '');
     }
@@ -206,7 +237,8 @@ function res_template_csv(): never
     $o = fopen('php://output', 'wb');
     fwrite($o, "\xEF\xBB\xBF");
     fputcsv($o, res_csv_header(8), ',', '"', '');
-    fputcsv($o, ['1001', 'Sample Student One', '10', 'A', 'Term 1', '2026-2027', 'ENG', 'English', 8, 60, 0, 'MAT', 'Mathematics', 9, 66, 0, 'SCI', 'Science', 8, 52, 17], ',', '"', '');
+    // empty Internal / Practical = this subject has none (shown as a dash); 0 = the student scored zero
+    fputcsv($o, ['1001', 'Sample Student One', '10', 'A', 'Term 1', '2026-2027', 'ENG', 'English', 8, 60, '', 'MAT', 'Mathematics', 9, 66, '', 'SCI', 'Science', 8, 52, 17, 'CMP', 'Computer Applications', '', 48, 20], ',', '"', '');
     fclose($o);
     exit;
 }

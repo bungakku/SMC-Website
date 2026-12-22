@@ -72,7 +72,14 @@ Then: http:// address redirects to https://; padlock shows; Admin → System che
 - Live preview receives the header name as plain text and builds nodes with `createTextNode` (no `innerHTML`).
 - `show_title` is a 0/1 column; the heading stays in the page as a screen-reader heading when hidden (accessibility and SEO unchanged).
 
+## 1.5.1 review notes (marksheet, optional marks)
+- Marksheet: no new inputs; the logo comes from the existing `logo` setting through `media_url()` and is output escaped, `alt=""` (decorative; the school name is the heading next to it).
+- Optional marks: Internal/Practical text is normalised server-side (`res_opt`): empty / dash variants / `NA` / `N/A` / `nil` → NULL, anything else numeric is clamped to 0…maximum, non-numeric garbage becomes 0 as before. External is clamped and never NULL. All values go through prepared statements; the "dash or blank" setting is an allow-list (`dash|blank`, anything else = dash).
+- The screen-reader text for an empty cell comes from the editable label `results.na` (plain text, escaped).
+
 ## Test evidence (local, PHP 8.3, MariaDB)
+1.5.1 additions: v1.5.1 backend 48 checks (migration 5→6 keeps zeros, import/export/round trip with NULL vs 0, per-subject maximum / grade / percentage, form NULL vs 0 and unchanged re-save, card + marksheet dashes, blank mode, invalid setting, label override) · v1.5.1 browser 31 checks (print layout at A4 width: logo 25 mm, left, aligned with table, one page; PDF text; phone width without overflow; admin form live total; axe on card, marksheet, admin form and settings) · default HTML identical to 1.4.1 on 14 URLs. All earlier suites re-run green on fresh databases.
+
 1.5.0 additions: v1.5.0 backend 81 checks (migration 4→5, title switch on every template, header name sanitising, labels save/escape/limits/reset, registry ⇄ views integrity) · v1.5.0 browser 40 checks (desktop/tablet/phone, axe on new admin screen and hidden-title page) · default HTML identical to 1.4.1 on 12 URLs. All earlier suites re-run green on fresh databases.
 
 Security 192 · Admin 95 · Brand 36 · Media 39 · User-ID 36 · Editor UI 51 · XSS UI 19 · Installer 13 · Upgrade 15 · SEO all pass · axe: 0 violations on public and admin pages except demo-content heading order · CLS 0.002–0.005 · home ≈ 365 KB, CSS 53 KB, JS 18 KB.

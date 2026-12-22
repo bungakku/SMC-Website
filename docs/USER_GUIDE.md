@@ -95,7 +95,8 @@ Home banners → image, optional heading / sub-heading, optional button text + l
 ## Exam results
 - Add one student: Exam Results → New (subjects added as rows; totals/grade auto).
 - Bulk: Import / export → download template → fill → upload CSV. Same Roll+Class+Term+Year updates the row.
-- Public search: Roll No + Class + Term + Year. Marksheet is printable.
+- **Subjects without Internal or Practical marks:** leave that box empty (or type `-` in the CSV). It shows as **–** on the result and marksheet; a real score of zero is typed as **0** and shows as 0. Works per subject and per column. Such a subject is graded out of its own maximum (e.g. Internal 10 + External 70 = 80). Choose dash or blank cell in Exam Results → Settings.
+- Public search: Roll No + Class + Term + Year. Marksheet is printable (A4, one page): logo top-left, school name beside it, bordered page. Use the browser's Print → Save as PDF; tick "Background graphics" if the header colours look faint.
 
 ## System check
 Admin → **System check** (administrators). The first table is instant. **Run live security test** also requests sensitive addresses (config file, source code, logs, backups, uploads) from outside to prove they are blocked on your hosting. Run it after the first upload, after every update, and after changing hosting settings. Anything marked **Fix** needs action; **Check** is advice.

@@ -402,7 +402,7 @@ function admin_result_form(?string $id = null): void
         csrf_check();
         $subs = [];
         foreach ((array) ($_POST['s_name'] ?? []) as $i => $name) {
-            $subs[] = ['code' => $_POST['s_code'][$i] ?? '', 'name' => $name, 'internal' => $_POST['s_int'][$i] ?? 0, 'external' => $_POST['s_ext'][$i] ?? 0, 'practical' => $_POST['s_prac'][$i] ?? 0];
+            $subs[] = ['code' => $_POST['s_code'][$i] ?? '', 'name' => $name, 'internal' => $_POST['s_int'][$i] ?? '', 'external' => $_POST['s_ext'][$i] ?? 0, 'practical' => $_POST['s_prac'][$i] ?? ''];
         }
         $head = ['roll_no' => $_POST['roll_no'] ?? '', 'student_name' => $_POST['student_name'] ?? '', 'class' => $_POST['class'] ?? '', 'section' => $_POST['section'] ?? '', 'term' => $_POST['term'] ?? '', 'year' => $_POST['year'] ?? '', 'status' => $_POST['status'] ?? 0];
         try {
@@ -500,6 +500,7 @@ function admin_results_settings(): void
         F('res_max_internal', 'Maximum Internal marks (per subject)', 'number', ['min' => 0, 'max' => 1000, 'required' => 1]),
         F('res_max_external', 'Maximum External marks (per subject)', 'number', ['min' => 0, 'max' => 1000, 'required' => 1]),
         F('res_max_practical', 'Maximum Practical marks (per subject)', 'number', ['min' => 0, 'max' => 1000, 'required' => 1]),
+        F('res_na_display', 'Subject has no Internal / Practical marks', 'select', ['options' => ['dash' => 'Show a dash ( – )', 'blank' => 'Leave the cell blank'], 'help' => 'Applies to a subject whose Internal or Practical box was left empty (or “-”). A real zero is always shown as 0. Subjects are judged one by one, and a missing part is not counted in that subject’s maximum.']),
     ];
     $errors = [];
     if (is_post()) {
@@ -513,6 +514,6 @@ function admin_results_settings(): void
             redirect('admin/results/settings');
         }
     }
-    $vals = settings_all(true) + ['res_max_internal' => 10, 'res_max_external' => 70, 'res_max_practical' => 20];
+    $vals = settings_all(true) + ['res_max_internal' => 10, 'res_max_external' => 70, 'res_max_practical' => 20, 'res_na_display' => 'dash'];
     admin_page('admin/results_settings', ['fields' => $fields, 'vals' => $vals, 'errors' => $errors], 'Results settings');
 }

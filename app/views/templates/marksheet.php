@@ -14,8 +14,8 @@ $fmt = fn($n) => rtrim(rtrim(number_format((float) $n, 2, '.', ''), '0'), '.');
 <body>
 <div class="noprint bar"><button type="button" data-print><?= e(lbl('results.print_pdf')) ?></button></div>
 <main class="sheet">
-  <header class="mh">
-    <?php if ($logo): ?><img src="<?= e(media_url($logo)) ?>" alt="" width="72" height="72"><?php endif; ?>
+  <header class="mh<?= $logo ? '' : ' no-logo' ?>">
+    <?php if ($logo): ?><img src="<?= e(media_url($logo)) ?>" alt="" width="96" height="96" decoding="sync" fetchpriority="high"><?php endif; ?>
     <div><h1><?= e($inst) ?></h1><?php if ($tag): ?><p><?= e($tag) ?></p><?php endif; ?></div>
   </header>
   <h2 class="mt"><?= e(lbl('results.marksheet')) ?> &ndash; <?= e(res_period_label($r['term'])) ?>, <?= e($r['year']) ?></h2>
@@ -25,7 +25,7 @@ $fmt = fn($n) => rtrim(rtrim(number_format((float) $n, 2, '.', ''), '0'), '.');
     <thead><tr><th><?= e(setting('res_code_label', 'Code')) ?></th><th class="l"><?= e(lbl('results.subject')) ?></th><th><?= e(lbl('results.internal')) ?><br><small>(<?= $fmt($mx['internal']) ?>)</small></th><th><?= e(lbl('results.external')) ?><br><small>(<?= $fmt($mx['external']) ?>)</small></th><th><?= e(lbl('results.practical')) ?><br><small>(<?= $fmt($mx['practical']) ?>)</small></th><th><?= e(lbl('results.total')) ?></th><th><?= e(lbl('results.grade')) ?></th></tr></thead>
     <tbody>
     <?php foreach ($subs as $s): ?>
-      <tr><td><?= e($s['code']) ?></td><td class="l"><?= e($s['name']) ?></td><td><?= $fmt($s['internal']) ?></td><td><?= $fmt($s['external']) ?></td><td><?= $fmt($s['practical']) ?></td><td><?= $fmt($s['total']) ?></td><td><?= e($s['grade']) ?></td></tr>
+      <tr><td><?= e($s['code']) ?></td><td class="l"><?= e($s['name']) ?></td><td><?= res_cell($s['internal']) ?></td><td><?= $fmt($s['external']) ?></td><td><?= res_cell($s['practical']) ?></td><td><?= $fmt($s['total']) ?></td><td><?= e($s['grade']) ?></td></tr>
     <?php endforeach; ?>
     </tbody>
     <tfoot><tr><td colspan="5" class="l"><?= e(lbl('results.overall')) ?> (<?= $fmt($r['percentage']) ?>%)</td><td><?= $fmt($r['total']) ?> / <?= $fmt($r['max_total']) ?></td><td><?= e($r['grade']) ?></td></tr></tfoot>

@@ -131,6 +131,7 @@ function label_defs(): array
         'results.total'      => $a('results', 'Table column – total', 'Total', ['max' => 30]),
         'results.grade'      => $a('results', 'Table column – grade', 'Grade', ['max' => 30]),
         'results.overall'    => $a('results', 'Last row of the table', 'Overall', ['max' => 30]),
+        'results.na'         => $a('results', 'Hidden note read by screen readers for a dash / blank mark', 'Not applicable', ['max' => 40]),
         'results.percentage' => $a('results', 'Percentage line', 'Percentage:', ['max' => 30]),
         'results.print'      => $a('results', 'Button that opens the marksheet', 'Print marksheet', ['max' => 40]),
         'results.print_pdf'  => $a('results', 'Button on the marksheet page', 'Print / Save as PDF', ['max' => 40]),

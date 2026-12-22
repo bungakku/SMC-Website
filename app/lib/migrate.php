@@ -2,7 +2,7 @@
 declare(strict_types=1);
 
 /** Current schema version. Bump when install/schema.sql changes and add a step below. */
-const DB_VERSION = 5;
+const DB_VERSION = 6;
 
 /** Upgrades an older database in place (safe to run repeatedly). */
 function migrate_run(): void
@@ -40,6 +40,12 @@ function migrate_run(): void
         // v5: per-page "show the page title" switch (default on = unchanged look)
         if (!(bool) DB::val('SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? AND COLUMN_NAME = ?', ['pages', 'show_title'])) {
             DB::exec('ALTER TABLE pages ADD COLUMN show_title TINYINT(1) NOT NULL DEFAULT 1 AFTER show_in_footer');
+        }
+        // v6: Internal / Practical marks may be "none" (NULL) per subject; existing 0 values stay 0
+        foreach (['internal', 'practical'] as $col) {
+            if (DB::val('SELECT IS_NULLABLE FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? AND COLUMN_NAME = ?', ['result_subjects', $col]) === 'NO') {
+                DB::exec('ALTER TABLE result_subjects MODIFY `' . $col . '` DECIMAL(6,2) NULL DEFAULT NULL');
+            }
         }
         if (setting('home_items', '') === '') {
             set_setting('home_items', '4');

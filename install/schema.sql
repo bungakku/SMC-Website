@@ -215,9 +215,9 @@ CREATE TABLE IF NOT EXISTS result_subjects (
   sort_order INT NOT NULL DEFAULT 0,
   code VARCHAR(30) NULL,
   name VARCHAR(150) NOT NULL,
-  internal DECIMAL(6,2) NOT NULL DEFAULT 0,
+  internal DECIMAL(6,2) NULL DEFAULT NULL,
   external DECIMAL(6,2) NOT NULL DEFAULT 0,
-  practical DECIMAL(6,2) NOT NULL DEFAULT 0,
+  practical DECIMAL(6,2) NULL DEFAULT NULL,
   total DECIMAL(7,2) NOT NULL DEFAULT 0,
   grade VARCHAR(4) NOT NULL DEFAULT 'F',
   KEY k_result (result_id, sort_order)

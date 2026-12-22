@@ -188,13 +188,17 @@
     var rows = $('[data-rows]', rf), tpl = $('[data-row-tpl]', rf);
     var grade = function (p) { return p >= 90 ? 'A+' : p >= 80 ? 'A' : p >= 70 ? 'B+' : p >= 60 ? 'B' : p >= 50 ? 'C' : p >= 40 ? 'D' : 'F'; };
     var calc = function () {
-      var sum = 0, n = 0, per = mx.i + mx.e + mx.p;
+      var sum = 0, max = 0;
       $$('.srow', rows).forEach(function (r) {
-        var t = 0, has = ($('[name="s_name[]"]', r).value || '').trim() !== '';
-        $$('input[data-m]', r).forEach(function (i) { var v = Math.max(0, parseFloat(i.value) || 0), m = mx[i.getAttribute('data-m')]; if (m > 0) v = Math.min(v, m); t += v; });
-        $('[data-tot]', r).textContent = +t.toFixed(2); if (has) { sum += t; n++; }
+        var t = 0, rm = 0, has = ($('[name="s_name[]"]', r).value || '').trim() !== '';
+        $$('input[data-m]', r).forEach(function (i) {
+          var k = i.getAttribute('data-m'), blank = i.value.trim() === '';
+          if (blank && k !== 'e') { return; } /* Internal / Practical left empty = the subject has none: no marks, no maximum */
+          var v = Math.max(0, parseFloat(i.value) || 0), m = mx[k]; if (m > 0) v = Math.min(v, m); t += v; rm += m;
+        });
+        $('[data-tot]', r).textContent = +t.toFixed(2); if (has) { sum += t; max += rm; }
       });
-      var max = n * per, pct = max ? sum / max * 100 : 0;
+      var pct = max ? sum / max * 100 : 0;
       $('[data-overall]', rf).textContent = +sum.toFixed(2) + (max ? ' / ' + max : '');
       $('[data-pct]', rf).textContent = max ? '(' + pct.toFixed(2) + '% – grade ' + grade(pct) + ')' : '';
     };
