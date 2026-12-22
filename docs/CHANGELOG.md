@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.7.0 – Sample text generator (instead of Lorem ipsum)
+- **Where:** Admin → **Pages & menu**, **News & posts** and **Photo gallery** → *New / Edit* – a **Sample text generator** box above the form (click to open). Based on the small text-generator file you supplied.
+- **What it does:** fills the **title**, the **short summary** (Pages: SEO description · News & posts: Short summary · Albums: Description) and the **text** (paragraphs in the editor) with readable placeholder sentences – no "Lorem ipsum". Optional **Topic** (e.g. `admissions`) is worked into the title, the summary and the first paragraph. **Paragraphs:** 1–5 (default 2).
+- **Safe by default:** only **empty** boxes are filled; tick **Replace what is already written** to overwrite. A body that holds only a picture counts as filled. Nothing is saved until you press **Save**; in the editor, **Undo** brings the previous text back. Pressing Enter in the Topic box generates (it does not save the form).
+- **Wording:** neutral sentences only – no names, dates, numbers or claims about the school, so nothing can be mistaken for real information. Titles come in several shapes ("The Quiet Process", "Notes on admissions", "A Clever Look at Admissions", …); sentence patterns were checked for grammar (a/an, verb forms, no repeated words) over 600 runs (3,000 paragraphs). Fits the field's length limit (summary is cut cleanly at a word).
+- Works with or without the visual editor (if the editor fails to load, the text goes into the plain box).
+- Browser-only: nothing new is stored; the topic is never sent anywhere. The demo content made by the installer is unchanged (still Lorem ipsum).
+- Includes everything in 1.6.0 (search). Upgrade: files only, no database change (DB version stays 6).
+
 ## 1.6.0 – Site search
 - **Where:** a **magnifier button at the right end of the header** (desktop/tablet, next to the menu, visible on every page and while scrolling). Click it (or press Enter/Space on it): a search bar slides down under the header, ready to type; **Esc**, the ✕ button or a click elsewhere closes it. On **phones** the search box sits at the **top of the menu drawer** (tap the ☰ button) – the header there is too narrow for an extra icon. Without JavaScript the button is a normal link to the search page.
 - **Results page** (`/search?q=…`): count, then one entry per hit with a small label (Page / News / Announcements / Events / Notice / Photo album + file type), where it lives (e.g. "About Us"), the title and a short excerpt with the **matched words highlighted**. 10 per page with Newer/Older buttons. No hit = a friendly message plus links to the main pages.

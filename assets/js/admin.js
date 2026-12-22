@@ -272,4 +272,139 @@
     sc.onerror = function () { rteWraps.forEach(function (w) { var n = document.createElement('p'); n.className = 'muted small'; n.textContent = 'The visual editor could not be loaded – you can still edit the HTML here.'; w.insertBefore(n, w.firstChild); }); };
     document.head.appendChild(sc);
   }
+  // ---- sample text generator (Pages, News & Posts, Albums): readable placeholder title / summary / text instead of Lorem ipsum.
+  // Neutral wording only – no names, dates, numbers or claims about the school. Output is built with textContent / escaped text.
+  var sampleBox = $('[data-sample]');
+  if (sampleBox) (function () {
+    var BANK = {
+      adj: ['quiet', 'careful', 'practical', 'unusual', 'steady', 'modest', 'bright', 'flexible', 'simple', 'honest', 'subtle', 'deliberate', 'open', 'patient', 'reliable', 'clever', 'gentle', 'sturdy', 'curious', 'measured', 'narrow', 'familiar', 'visible', 'temporary'],
+      noun: ['process', 'idea', 'method', 'result', 'pattern', 'question', 'detail', 'approach', 'system', 'story', 'plan', 'habit', 'signal', 'structure', 'option', 'change', 'moment', 'answer', 'reason', 'effort', 'tool', 'step', 'record', 'balance', 'note', 'decision', 'example', 'direction', 'limit'],
+      verb: ['build', 'shape', 'test', 'explain', 'support', 'record', 'simplify', 'move', 'check', 'connect', 'improve', 'follow', 'reveal', 'hold', 'change', 'guide', 'measure', 'replace', 'open', 'finish', 'describe', 'compare', 'reduce', 'protect', 'adjust', 'review', 'sort', 'carry'],
+      adv: ['slowly', 'carefully', 'often', 'rarely', 'clearly', 'quietly', 'quickly', 'gradually', 'exactly', 'mostly'],
+      place: ['near', 'beside', 'behind', 'under', 'around', 'across'],
+      conn: ['Still,', 'In practice,', 'Even so,', 'For now,', 'As a result,', 'On the whole,', 'More often,', 'At the same time,', 'In most cases,', 'Put simply,', 'By contrast,']
+    };
+    var SENT = [
+      'The {adj} {noun} {verb} the {noun}.',
+      '{Conn} the {noun} sits {place} {a_adj} {noun}.',
+      '{A_adj} {noun} {verb} {adv}.',
+      'If the {noun} {verb}, the {noun} {verb} {adv}.',
+      'We {verbBase} the {noun} {place} the {noun}.',
+      'Most {nounPl} {verbBase} {adv} when the {noun} is {adj}.',
+      'The {noun} is {adj}, and the {noun} is {adj}.',
+      'Nobody {verb} the {noun} until the {noun} {verb}.',
+      'The {noun} {verb} best when the {noun} stays {adj}.',
+      'Every {adj} {noun} {verb} the {noun} {adv}.',
+      'It helps when the {noun} {verb} the {noun}.',
+      'The {noun} {verb} {adv}; the {noun} does the same.'
+    ];
+    var TOPIC_SENT = [
+      'When it comes to {topic}, the {noun} {verb} {adv}.',
+      'The {noun} matters for {topic}.',
+      'In {topic}, the {noun} {verb} the {noun}.',
+      '{Topic} calls for {a_adj} {noun}.',
+      'Most of the {nounPl} around {topic} {verbBase} {adv}.',
+      '{A_adj} {noun} helps with {topic}.'
+    ];
+    var TITLES = ['A Short Overview', 'The {Adj} {Noun}', 'Notes on the {Noun}', '{Noun} and {Noun}', '{A_adj} Look at the {Noun}'];
+    var TOPIC_TITLES = ['{topic}: A Short Overview', '{topic}: The {Adj} {Noun}', 'Notes on {topic}', '{topic} in Practice', '{A_adj} Look at {topic}'];
+    var SUMMARIES = ['A short summary of the {adj} {noun} and the {noun} behind it.', 'A short note on the {noun}, with a look at the {noun}.', 'An overview of the {noun} and how the {noun} {verb} {adv}.'];
+    var TOPIC_SUMMARIES = ['A short summary of {topic}: the {adj} {noun} and the {noun} behind it.', 'A short note on {topic}, with a look at the {noun} and the {noun}.', 'What to know about {topic}: how the {noun} {verb} {adv}.'];
+    var SMALL = { a: 1, an: 1, the: 1, and: 1, of: 1, at: 1, on: 1, in: 1, for: 1, to: 1, with: 1, or: 1 };
+
+    var pick = function (a) { return a[Math.floor(Math.random() * a.length)]; };
+    var cap = function (w) { return w.charAt(0).toUpperCase() + w.slice(1); };
+    var article = function (w) { return /^(honest|hour|heir)/i.test(w) || (/^[aeiou]/i.test(w) && !/^(uni|use|eu)/i.test(w)) ? 'an' : 'a'; };
+    var third = function (v) { return /[^aeiou]y$/.test(v) ? v.slice(0, -1) + 'ies' : /(s|sh|ch|x|z)$/.test(v) ? v + 'es' : v + 's'; };
+    var plural = function (n) { return /(s|sh|ch|x|z)$/.test(n) ? n + 'es' : /[^aeiou]y$/.test(n) ? n.slice(0, -1) + 'ies' : n + 's'; };
+    var fresh = function (bank, used) { var w, i = 0; do { w = pick(bank); } while (used[w] && ++i < 40); used[w] = 1; return w; };
+    var esc = function (t) { return String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;'); };
+
+    function fill(tpl, topic) {
+      var used = {};
+      return tpl.replace(/\{(\w+)\}/g, function (_, t) {
+        switch (t) {
+          case 'topic': return topic;
+          case 'Topic': return cap(topic);
+          case 'Conn': return pick(BANK.conn);
+          case 'adj': return fresh(BANK.adj, used);
+          case 'Adj': return cap(fresh(BANK.adj, used));
+          case 'a_adj': var a = fresh(BANK.adj, used); return article(a) + ' ' + a;
+          case 'A_adj': var b = fresh(BANK.adj, used); return cap(article(b)) + ' ' + b;
+          case 'noun': return fresh(BANK.noun, used);
+          case 'Noun': return cap(fresh(BANK.noun, used));
+          case 'nounPl': return plural(fresh(BANK.noun, used));
+          case 'verb': return third(fresh(BANK.verb, used));
+          case 'verbBase': return fresh(BANK.verb, used);
+          case 'adv': return fresh(BANK.adv, used);
+          case 'place': return pick(BANK.place);
+          default: return '';
+        }
+      });
+    }
+    function titleCase(s) {
+      var prev = '';
+      return s.split(' ').map(function (w, i) { var r = i > 0 && !/:$/.test(prev) && SMALL[w.toLowerCase()] ? w.toLowerCase() : cap(w); prev = w; return r; }).join(' ');
+    }
+    // up to `max` characters: whole sentences first, then a cut at a word boundary
+    function fit(text, max, dot) {
+      if (!max || text.length <= max) return text;
+      var cut = text.slice(0, max), sp = cut.lastIndexOf(' ');
+      cut = (sp > max * 0.5 ? cut.slice(0, sp) : cut).replace(/[\s,;:\-–.!?]+$/, '');
+      return dot && cut.length < max ? cut + '.' : cut;
+    }
+    function makeTitle(topic, max) { return fit(titleCase(fill(pick(topic ? TOPIC_TITLES : TITLES), topic)), max, false); }
+    function makeSummary(topic, max) {
+      var t = fill(pick(topic ? TOPIC_SUMMARIES : SUMMARIES), topic);
+      if (Math.random() < 0.5) { var more = t + ' ' + fill(pick(SENT), topic); if (!max || more.length <= max) t = more; }
+      return fit(t, max, true);
+    }
+    function paragraph(topic, withTopic) {
+      var n = 3 + Math.floor(Math.random() * 3), out = [], last = -1;
+      for (var i = 0; i < n; i++) {
+        var useTopic = topic && ((withTopic && i === 0) || Math.random() < 0.3), tpl;
+        if (useTopic) tpl = pick(TOPIC_SENT);
+        else { var k; do { k = Math.floor(Math.random() * SENT.length); } while (k === last); last = k; tpl = SENT[k]; }
+        out.push(fill(tpl, topic));
+      }
+      return out.join(' ');
+    }
+    function makeBody(topic, count) {
+      var html = [];
+      for (var i = 0; i < count; i++) html.push('<p>' + esc(paragraph(topic, i === 0)) + '</p>');
+      return html.join('\n');
+    }
+
+    var ids = {}; try { ids = JSON.parse(sampleBox.getAttribute('data-sample-map') || '{}'); } catch (x) { ids = {}; }
+    var topicEl = $('#sample_topic'), nEl = $('#sample_n'), repEl = $('#sample_replace'), msg = $('[data-sample-msg]', sampleBox), go = $('[data-sample-go]', sampleBox);
+    var bodyHtmlEmpty = function (h) { return !/<(img|table|iframe|video|hr)\b/i.test(h) && h.replace(/<[^>]*>|&nbsp;|\s+/g, '') === ''; };
+    var edOf = function (el) { var ed = window.tinymce && window.tinymce.get && window.tinymce.get(el.id); return ed && ed.initialized ? ed : null; };
+    var say = function (t) { if (msg) msg.textContent = t; };
+
+    function run() {
+      var topic = topicEl ? topicEl.value.replace(/[\u0000-\u001f\u007f<>]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 60) : '';
+      var count = nEl ? Math.min(Math.max(parseInt(nEl.value, 10) || 1, 1), 5) : 0;
+      if (nEl) nEl.value = count;
+      var replace = !!(repEl && repEl.checked), done = [], skipped = 0;
+      var put = function (key, label, make) {
+        var el = ids[key] ? document.getElementById(ids[key]) : null; if (!el) return;
+        var ed = key === 'body' ? edOf(el) : null;
+        var cur = key === 'body' ? (ed ? ed.getContent() : el.value) : el.value;
+        var empty = key === 'body' ? bodyHtmlEmpty(cur) : cur.trim() === '';
+        if (!empty && !replace) { skipped++; return; }
+        var v = make(el.maxLength > 0 ? el.maxLength : 0);
+        if (key === 'body') { if (ed) { ed.undoManager.add(); ed.setContent(v); ed.undoManager.add(); ed.save(); } else { el.value = v; } }
+        else el.value = v;
+        el.dispatchEvent(new Event('input', { bubbles: true })); el.dispatchEvent(new Event('change', { bubbles: true }));
+        done.push(label);
+      };
+      put('title', 'title', function (m) { return makeTitle(topic, m); });
+      put('summary', 'summary', function (m) { return makeSummary(topic, m); });
+      put('body', 'text', function () { return makeBody(topic, count); });
+      say(done.length ? 'Filled: ' + done.join(', ') + '. Review it, then press Save.' : 'Nothing to fill – these boxes already have content. Tick “Replace what is already written” to overwrite.');
+    }
+    go.addEventListener('click', run);
+    if (topicEl) topicEl.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); run(); } });
+    if (nEl) nEl.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); run(); } });
+  })();
 })();

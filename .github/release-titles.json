@@ -16,5 +16,6 @@
   "1.5.1": "SMC Website 1.5.1 - Marksheet logo and \"no marks\" subjects",
   "1.5.2": "SMC Website 1.5.2 - School name line breaks, no inner-page banner",
   "1.5.3": "SMC Website 1.5.3 - Google Map on the Contact page",
-  "1.6.0": "SMC Website 1.6.0 - Site search"
+  "1.6.0": "SMC Website 1.6.0 - Site search",
+  "1.7.0": "SMC Website 1.7.0 - Sample text generator (instead of Lorem ipsum)"
 }

@@ -30,6 +30,12 @@ Change the headings, buttons and short messages visitors see (e.g. *Events, Camp
 - Keep placeholders such as `{n}` (a number) or `{page}` / `{pages}` where shown.
 - Plain text only (no HTML). Page titles and menu names stay in *Pages & menu*; school name, tagline, motto in *Site settings*; slide and quick-link titles in their own lists.
 
+## Sample text generator
+- On **New / Edit** of a **page**, **post** or **album**, open the box **Sample text generator** above the form.
+- Optional: type a **Topic**, choose **Paragraphs** (1–5), press **Generate**. Title, short summary and text are filled with placeholder sentences; read them, change what you like, then **Save**.
+- It fills **only empty boxes**. To start over, tick **Replace what is already written** (in the editor, Undo restores the old text).
+- The sentences are deliberately general (no names, dates or figures) – replace them with the real text before publishing.
+
 ## Search
 - **Visitors:** click the magnifier at the right end of the header, type and press Enter. On a phone, open the ☰ menu – the search box is at the top.
 - **Turn off / on:** Site settings → **Search** → *Website search*.

@@ -65,6 +65,7 @@ return [
     'pages' => [
         'table' => 'pages', 'label' => 'Page', 'plural' => 'Pages', 'perm' => 'content', 'sortable' => true, 'scope' => 'parent_id',
         'timestamps' => true, 'order' => 'sort_order, id',
+        'sample' => ['title' => 'title', 'summary' => 'meta_desc', 'body' => 'body'],
         'defaults' => ['template' => 'default', 'show_in_menu' => 1, 'show_title' => 1, 'status' => 'published', 'parent_id' => 0],
         'rows' => fn() => $pageTree(),
         'intro' => 'Pages form the website menu. Choose a parent to create a child page (drop-down menu). Use ▲ ▼ to reorder pages inside the same level.',
@@ -165,6 +166,7 @@ return [
     'posts' => [
         'table' => 'posts', 'label' => 'Post', 'plural' => 'News & Posts', 'perm' => 'content', 'timestamps' => true,
         'order' => 'publish_at DESC, id DESC', 'stay' => false,
+        'sample' => ['title' => 'title', 'summary' => 'excerpt', 'body' => 'body'],
         'defaults' => ['status' => 'draft', 'publish_at' => date('Y-m-d H:i:s')],
         'intro' => 'Events, campus news and notices share this list. Pick the category to decide where a post appears on the home page. Posts can be saved as Draft, Published, or Scheduled.',
         'list' => [
@@ -293,6 +295,7 @@ return [
     'albums' => [
         'table' => 'albums', 'label' => 'Album', 'plural' => 'Photo Gallery', 'perm' => 'content', 'sortable' => true, 'created' => true, 'order' => 'sort_order, id DESC',
         'defaults' => ['status' => 1], 'stay' => true,
+        'sample' => ['title' => 'title', 'summary' => 'description'],
         'intro' => 'Create albums, then upload photos inside each album. Photos are resized and converted automatically. The 8 newest photos also feed the home page Media Block carousel.',
         'list' => [
             ['cover', 'Cover', fn($r) => ($c = $r['cover'] ?: DB::val('SELECT COALESCE(thumb, image) FROM album_photos WHERE album_id = ? ORDER BY sort_order, id LIMIT 1', [$r['id']])) ? '<img class="thumb" src="' . e(media_url($c)) . '" alt="" loading="lazy">' : ''],

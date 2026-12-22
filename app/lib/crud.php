@@ -21,6 +21,30 @@ function dt_local($v): string
     return $v ? date('Y-m-d\TH:i', strtotime((string) $v)) : '';
 }
 
+/** "Sample text" panel for a content form: fills title / summary / text with readable placeholder text (assets/js/admin.js). */
+function sample_box_html(array $map): string
+{
+    $ids = [];
+    foreach (['title', 'summary', 'body'] as $k) {
+        if (!empty($map[$k])) {
+            $ids[$k] = 'f_' . $map[$k];
+        }
+    }
+    return '<details class="sample-box" data-sample data-sample-map="' . e((string) json_encode($ids)) . '">'
+        . '<summary>Sample text generator <span class="muted small">– placeholder text instead of Lorem ipsum</span></summary>'
+        . '<div class="sample-in">'
+        . '<p class="help">Fills the title, the short summary' . (isset($ids['body']) ? ' and the text' : '') . ' with readable placeholder text. Only empty boxes are filled. Nothing is saved until you press Save.</p>'
+        . '<div class="sample-row">'
+        . '<div class="field"><label for="sample_topic">Topic (optional)</label><input type="text" id="sample_topic" maxlength="60" placeholder="e.g. admissions" autocomplete="off"></div>'
+        . (isset($ids['body'])
+            ? '<div class="field"><label for="sample_n">Paragraphs</label><input type="number" id="sample_n" min="1" max="5" value="2"></div>'
+            : '')
+        . '</div>'
+        . '<div class="field field-check"><label><input type="checkbox" id="sample_replace"> Replace what is already written</label></div>'
+        . '<div class="sample-go"><button type="button" class="btn" data-sample-go>Generate</button> <span class="small muted" role="status" aria-live="polite" data-sample-msg></span></div>'
+        . '</div></details>';
+}
+
 function field_html(array $f, $v): string
 {
     $n = e($f['name']);
