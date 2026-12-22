@@ -12,7 +12,7 @@ body{margin:0;background:#e9e5df;font:14px/1.5 "Segoe UI",Roboto,Arial,sans-seri
 table{width:100%;border-collapse:collapse}
 .info th,.info td{padding:.35rem .6rem;border:1px solid #999;text-align:left}.info th{width:16%;background:#f3eee6}.info td{width:34%;font-weight:600}
 .marks{margin-top:1rem}.marks th,.marks td{border:1px solid #777;padding:.45rem .5rem;text-align:center}
-.marks thead th{background:var(--c);color:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact}.marks thead small{font-weight:400}
+.marks thead th{background:var(--c);color:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact}.marks thead small{font-weight:400}.marks .rc-mx{font-weight:400;font-size:.8em;color:#555}.mwrap{overflow-x:auto}@media screen and (max-width:520px){.mwrap .marks{min-width:30rem}}
 .marks .l{text-align:left}.marks tfoot td{font-weight:700;background:#f3eee6}
 .foot{margin-top:1.2rem;font-size:11px;color:#555}
 .marks+.marks{margin-top:.8rem}.marks .rc-blank{color:#666}.marks .rc-low,.marks .fail,.ov .fail{font-weight:700}.marks .fail,.ov .fail{text-transform:uppercase}

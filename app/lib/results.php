@@ -410,13 +410,95 @@ function res_layout_sig(?array $view): string
 function res_group_layouts(array $subs): array
 {
     $g = [];
-    foreach ($subs as $s) {
+    foreach (array_values($subs) as $i => $s) {
         $view = res_row_view($s);
         $sig = res_layout_sig($view);
         $g[$sig] ??= ['sig' => $sig, 'kind' => $view ? $view['cfg']['kind'] : 'classic', 'cfg' => $view['cfg'] ?? null, 'rows' => []];
-        $g[$sig]['rows'][] = ['row' => $s, 'view' => $view];
+        $g[$sig]['rows'][] = ['row' => $s, 'view' => $view, 'i' => $i];
     }
     return array_values($g);
+}
+
+/**
+ * ONE table for all the subjects of a result, whatever their layouts (classic / simple scheme / two-phase).
+ * Columns = union of what the layouts show; a subject without a given mark gets a dash. Rows keep the saved subject order.
+ * Layouts that mix two-phase with the others share the Internal / External / Total columns (IN = Internal, Tot = External, G.T = Total)
+ * and the phase columns P-I / P-II come first; with only two-phase subjects the usual P-I, P-II, Tot, IN, G.T header is kept.
+ * A column's maximum goes into the header when every subject agrees on it; otherwise each cell carries its own "/max".
+ * Presentation only: marks, totals and grades come untouched from res_row_cells() / the stored rows.
+ * @param array $groups from res_group_layouts()
+ * @return array{cols:list<array{key:string,label:string,max:string,cell_max:bool,grade:bool}>,rows:list<array{row:array,cells:array<string,array>,max:array<string,string>}>,wide:bool} wide = 7+ mark columns (scrolls on phones)
+ */
+function res_table_model(array $groups): array
+{
+    $phased = false;
+    $flat = false;
+    foreach ($groups as $g) {
+        $g['kind'] === 'phased' ? $phased = true : $flat = true;
+    }
+    $mixed = $phased && $flat;
+    $n = fn($x) => rtrim(rtrim(number_format((float) $x, 2, '.', ''), '0'), '.');
+    $dl = ['internal' => lbl('results.internal'), 'external' => lbl('results.external'), 'practical' => lbl('results.practical'), 'total' => lbl('results.total'), 'grade' => lbl('results.grade'),
+        'p1' => lbl('results.p1'), 'p2' => lbl('results.p2'), 'tot' => lbl('results.tot'), 'in' => lbl('results.in'), 'gt' => lbl('results.gt')];
+    $defs = [];     // slot key => ['labels' => [...], 'maxes' => [... ?string]] over the layouts that have the slot
+    $rows = [];
+    foreach ($groups as $g) {
+        $cfg = $g['cfg'];
+        // slots of this layout, in cell order (res_row_cells): key, label, max
+        $slots = [];
+        if ($g['kind'] === 'phased') {
+            $m = rc_max($cfg);
+            $slots[] = ['p1', $dl['p1'], rc_f($m['p1_ext'])];
+            $slots[] = ['p2', $dl['p2'], rc_f($m['p2_ext'])];
+            $slots[] = $mixed ? ['external', $dl['external'], rc_f($m['tot'])] : ['tot', $dl['tot'], rc_f($m['tot'])];
+            if ($cfg['int_on']) {
+                $slots[] = $mixed ? ['internal', $dl['internal'], rc_f($m['in'])] : ['in', $dl['in'], rc_f($m['in'])];
+            }
+            $slots[] = $mixed ? ['total', $dl['total'], null] : ['gt', $dl['gt'], rc_f($m['gt'])];
+        } elseif ($g['kind'] === 'simple') {
+            foreach (res_simple_cols($cfg) as $col) {
+                $slots[] = [$col['key'], $col['label'], rc_f($col['max'])];
+            }
+            $slots[] = ['total', $dl['total'], null];
+        } else {
+            $mx = res_max();
+            foreach (['internal', 'external', 'practical'] as $k) {
+                $slots[] = [$k, $dl[$k], $n($mx[$k])];
+            }
+            $slots[] = ['total', $dl['total'], null];
+        }
+        $slots[] = ['grade', $dl['grade'], null];
+        foreach ($slots as [$k, $label, $max]) {
+            $defs[$k]['labels'][] = $label;
+            $defs[$k]['maxes'][] = $max;
+        }
+        foreach ($g['rows'] as $x) {
+            $cells = res_row_cells($g['kind'], $cfg, $x['row'], $x['view']);
+            $keyed = [];
+            $maxes = [];
+            foreach ($slots as $i => [$k, , $max]) {
+                $keyed[$k] = $cells[$i];
+                if ($max !== null) {
+                    $maxes[$k] = $max;
+                }
+            }
+            $rows[] = ['i' => $x['i'] ?? count($rows), 'row' => $x['row'], 'cells' => $keyed, 'max' => $maxes];
+        }
+    }
+    usort($rows, fn($a, $b) => $a['i'] <=> $b['i']);
+    $order = $phased && !$flat ? ['p1', 'p2', 'tot', 'in', 'gt', 'grade'] : ($mixed ? ['p1', 'p2', 'internal', 'external', 'practical', 'total', 'grade'] : ['internal', 'external', 'practical', 'total', 'grade']);
+    $cols = [];
+    foreach ($order as $k) {
+        if (!isset($defs[$k])) {
+            continue;
+        }
+        $d = $defs[$k];
+        $labels = array_unique($d['labels']);
+        $all = !in_array(null, $d['maxes'], true);
+        $u = array_unique($d['maxes']);
+        $cols[] = ['key' => $k, 'label' => count($labels) === 1 ? reset($labels) : $dl[$k], 'max' => $all && count($u) === 1 ? (string) reset($u) : '', 'cell_max' => $all && count($u) > 1, 'grade' => $k === 'grade'];
+    }
+    return ['cols' => $cols, 'rows' => $rows, 'wide' => count($cols) >= 7];
 }
 
 /**

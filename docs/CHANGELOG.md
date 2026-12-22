@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.11.2 – Exam results: all subjects in one continuous table
+- **One table, one header:** a result that mixes marking layouts (for example 80 + 20 subjects, a subject with Practical, two-phase subjects and Classic subjects) now shows **all subjects in a single table under one common header**, on the public result card and on the printed marksheet. Before, each layout got its own table with a repeated header.
+- **Columns:** the header is the union of the columns the subjects use. A subject that has no such mark shows a dash (for example *Internal –* for a subject with only External and Practical). The existing columns, order, alignment, grade badges, Sl. No. column, overall line, notes, legend and *Print marksheet* button are unchanged.
+- **Subject order:** subjects keep the order they were saved in (they are no longer grouped by layout).
+- **Two-phase subjects mixed with other layouts:** they share the Internal / External / Total columns (IN = Internal, Tot = External, G.T = Total) and the P-I and P-II columns come first. Results with only two-phase subjects keep the usual P-I, P-II, Tot, IN, G.T header.
+- **Different maximum marks:** the header shows a column's maximum when every subject agrees (Internal /20, External /80); when subjects differ (for example Practical /20 and Practical /50) the header shows the name only and each mark carries its own small /max.
+- **Phones:** tables of seven or more columns (two-phase mixed with other layouts) scroll sideways with the Sl. No., Subject and Grade columns pinned; narrower tables fit the screen as before. The printed marksheet of such a result scrolls on a phone screen and prints as before.
+- **Unchanged:** marks, totals, grades, Awaited / FAIL, overall total / percentage / grade, CSV import and export, the entry forms, Classic results (still the exact old markup), and the master switch. Presentation only: no database change (still version 9).
+
 ## 1.11.1 – Exam results: Internal and Practical marks that are not allotted are never "Awaited"
 - **Awaited now comes only from a missing External mark** (Phase I or Phase II External for two-phase subjects; External for other schemes). An Internal or Practical mark that is left empty is treated as *not allotted* for that subject: a dash on the sheet, card and marksheet, not counted in the total, **not part of the subject maximum**, and it never holds the result back. The grade is taken on the marks that apply (a subject with External 64 and no Internal is graded as 64 out of 80). A typed **0** is still a real zero and is counted with its maximum.
 - **No more "compulsory" Internal / Practical:** the *Internal marks are compulsory* tick (two-phase) and the *Compulsory* ticks for Internal and Practical (other schemes) are gone; the old values are ignored. Only External can be marked *Must be entered*.

@@ -1,12 +1,12 @@
 <?php
-/** Result tables for a result that uses marking schemes: one table per layout. @var array $groups @var array $r @var string $mode 'card'|'sheet' */
+/** Result table for a result that uses marking schemes: ONE table for all subjects (res_table_model). @var array $groups @var array $r @var string $mode 'card'|'sheet' */
 $sheet = $mode === 'sheet';
 $fmt = fn($n) => rtrim(rtrim(number_format((float) $n, 2, '.', ''), '0'), '.');
 $gc = fn(string $g) => 'g-' . ($g === 'Awaited' ? 'wait' : strtolower(str_replace('+', 'p', $g)));
 $word = fn(string $t) => match ($t) { 'Awaited' => lbl('results.awaited'), 'FAIL' => lbl('results.fail'), 'AB' => lbl('results.ab'), default => $t };
 $mxl = function (string $text) use ($sheet): string { return $sheet ? '<br><small>(' . e($text) . ')</small>' : '<small>/' . e($text) . '</small>'; };
 $th = fn(string $label, string $max = '', bool $num = true) => '<th scope="col"' . ($num ? ' class="num"' : ($sheet ? ' class="l"' : '')) . '>' . e($label) . ($max !== '' ? $mxl($max) : '') . '</th>';
-$cell = function (array $c, bool $isGrade) use ($gc, $word, $sheet): string {
+$cell = function (array $c, bool $isGrade, ?string $max = null) use ($gc, $word, $sheet): string {
     $cls = (string) $c['c'];
     if (str_contains($cls, 'rs-na')) {
         return '<td class="num">' . res_cell(null) . '</td>';
@@ -20,7 +20,7 @@ $cell = function (array $c, bool $isGrade) use ($gc, $word, $sheet): string {
     if ($isGrade) {
         return '<td class="num">' . ($sheet ? '<span class="' . ($c['t'] === 'FAIL' ? 'fail' : '') . '">' . e($word($c['t'])) . '</span>' : '<span class="grade ' . $gc((string) $c['t']) . '">' . e($word($c['t'])) . '</span>') . '</td>';
     }
-    return '<td class="num' . (str_contains($cls, 'rs-low') ? ' rc-low' : '') . '">' . e($word($c['t'])) . '</td>';
+    return '<td class="num' . (str_contains($cls, 'rs-low') ? ' rc-low' : '') . '">' . e($word($c['t'])) . ($max !== null && $c['t'] !== 'AB' ? ' <small class="rc-mx">/' . e($max) . '</small>' : '') . '</td>';
 };
 $notes = [];
 foreach ($groups as $g) {
@@ -37,40 +37,35 @@ foreach ($groups as $g) {
         }
     }
 }
-foreach ($groups as $g):
-    $cfg = $g['cfg'];
-    $hasCode = false;
-    foreach ($g['rows'] as $x) {
-        if (trim((string) $x['row']['code']) !== '') {
-            $hasCode = true;
-        }
+$model = res_table_model($groups);
+$hasCode = false;
+foreach ($model['rows'] as $x) {
+    if (trim((string) $x['row']['code']) !== '') {
+        $hasCode = true;
     }
-    if ($sheet): ?>
+}
+if ($sheet): ?>
+<?php if ($model['wide']): ?>  <div class="mwrap" tabindex="0" role="region" aria-label="<?= e(lbl('results.marksheet')) ?>"><?php endif; ?>
   <table class="marks">
 <?php else: ?>
-  <div class="table-wrap"><table class="rc-table rc-scheme">
+  <div class="table-wrap<?= $model['wide'] ? ' rc-wide' : '' ?>" tabindex="0" role="region" aria-label="<?= e(lbl('results.marksheet')) ?>"><table class="rc-table rc-scheme<?= $hasCode ? ' rc-code' : '' ?>">
 <?php endif; ?>
     <thead><tr><?php if ($hasCode): ?><th scope="col"><?= e(setting('res_code_label', 'Code')) ?></th><?php endif; ?><?= $th(lbl('results.subject'), '', false) ?>
-<?php if ($g['kind'] === 'phased'): $m = rc_max($cfg); ?>
-      <?= $th(lbl('results.p1'), rc_f($m['p1_ext'])) ?><?= $th(lbl('results.p2'), rc_f($m['p2_ext'])) ?><?= $th(lbl('results.tot'), rc_f($m['tot'])) ?><?php if ($cfg['int_on']): ?><?= $th(lbl('results.in'), rc_f($m['in'])) ?><?php endif; ?><?= $th(lbl('results.gt'), rc_f($m['gt'])) ?>
-<?php elseif ($g['kind'] === 'simple'): foreach (res_simple_cols($cfg) as $col): ?>
-      <?= $th($col['label'], rc_f($col['max'])) ?>
+<?php foreach ($model['cols'] as $col): ?>
+      <?= $th($col['label'], $col['max']) ?>
 <?php endforeach; ?>
-      <?= $th(lbl('results.total')) ?>
-<?php else: $mx = res_max(); ?>
-      <?= $th(lbl('results.internal'), $fmt($mx['internal'])) ?><?= $th(lbl('results.external'), $fmt($mx['external'])) ?><?= $th(lbl('results.practical'), $fmt($mx['practical'])) ?><?= $th(lbl('results.total')) ?>
-<?php endif; ?>
-      <?= $th(lbl('results.grade')) ?></tr></thead>
+    </tr></thead>
     <tbody>
-<?php foreach ($g['rows'] as $x): $s = $x['row']; $cells = res_row_cells($g['kind'], $cfg, $s, $x['view']); $last = count($cells) - 1; ?>
-      <tr><?= $hasCode ? '<td>' . e($s['code']) . '</td>' : '' ?><?= $sheet ? '<td class="l">' . e($s['name']) . '</td>' : '<th scope="row">' . e($s['name']) . '</th>' ?><?php foreach ($cells as $i => $c): ?><?= $cell($c, $i === $last) ?><?php endforeach; ?></tr>
+<?php foreach ($model['rows'] as $x): $s = $x['row']; ?>
+      <tr><?= $hasCode ? '<td>' . e($s['code']) . '</td>' : '' ?><?= $sheet ? '<td class="l">' . e($s['name']) . '</td>' : '<th scope="row">' . e($s['name']) . '</th>' ?><?php foreach ($model['cols'] as $col): ?><?= $cell($x['cells'][$col['key']] ?? ['t' => '', 'c' => 'rs-na'], $col['grade'], $col['cell_max'] ? ($x['max'][$col['key']] ?? null) : null) ?><?php endforeach; ?></tr>
 <?php endforeach; ?>
     </tbody>
 <?php if ($sheet): ?>
-  </table>
+  </table><?= $model['wide'] ? '</div>' : '' ?>
+
 <?php else: ?>
   </table></div>
-<?php endif; endforeach;
+<?php endif;
 $o = (string) $r['outcome'];
 $og = (string) $r['grade'];
 $ogl = $o === 'AWAIT' ? 'Awaited' : $og;
