@@ -10,7 +10,7 @@
 2. Upload **contents** of this folder to `public_html/`.
 3. Open `https://yourdomain/install/`.
 4. Fill DB details, school name, admin name, optional **user ID**, email and password (10+ chars, letters + numbers), timezone (`Asia/Kolkata`).
-5. Leave **Lorem Ipsum sample content** ticked for a fully populated demo (page text, banners, ticker, 4 events, 4 news, 4 notices, photo album, placeholder phone/email/address). Untick for bare pages. Replace/delete everything later from the dashboard.
+5. Leave **Add sample content** ticked for a fully populated demo (page text, banners, ticker, 4 events, 4 news, 4 notices, photo album, placeholder phone/email/address). **Sample text style:** *Readable sample text* (default – neutral English placeholder sentences) or *Lorem ipsum*. Untick the box for bare pages. Replace/delete everything later from the dashboard.
 6. Submit → `config.php` is written, tables + 15 default pages are created.
 7. The installer **deletes itself** when it finishes (the page says so). If it could not (file permissions), delete the `install/` folder in File Manager – until then it answers every request with a plain 404 and the dashboard keeps warning.
 
@@ -22,4 +22,4 @@ Installer refuses to run (plain 404) if `config.php` exists, and refuses if user
 
 ## Default pages
 Home · About Us (Vision, Mission, Staff, NBSE Mandatory Public Disclosure) · Academics (Exam Results) · Facilities (Hostel & Transport) · Admissions (Fee Structure) · News & Events · Photo Gallery · Contact.
-With sample content on, every page holds Lorem Ipsum text; with it off, bodies say "Content for this page will be added soon." No school facts are pre-filled (the only real text taken from the logo is the motto *Truth, Love & Service*, editable in Site settings).
+With sample content on, every page holds placeholder text in the style you chose (readable sample text or Lorem ipsum; the readable text is identical on every fresh install); with it off, bodies say "Content for this page will be added soon." No school facts are pre-filled (the only real text taken from the logo is the motto *Truth, Love & Service*, editable in Site settings).

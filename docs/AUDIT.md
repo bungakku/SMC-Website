@@ -47,7 +47,7 @@ No critical or high-severity flaw found. No SQL injection, stored/reflected XSS,
 ## Accepted / residual risks
 - Appearance: an administrator can still choose unattractive combinations (e.g. a huge logo); the preview and contrast hints are guidance, not locks.
 - `img-src` allows `https:` so editors can paste external image links; scripts/styles/frames stay locked to self (+ YouTube no-cookie for videos). Tighten later if external images are never used.
-- Demo (Lorem Ipsum) content contains `<h3>` right after the page title on some pages; replace with real content and use H2 first.
+- Demo content in *Lorem ipsum* style contains `<h3>` right after the page title on the Admissions page; the readable sample text uses `<h2>` there (no skipped level). Either way, replace it with real content and use H2 first.
 - Whether `.htaccess` is honoured, PHP execution inside `uploads/`, and HTTPS/HSTS can only be proven on the live server → use **Admin → System check → Run live security test**.
 - Login throttling is per account name and per IP; behind a proxy set `trusted_proxy`.
 - Single-owner design: any "admin" can do everything; give editors/results officers the lower roles.
@@ -65,6 +65,11 @@ https://YOURDOMAIN/uploads/
 https://YOURDOMAIN/install/        (must be gone)
 ```
 Then: http:// address redirects to https://; padlock shows; Admin → System check shows no **Fix**.
+
+## 1.7.1 review notes (installer sample text)
+- `install/sampletext.php` is a PHP twin of the admin generator; it runs only inside the installer, which deletes itself (the new file is removed with the rest of `/install`). Output goes through `htmlspecialchars()`; all values are bound parameters.
+- New installer field `demo_text` is an allow-list (`lorem`, anything else = readable sample text), so old forms and tampered values are safe. Random generator is seeded (`mt_srand(1707)`) only for the demo content; passwords, the site secret and tokens still come from `random_bytes` / `password_hash`.
+- Seeded text stays neutral: no invented school facts; phone `+91 00000 00000`, hours `00:00`, address line "to be added" (the town is the one already given).
 
 ## 1.7.0 review notes (sample text generator)
 - Client-side only; no new route, no database column, nothing posted. The panel sits outside the `<form>` and its inputs have no `name`, so they can never be submitted.
@@ -101,6 +106,7 @@ Then: http:// address redirects to https://; padlock shows; Admin → System che
 - The screen-reader text for an empty cell comes from the editable label `results.na` (plain text, escaped).
 
 ## Test evidence (local, PHP 8.3, MariaDB)
+1.7.1 additions: installer 35 checks (word banks and patterns identical in `admin.js` and `sampletext.php`; form shows the style select; readable sample install has no Lorem/ipsum, 15 pages, 12 news items, 3 ticker lines, 3 banners, album with 6 photos, 16 different titles, tables/lists/quote per page, same content on every fresh install, every page renders, search finds a seeded title; Lorem mode unchanged; old form and tampered value fall back to readable text; unticked box gives plain placeholder pages) and a grammar audit of 300 seeds x (all strings + 12 page layouts). a11y/SEO/performance re-run on the readable demo content.
 1.7.0 additions: v1.7.0 browser 47 checks (panel on pages/posts/albums only, closed by default, outside the form, fills title/summary/text, empty-only rule, replace, topic in title/summary/first paragraph, Undo, hostile topic escaped, Enter key, 1–5 paragraph clamp, length limits, save to database and public page, image-only body kept, editor-blocked fallback, phone layout, axe on the panel) and a grammar sweep of 600 generated pieces (3,000 paragraphs: a/an, sentence form and length, duplicated words, junk tokens, title shape, topic present). All earlier suites re-run green on fresh databases.
 1.6.0 additions: v1.6.0 backend ~70 checks (pages/news/documents/albums found with correct links; drafts, scheduled posts, hidden parents, link entries, inactive documents/albums, exam-result names excluded; HTML-only words not matched; `%` `_` `|` literal; script/attribute injection escaped; highlight; pagination 25 hits / clamp / bad page values; short, empty, none states; noindex, robots, sitemap; setting off = 404 and no markup; label override; throttle 429) · v1.6.0 browser ~55 checks (button size/position/no layout shift, open/close by click, Esc, ✕, outside click, Space/Enter, focus handling, submit, no-JS fallback, sticky and non-sticky header, 10-item menu, resize, phone drawer, results, pager, no overflow at 1280/900/390, axe on 8 states, no console errors). All earlier suites re-run green on fresh databases.
 1.5.2 additions: name-break backend 40+ checks (4 spellings × 10 pages: no literal `<br>`, title/og/JSON-LD/copyright plain, header and footer keep the break, markup escaped, marksheet/result institute plain) · banner and section-menu switches incl. invalid values · browser test (settings round trip, heading below header, no overflow at 1280 and 390 px on 8 page types, axe clean on plain pages and banner mode) · with banner + menu on, HTML identical to 1.4.1 (diffs 0).

@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.7.1 – Installer uses the sample text generator
+- **Installer:** the sample content (page text, banners, ticker, events, news, notices, photo album, footer/meta text) is now written with the same **readable sample text** as the admin generator instead of Lorem ipsum. New field **Sample text style** under the sample-content checkbox: *Readable sample text* (default) or *Lorem ipsum* (the old content, unchanged).
+- Neutral wording only (no names, dates, numbers or claims); phone `+91 00000 00000`, hours `00:00 – 00:00`, address "Address line to be added, Lerie, Kohima, Nagaland". All 16 seeded titles differ. Tables and lists keep obvious placeholders ("Staff member 1", "Class 1", "₹ 0,000").
+- Same demo content on every fresh install (seeded), so screenshots and bug reports are comparable.
+- Admissions demo page now starts with an H2 (no skipped heading level).
+- **Applies to new installs only** – use the full zip. The upgrade zip never contains `/install`, and existing sites keep their content.
+- No change to the website or admin themselves apart from the version number. DB version stays 6.
+
 ## 1.7.0 – Sample text generator (instead of Lorem ipsum)
 - **Where:** Admin → **Pages & menu**, **News & posts** and **Photo gallery** → *New / Edit* – a **Sample text generator** box above the form (click to open). Based on the small text-generator file you supplied.
 - **What it does:** fills the **title**, the **short summary** (Pages: SEO description · News & posts: Short summary · Albums: Description) and the **text** (paragraphs in the editor) with readable placeholder sentences – no "Lorem ipsum". Optional **Topic** (e.g. `admissions`) is worked into the title, the summary and the first paragraph. **Paragraphs:** 1–5 (default 2).

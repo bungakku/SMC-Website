@@ -77,3 +77,26 @@ function lorem_page(string $slug): string
     }
     return lorem_p(0) . lorem_p(1);
 }
+
+/** Every non-page text the installer seeds in Lorem ipsum mode (same shape as sample_strings()). */
+function lorem_strings(): array
+{
+    return [
+        'welcome_title' => 'Lorem ipsum dolor sit amet',
+        'meta_description' => 'Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore.',
+        'footer_about' => 'Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.',
+        'address' => "Lorem ipsum dolor sit amet,\nLerie, Kohima, Nagaland",
+        'office_hours' => "Lorem ipsum: 00:00 – 00:00\nDolor sit: 00:00 – 00:00",
+        'banners' => [
+            ['sub' => 'Lorem ipsum dolor sit amet, consectetur adipiscing elit.', 'link_text' => 'Lorem ipsum'],
+            ['title' => 'Lorem ipsum dolor sit amet', 'sub' => 'Sed do eiusmod tempor incididunt ut labore.', 'link_text' => 'Read more'],
+            ['title' => 'Consectetur adipiscing elit', 'sub' => 'Ut enim ad minim veniam, quis nostrud.', 'link_text' => 'View gallery'],
+        ],
+        'ticker' => ['Lorem ipsum dolor sit amet, consectetur adipiscing elit.', 'Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.', 'Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris.'],
+        'post_titles' => ['Lorem ipsum dolor sit amet', 'Consectetur adipiscing elit sed do', 'Eiusmod tempor incididunt ut labore', 'Ut enim ad minim veniam quis', 'Duis aute irure dolor in reprehenderit', 'Excepteur sint occaecat cupidatat non', 'Sunt in culpa qui officia deserunt', 'Nemo enim ipsam voluptatem quia', 'Lorem ipsum notice dolor sit amet', 'Consectetur adipiscing elit sed do', 'Eiusmod tempor incididunt ut labore', 'Ut enim ad minim veniam quis nostrud'],
+        'excerpts' => ['Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor.', 'Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi.', 'Duis aute irure dolor in reprehenderit in voluptate velit esse cillum.', 'Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia.'],
+        'body' => lorem_p(0) . lorem_p(1),
+        'album_title' => 'Lorem ipsum album',
+        'album_desc' => 'Lorem ipsum dolor sit amet, consectetur adipiscing elit.',
+    ];
+}

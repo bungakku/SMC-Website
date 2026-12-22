@@ -35,6 +35,7 @@ Change the headings, buttons and short messages visitors see (e.g. *Events, Camp
 - Optional: type a **Topic**, choose **Paragraphs** (1–5), press **Generate**. Title, short summary and text are filled with placeholder sentences; read them, change what you like, then **Save**.
 - It fills **only empty boxes**. To start over, tick **Replace what is already written** (in the editor, Undo restores the old text).
 - The sentences are deliberately general (no names, dates or figures) – replace them with the real text before publishing.
+- The installer's demo content uses the same kind of text (choose *Readable sample text* or *Lorem ipsum* in the installer).
 
 ## Search
 - **Visitors:** click the magnifier at the right end of the header, type and press Enter. On a phone, open the ☰ menu – the search box is at the top.

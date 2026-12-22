@@ -58,13 +58,14 @@ $errors = [];
 $done = false;
 $removed = false;
 $manualConfig = '';
-$v = ['db_host' => 'localhost', 'db_name' => '', 'db_user' => '', 'site_name' => "St. Mary's Cathedral Higher Secondary School", 'admin_name' => '', 'admin_user' => '', 'admin_email' => '', 'timezone' => 'Asia/Kolkata', 'demo' => '1'];
+$v = ['db_host' => 'localhost', 'db_name' => '', 'db_user' => '', 'site_name' => "St. Mary's Cathedral Higher Secondary School", 'admin_name' => '', 'admin_user' => '', 'admin_email' => '', 'timezone' => 'Asia/Kolkata', 'demo' => '1', 'demo_text' => 'sample'];
 
 if (!$installed && $ok && ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
     foreach (array_keys($v) as $k) {
         $v[$k] = trim((string) ($_POST[$k] ?? ''));
     }
     $v['demo'] = isset($_POST['demo']) ? '1' : '0';
+    $v['demo_text'] = $v['demo_text'] === 'lorem' ? 'lorem' : 'sample';
     $dbPass = (string) ($_POST['db_pass'] ?? '');
     $pw = (string) ($_POST['admin_pass'] ?? '');
     foreach (['db_host' => 'Database host', 'db_name' => 'Database name', 'db_user' => 'Database user', 'site_name' => 'School name', 'admin_name' => 'Admin name'] as $k => $l) {
@@ -96,7 +97,12 @@ if (!$installed && $ok && ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                 if (trim($stmt) !== '') { $pdo->exec($stmt); }
             }
             require_once __DIR__ . '/lorem.php';
+            require_once __DIR__ . '/sampletext.php';
             $demo = $v['demo'] === '1';
+            $lorem = $v['demo_text'] === 'lorem';
+            if ($demo && !$lorem) { mt_srand(1707); } // same readable demo content on every fresh install
+            $X = $demo ? ($lorem ? lorem_strings() : sample_strings()) : [];
+            $pageBody = static fn(string $slug): string => $lorem ? lorem_page($slug) : sample_page($slug);
             $now = date('Y-m-d H:i:s');
             $pdo->beginTransaction();
 
@@ -115,14 +121,14 @@ if (!$installed && $ok && ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             ];
             if ($demo) {
                 $set += [
-                    'home_welcome_title' => 'Lorem ipsum dolor sit amet',
-                    'meta_description' => 'Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore.',
-                    'footer_about' => "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.",
-                    'address' => "Lorem ipsum dolor sit amet,\nLerie, Kohima, Nagaland",
+                    'home_welcome_title' => $X['welcome_title'],
+                    'meta_description' => $X['meta_description'],
+                    'footer_about' => $X['footer_about'],
+                    'address' => $X['address'],
                     'phone' => '+91 00000 00000', 'email' => 'info@example.com',
                     // placeholder profile links so the social icons are visible – replace in Settings → Links & footer
                     'facebook' => 'https://www.facebook.com/', 'instagram' => 'https://www.instagram.com/', 'youtube' => 'https://www.youtube.com/',
-                    'office_hours' => "Lorem ipsum: 00:00 – 00:00\nDolor sit: 00:00 – 00:00",
+                    'office_hours' => $X['office_hours'],
                 ];
             }
             $ins = $pdo->prepare('INSERT INTO settings (skey, svalue) VALUES (?,?)');
@@ -131,8 +137,8 @@ if (!$installed && $ok && ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             // pages
             $placeholder = '<p>Content for this page will be added soon.</p>';
             $pg = $pdo->prepare('INSERT INTO pages (parent_id, title, slug, template, body, show_in_menu, show_in_footer, sort_order, status, created_at, updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,?)');
-            $add = function (int $parent, string $title, string $tpl, int $order, bool $footer = false, ?string $slug = null, ?string $body = null) use ($pg, $pdo, $now, $placeholder, $demo): int {
-                $pg->execute([$parent, $title, $slug ?? slug($title), $tpl, $body ?? ($demo ? lorem_page($slug ?? slug($title)) : ($tpl === 'home' ? '' : $placeholder)), 1, $footer ? 1 : 0, $order, 'published', $now, $now]);
+            $add = function (int $parent, string $title, string $tpl, int $order, bool $footer = false, ?string $slug = null, ?string $body = null) use ($pg, $pdo, $now, $placeholder, $demo, $pageBody): int {
+                $pg->execute([$parent, $title, $slug ?? slug($title), $tpl, $body ?? ($demo ? $pageBody($slug ?? slug($title)) : ($tpl === 'home' ? '' : $placeholder)), 1, $footer ? 1 : 0, $order, 'published', $now, $now]);
                 return (int) $pdo->lastInsertId();
             };
             $homeId = $add(0, 'Home', 'home', 1, false, 'home');
@@ -143,14 +149,14 @@ if (!$installed && $ok && ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             $add($about, 'Staff', 'default', 3);
             $add($about, 'NBSE Mandatory Public Disclosure', 'default', 4, true, 'nbse-mandatory-public-disclosure');
             $acad = $add(0, 'Academics', 'default', 3);
-            $add($acad, 'Exam Results', 'results', 1, true, 'exam-results', $demo ? lorem_page('exam-results') : '');
+            $add($acad, 'Exam Results', 'results', 1, true, 'exam-results', $demo ? $pageBody('exam-results') : '');
             $fac = $add(0, 'Facilities', 'default', 4);
             $add($fac, 'Hostel & Transport', 'default', 1, false, 'hostel-transport');
             $adm = $add(0, 'Admissions', 'default', 5, true, 'admissions');
             $add($adm, 'Fee Structure', 'default', 1, true, 'fee-structure');
-            $add(0, 'News & Events', 'news', 6, false, 'news', $demo ? lorem_page('news') : '');
-            $add(0, 'Photo Gallery', 'gallery', 7, false, 'gallery', $demo ? lorem_page('gallery') : '');
-            $add(0, 'Contact', 'contact', 8, true, 'contact', $demo ? lorem_page('contact') : '');
+            $add(0, 'News & Events', 'news', 6, false, 'news', $demo ? $pageBody('news') : '');
+            $add(0, 'Photo Gallery', 'gallery', 7, false, 'gallery', $demo ? $pageBody('gallery') : '');
+            $add(0, 'Contact', 'contact', 8, true, 'contact', $demo ? $pageBody('contact') : '');
 
             // categories
             $cat = $pdo->prepare('INSERT INTO categories (name, slug, sort_order) VALUES (?,?,?)');
@@ -159,9 +165,9 @@ if (!$installed && $ok && ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             // banners (temporary placeholder images – replace in Admin > Home banners)
             $bn = $pdo->prepare('INSERT INTO banners (title, subtitle, image, link_url, link_text, sort_order, status) VALUES (?,?,?,?,?,?,1)');
             if ($demo) {
-                $bn->execute([trim((string) preg_replace('/\s+/u', ' ', (string) preg_replace('~<\s*br\s*/?\s*>~i', ' ', $v['site_name']))), 'Lorem ipsum dolor sit amet, consectetur adipiscing elit.', 'assets/img/placeholder/hero-1.jpg', 'admissions', 'Lorem ipsum', 1]);
-                $bn->execute(['Lorem ipsum dolor sit amet', 'Sed do eiusmod tempor incididunt ut labore.', 'assets/img/placeholder/hero-2.jpg', 'news', 'Read more', 2]);
-                $bn->execute(['Consectetur adipiscing elit', 'Ut enim ad minim veniam, quis nostrud.', 'assets/img/placeholder/hero-3.jpg', 'gallery', 'View gallery', 3]);
+                $bn->execute([trim((string) preg_replace('/\s+/u', ' ', (string) preg_replace('~<\s*br\s*/?\s*>~i', ' ', $v['site_name']))), $X['banners'][0]['sub'], 'assets/img/placeholder/hero-1.jpg', 'admissions', $X['banners'][0]['link_text'], 1]);
+                $bn->execute([$X['banners'][1]['title'], $X['banners'][1]['sub'], 'assets/img/placeholder/hero-2.jpg', 'news', $X['banners'][1]['link_text'], 2]);
+                $bn->execute([$X['banners'][2]['title'], $X['banners'][2]['sub'], 'assets/img/placeholder/hero-3.jpg', 'gallery', $X['banners'][2]['link_text'], 3]);
             } else {
                 $bn->execute([trim((string) preg_replace('/\s+/u', ' ', (string) preg_replace('~<\s*br\s*/?\s*>~i', ' ', $v['site_name']))), 'Lerie – Kohima', 'assets/img/placeholder/hero-1.jpg', null, null, 1]);
                 $bn->execute(['News & Announcements', null, 'assets/img/placeholder/hero-2.jpg', 'news', 'Read latest news', 2]);
@@ -170,33 +176,34 @@ if (!$installed && $ok && ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
 
             if ($demo) {
                 $tk = $pdo->prepare('INSERT INTO ticker_items (text, url, new_tab, sort_order, status, created_at, updated_at) VALUES (?,?,?,?,1,?,?)');
-                foreach (['Lorem ipsum dolor sit amet, consectetur adipiscing elit.', 'Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.', 'Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris.'] as $i => $t) {
+                foreach ($X['ticker'] as $i => $t) {
                     $tk->execute([$t, null, 0, $i + 1, $now, $now]);
                 }
                 $po = $pdo->prepare("INSERT INTO posts (title, slug, excerpt, body, image, category_id, status, publish_at, event_date, pinned, created_at, updated_at) VALUES (?,?,?,?,?,?, 'published', ?,?,?,?,?)");
                 $ago = fn(int $h) => date('Y-m-d H:i:s', time() - $h * 3600);
                 $at = fn(int $d, string $t) => date('Y-m-d ' . $t, strtotime("+$d days"));
-                $ex = ['Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor.', 'Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi.', 'Duis aute irure dolor in reprehenderit in voluptate velit esse cillum.', 'Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia.'];
-                $body = lorem_p(0) . lorem_p(1);
+                $ex = $X['excerpts'];
+                $body = $X['body'];
+                $T = $X['post_titles'];
                 // [title, category (1 news, 2 notices, 3 events), hours ago, event datetime, pinned, image]
                 $rows = [
-                    ['Lorem ipsum dolor sit amet', 3, 30, $at(5, '09:30:00'), 0, null],
-                    ['Consectetur adipiscing elit sed do', 3, 50, $at(12, '00:00:00'), 1, null],
-                    ['Eiusmod tempor incididunt ut labore', 3, 20, $at(18, '17:00:00'), 0, null],
-                    ['Ut enim ad minim veniam quis', 3, 60, $at(30, '10:00:00'), 0, null],
-                    ['Duis aute irure dolor in reprehenderit', 1, 8, null, 0, 'assets/img/placeholder/photo-2.jpg'],
-                    ['Excepteur sint occaecat cupidatat non', 1, 30, null, 0, 'assets/img/placeholder/photo-4.jpg'],
-                    ['Sunt in culpa qui officia deserunt', 1, 72, null, 0, null],
-                    ['Nemo enim ipsam voluptatem quia', 1, 120, null, 0, null],
-                    ['Lorem ipsum notice dolor sit amet', 2, 12, null, 1, null],
-                    ['Consectetur adipiscing elit sed do', 2, 36, null, 0, null],
-                    ['Eiusmod tempor incididunt ut labore', 2, 96, null, 0, null],
-                    ['Ut enim ad minim veniam quis nostrud', 2, 200, null, 0, null],
+                    [$T[0], 3, 30, $at(5, '09:30:00'), 0, null],
+                    [$T[1], 3, 50, $at(12, '00:00:00'), 1, null],
+                    [$T[2], 3, 20, $at(18, '17:00:00'), 0, null],
+                    [$T[3], 3, 60, $at(30, '10:00:00'), 0, null],
+                    [$T[4], 1, 8, null, 0, 'assets/img/placeholder/photo-2.jpg'],
+                    [$T[5], 1, 30, null, 0, 'assets/img/placeholder/photo-4.jpg'],
+                    [$T[6], 1, 72, null, 0, null],
+                    [$T[7], 1, 120, null, 0, null],
+                    [$T[8], 2, 12, null, 1, null],
+                    [$T[9], 2, 36, null, 0, null],
+                    [$T[10], 2, 96, null, 0, null],
+                    [$T[11], 2, 200, null, 0, null],
                 ];
                 foreach ($rows as $i => [$t, $c, $h, $ev, $pin, $img]) {
                     $po->execute([$t, slug($t) . '-' . ($i + 1), $ex[$i % 4], $body, $img, $c, $ago($h), $ev, $pin, $now, $now]);
                 }
-                $pdo->prepare('INSERT INTO albums (title, slug, description, sort_order, status, created_at) VALUES (?,?,?,?,1,?)')->execute(['Lorem ipsum album', 'lorem-ipsum-album', 'Lorem ipsum dolor sit amet, consectetur adipiscing elit.', 1, $now]);
+                $pdo->prepare('INSERT INTO albums (title, slug, description, sort_order, status, created_at) VALUES (?,?,?,?,1,?)')->execute([$X['album_title'], slug($X['album_title']), $X['album_desc'], 1, $now]);
                 $aid = (int) $pdo->lastInsertId();
                 $ph = $pdo->prepare('INSERT INTO album_photos (album_id, image, thumb, caption, sort_order) VALUES (?,?,?,?,?)');
                 for ($i = 1; $i <= 6; $i++) { $ph->execute([$aid, "assets/img/placeholder/photo-$i.jpg", "assets/img/placeholder/photo-$i-t.jpg", null, $i]); }
@@ -269,7 +276,10 @@ a.btn{display:inline-block;margin-top:1rem;background:#2c3b66;color:#fff;padding
     <div class="row"><div><label for="admin_name">Your name</label><input id="admin_name" name="admin_name" value="<?= h($v['admin_name']) ?>" required></div><div><label for="admin_email">Admin email (login)</label><input id="admin_email" type="email" name="admin_email" value="<?= h($v['admin_email']) ?>" required></div>
     <div><label for="admin_pass">Password</label><input id="admin_pass" type="password" name="admin_pass" required autocomplete="new-password"><span class="hint">10+ characters, letters and numbers</span></div><div><label for="admin_pass2">Repeat password</label><input id="admin_pass2" type="password" name="admin_pass2" required autocomplete="new-password"></div></div>
     <label for="timezone">Time zone</label><input id="timezone" name="timezone" value="<?= h($v['timezone']) ?>" required>
-    <label class="chk"><input type="checkbox" name="demo" value="1" <?= $v['demo'] === '1' ? 'checked' : '' ?>> Add Lorem Ipsum sample content – page text, ticker, events, news, notices, photos (replace or delete later from the dashboard)</label>
+    <label class="chk"><input type="checkbox" name="demo" value="1" <?= $v['demo'] === '1' ? 'checked' : '' ?>> Add sample content – page text, ticker, events, news, notices, photos (replace or delete later from the dashboard)</label>
+    <label for="demo_text">Sample text style</label>
+    <select id="demo_text" name="demo_text"><option value="sample" <?= $v['demo_text'] === 'sample' ? 'selected' : '' ?>>Readable sample text (recommended)</option><option value="lorem" <?= $v['demo_text'] === 'lorem' ? 'selected' : '' ?>>Lorem ipsum</option></select>
+    <span class="hint">Only used when sample content is ticked. Neutral placeholder sentences – no names, dates or figures.</span>
     <button type="submit">Install website</button>
   </form>
   <?php endif; ?>
