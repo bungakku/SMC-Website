@@ -183,6 +183,28 @@
     dlg.addEventListener('keydown', function (e) { if (e.key === 'ArrowLeft') show(cur - 1); if (e.key === 'ArrowRight') show(cur + 1); });
   }
 
+  // ---- events / news / notices: tabs on small screens
+  $$('[data-updates]').forEach(function (sec) {
+    var btns = $$('.upd-tabs button', sec), cols = $$('.upd-col', sec);
+    if (!btns.length || !cols.length) return;
+    sec.classList.add('upd-js');
+    function show(k) {
+      btns.forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-tab') === k ? 'true' : 'false'); });
+      cols.forEach(function (c) { c.classList.toggle('is-on', c.id === 'upd-' + k); });
+    }
+    btns.forEach(function (b, i) {
+      b.addEventListener('click', function () { show(b.getAttribute('data-tab')); });
+      b.addEventListener('keydown', function (e) {
+        var d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+        if (!d) return;
+        var n = btns[(i + d + btns.length) % btns.length];
+        n.focus(); show(n.getAttribute('data-tab')); e.preventDefault();
+      });
+    });
+    var first = cols.filter(function (c) { return !c.querySelector('.upd-empty'); })[0] || cols[0];
+    show(first.id.replace('upd-', ''));
+  });
+
   // scroll result into view after search
   var res = document.getElementById('result');
   if (res && res.children.length) { res.scrollIntoView({ block: 'start' }); res.focus({ preventScroll: true }); }

@@ -5,12 +5,12 @@ define('ROOT', dirname(__DIR__));
 define('APP', __DIR__);
 define('UPLOAD_DIR', ROOT . '/uploads');
 define('STORAGE', ROOT . '/storage');
-const APP_VERSION = '1.0.0';
+const APP_VERSION = '1.1.0';
 
 $CONFIG = is_file(ROOT . '/config.php') ? require ROOT . '/config.php' : null;
 define('BASE', rtrim(str_replace('\\', '/', dirname($_SERVER['SCRIPT_NAME'] ?? '/')), '/'));
 
-foreach (['helpers', 'db', 'auth', 'sanitize', 'upload', 'crud', 'results', 'backup'] as $lib) {
+foreach (['helpers', 'db', 'auth', 'sanitize', 'upload', 'crud', 'results', 'backup', 'migrate'] as $lib) {
     require APP . '/lib/' . $lib . '.php';
 }
 
@@ -42,6 +42,8 @@ set_exception_handler(function (Throwable $e) use ($debug) {
         . ($debug ? '<pre style="white-space:pre-wrap">' . htmlspecialchars((string) $e) . '</pre>' : '') . '</body>';
     exit;
 });
+
+migrate_run();
 
 // Security headers
 define('CSP_NONCE', rtrim(strtr(base64_encode(random_bytes(16)), '+/', '-_'), '='));

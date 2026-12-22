@@ -90,6 +90,10 @@ function admin_dashboard(): void
 // ============================ settings ============================
 function settings_schema(): array
 {
+    $catOpts = ['' => 'Automatic (by category name)'];
+    foreach (DB::all('SELECT id, name FROM categories ORDER BY sort_order, name') as $c) {
+        $catOpts[(string) $c['id']] = $c['name'];
+    }
     return [
         'General' => [
             F('site_name', 'School name', 'text', ['required' => 1, 'max' => 150]),
@@ -102,7 +106,10 @@ function settings_schema(): array
         'Home page' => [
             F('home_eyebrow', 'Welcome section – small heading', 'text', ['max' => 40, 'help' => 'Default: Welcome']),
             F('home_welcome_title', 'Welcome section – heading', 'text', ['max' => 150, 'help' => 'Default: the Home page title. The text itself is edited in Pages → Home.']),
-            F('home_news_count', 'Posts shown on the home page', 'number', ['min' => 1, 'max' => 12, 'help' => '1 to 12 (default 6).']),
+            F('home_items', 'Events / News / Notices – items per column', 'number', ['min' => 2, 'max' => 8, 'help' => '2 to 8 (default 4).']),
+            F('home_cat_events', 'Events column shows category', 'select', ['options' => $catOpts]),
+            F('home_cat_news', 'Campus News column shows category', 'select', ['options' => $catOpts]),
+            F('home_cat_notices', 'Notices column shows category', 'select', ['options' => $catOpts]),
             F('quick_links', 'Quick-link cards under the banner', 'pairs', ['help' => 'Up to 6. If empty, News, Results, Gallery and Contact are used.']),
         ],
         'Ticker' => [

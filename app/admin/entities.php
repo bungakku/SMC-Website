@@ -164,11 +164,12 @@ return [
         'table' => 'posts', 'label' => 'Post', 'plural' => 'News & Posts', 'perm' => 'content', 'timestamps' => true,
         'order' => 'publish_at DESC, id DESC', 'stay' => false,
         'defaults' => ['status' => 'draft', 'publish_at' => date('Y-m-d H:i:s')],
-        'intro' => 'News, announcements and events. Posts can be saved as Draft, Published, or Scheduled for a future date and time.',
+        'intro' => 'Events, campus news and notices share this list. Pick the category to decide where a post appears on the home page. Posts can be saved as Draft, Published, or Scheduled.',
         'list' => [
-            ['title', 'Title'],
+            ['title', 'Title', fn($r) => e($r['title']) . (!empty($r['pinned']) ? ' <span class="badge warn" title="Pinned to the top on the home page">Pinned</span>' : '')],
             ['category_id', 'Category', fn($r) => e((string) DB::val('SELECT name FROM categories WHERE id = ?', [$r['category_id']]))],
             ['publish_at', 'Date', 'date'],
+            ['event_date', 'Event on', fn($r) => $r['event_date'] ? e(fmt_date($r['event_date'], 'd M Y, h:i A')) : '<span class="muted">—</span>'],
             ['status', 'Status', function ($r) {
                 $future = $r['publish_at'] > now();
                 if ($r['status'] === 'draft') {
@@ -183,6 +184,8 @@ return [
             F('category_id', 'Category', 'select', ['options' => $catOptions()]),
             F('status', 'Status', 'select', ['options' => ['draft' => 'Draft (hidden)', 'published' => 'Published', 'scheduled' => 'Scheduled (publish at the date below)']]),
             F('publish_at', 'Publish date & time', 'datetime', ['required' => 1, 'help' => 'Shown as the post date. For Scheduled posts, the post appears automatically at this time.']),
+            F('event_date', 'Event date & time (events only)', 'datetime', ['nullable' => 1, 'help' => 'Fill this for items in the Events category. The home page lists upcoming events by this date (oldest first). Leave blank for news and notices.']),
+            F('pinned', 'Pin to the top of the home-page section', 'checkbox', ['help' => 'Use for important notices. Pinned items always appear first.']),
             F('image', 'Featured image', 'image', ['nullable' => 1]),
             F('excerpt', 'Short summary (optional)', 'textarea', ['max' => 400, 'rows' => 3, 'nullable' => 1, 'help' => 'Shown on cards. If blank, the start of the post is used.']),
             F('body', 'Description / full text', 'richtext'),

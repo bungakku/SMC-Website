@@ -406,7 +406,7 @@ function render_menu(array $by, int $parent, array $active, int $depth = 0): str
         $ext = !empty($p['link_url']) && preg_match('#^https?://#i', $p['link_url']);
         $o .= '<li class="' . ($sub ? 'has-sub ' : '') . ($cur ? 'is-active' : '') . '">'
             . '<a href="' . e(page_url($p)) . '"' . ($cur ? ' aria-current="page"' : '') . ($ext ? ' target="_blank" rel="noopener noreferrer"' : '') . '>' . e($p['title']) . '</a>'
-            . ($sub ? '<button type="button" class="sub-toggle" aria-expanded="false" aria-label="Toggle ' . e($p['title']) . ' submenu">' . icon('chevron') . '</button>' . $sub : '')
+            . ($sub ? '<button type="button" class="sub-toggle" aria-expanded="false" aria-label="Toggle ' . e($p['title']) . ' submenu"><span class="pm" aria-hidden="true"></span></button>' . $sub : '')
             . '</li>';
     }
     return $o . '</ul>';

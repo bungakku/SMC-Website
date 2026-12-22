@@ -74,7 +74,7 @@ if (!$installed && $ok && ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             // settings
             $set = [
                 'site_name' => $v['site_name'], 'tagline' => 'Lerie – Kohima', 'logo' => 'assets/img/logo-placeholder.svg',
-                'ticker_label' => 'Latest', 'ticker_speed' => '60', 'home_news_count' => '6',
+                'ticker_label' => 'Latest', 'ticker_speed' => '60', 'home_items' => '4', 'db_version' => '2',
                 'color_primary' => '#7a1f2b', 'color_accent' => '#c8962e',
                 'res_max_internal' => '10', 'res_max_external' => '70', 'res_max_practical' => '20', 'res_code_label' => 'Code', 'res_period_mode' => 'auto',
                 'contact_to_email' => strtolower($v['admin_email']),
@@ -118,9 +118,10 @@ if (!$installed && $ok && ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             if ($v['demo'] === '1') {
                 $pdo->prepare('INSERT INTO ticker_items (text, url, new_tab, sort_order, status, created_at, updated_at) VALUES (?,?,?,?,1,?,?)')
                     ->execute(['Sample announcement – edit or delete this in Admin → News ticker.', null, 0, 1, $now, $now]);
-                $po = $pdo->prepare("INSERT INTO posts (title, slug, excerpt, body, category_id, status, publish_at, created_at, updated_at) VALUES (?,?,?,?,?, 'published', ?,?,?)");
-                $po->execute(['Sample announcement', 'sample-announcement', 'This is a sample post. Edit or delete it from Admin → News & posts.', '<p>This is a sample post. Edit or delete it from <strong>Admin → News &amp; posts</strong>.</p>', 2, $now, $now, $now]);
-                $po->execute(['Sample news post', 'sample-news-post', 'Another sample post to show how the news cards look.', '<p>Another sample post. Replace it with real school news.</p>', 1, date('Y-m-d H:i:s', time() - 3600), $now, $now]);
+                $po = $pdo->prepare("INSERT INTO posts (title, slug, excerpt, body, category_id, status, publish_at, event_date, pinned, created_at, updated_at) VALUES (?,?,?,?,?, 'published', ?,?,?,?,?)");
+                $po->execute(['Sample notice', 'sample-notice', 'This is a sample notice. Edit or delete it from Admin → News & posts.', '<p>This is a sample notice. Edit or delete it from <strong>Admin → News &amp; posts</strong>.</p>', 2, $now, null, 1, $now, $now]);
+                $po->execute(['Sample campus news', 'sample-campus-news', 'Another sample post to show how campus news looks.', '<p>Another sample post. Replace it with real school news.</p>', 1, date('Y-m-d H:i:s', time() - 3600), null, 0, $now, $now]);
+                $po->execute(['Sample event', 'sample-event', 'A sample upcoming event. Set its date in Admin → News & posts → Event date.', '<p>A sample upcoming event. Replace it with a real one.</p>', 3, date('Y-m-d H:i:s', time() - 7200), date('Y-m-d 10:00:00', strtotime('+10 days')), 0, $now, $now]);
                 $pdo->prepare('INSERT INTO albums (title, slug, description, sort_order, status, created_at) VALUES (?,?,?,?,1,?)')->execute(['Sample album', 'sample-album', 'Temporary sample photos – delete this album and add your own.', 1, $now]);
                 $aid = (int) $pdo->lastInsertId();
                 $ph = $pdo->prepare('INSERT INTO album_photos (album_id, image, thumb, caption, sort_order) VALUES (?,?,?,?,?)');

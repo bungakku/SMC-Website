@@ -16,6 +16,7 @@ Standalone PHP + MySQL site. No WordPress, no Composer, no Node build.
 | CONFIG.md | `config.php`, settings, server rules |
 | DEPENDENCIES.md | Requirements, bundled assets, licences |
 | USER_GUIDE.md | Day-to-day editing for school staff |
+| CHANGELOG.md | What changed per version |
 
 ## Layout
 ```

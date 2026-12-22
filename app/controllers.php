@@ -110,11 +110,7 @@ function site_home(): void
 {
     $page = template_page('home') ?? ['id' => 0, 'title' => (string) setting('site_name', 'Home'), 'body' => '', 'image' => '', 'meta_title' => '', 'meta_desc' => '', 'template' => 'home', 'slug' => 'home', 'parent_id' => 0];
     $banners = DB::all('SELECT * FROM banners WHERE status = 1 ORDER BY sort_order, id');
-    $n = max(1, min(12, (int) setting('home_news_count', 6)));
-    $posts = DB::all(
-        'SELECT p.*, c.name AS cat_name FROM posts p LEFT JOIN categories c ON c.id = p.category_id WHERE ' . post_visible_sql() . ' ORDER BY p.publish_at DESC, p.id DESC LIMIT ' . $n,
-        [now()]
-    );
+    $feed = home_feed();
     $photos = DB::all('SELECT ph.*, a.title AS album_title FROM album_photos ph JOIN albums a ON a.id = ph.album_id AND a.status = 1 ORDER BY ph.id DESC LIMIT 9');
     $docs = $page['id'] ? DB::all('SELECT * FROM documents WHERE page_id = ? AND status = 1 ORDER BY sort_order, id', [$page['id']]) : [];
     $meta = page_meta($page) + [];
@@ -128,7 +124,66 @@ function site_home(): void
         'address' => setting('address') ? ['@type' => 'PostalAddress', 'streetAddress' => setting('address')] : null,
     ];
     $meta['jsonld'] = array_filter($meta['jsonld'], fn($v) => $v !== null);
-    render_page('templates/home', compact('page', 'banners', 'posts', 'photos', 'docs'), $meta + ['is_home' => true]);
+    render_page('templates/home', compact('page', 'banners', 'feed', 'photos', 'docs'), $meta + ['is_home' => true]);
+}
+
+/** Posts for the home-page "Events, Campus News & Notices" section. */
+function home_feed(): array
+{
+    $n = max(2, min(8, (int) setting('home_items', 4)));
+    $cats = DB::all('SELECT id, name, slug FROM categories ORDER BY sort_order, id');
+    $find = function (string $key, array $slugs) use ($cats) {
+        $want = (int) setting($key, 0);
+        foreach ($cats as $c) {
+            if ($want && (int) $c['id'] === $want) {
+                return $c;
+            }
+        }
+        foreach ($slugs as $sl) {
+            foreach ($cats as $c) {
+                if ($c['slug'] === $sl) {
+                    return $c;
+                }
+            }
+        }
+        return null;
+    };
+    $defs = [
+        'events'  => ['home_cat_events', ['events', 'event']],
+        'news'    => ['home_cat_news', ['news', 'campus-news']],
+        'notices' => ['home_cat_notices', ['announcements', 'notices', 'notice', 'announcement']],
+    ];
+    $sql = 'SELECT p.*, c.name AS cat_name, c.slug AS cat_slug, (SELECT COUNT(*) FROM post_attachments a WHERE a.post_id = p.id) AS att_n '
+        . 'FROM posts p LEFT JOIN categories c ON c.id = p.category_id WHERE ' . post_visible_sql() . ' AND p.category_id = ? ';
+    $out = [];
+    $today = strtotime('today');
+    foreach ($defs as $k => [$key, $slugs]) {
+        $cat = $find($key, $slugs);
+        $items = [];
+        if ($cat) {
+            $items = DB::all($sql . 'ORDER BY p.pinned DESC, p.publish_at DESC, p.id DESC LIMIT ' . ($k === 'events' ? 60 : $n), [now(), (int) $cat['id']]);
+        }
+        if ($k === 'events') {
+            foreach ($items as &$it) {
+                $it['_when'] = strtotime((string) ($it['event_date'] ?: $it['publish_at']));
+                $it['_upcoming'] = !empty($it['event_date']) && $it['_when'] >= $today;
+                $it['_today'] = !empty($it['event_date']) && date('Y-m-d', $it['_when']) === date('Y-m-d');
+            }
+            unset($it);
+            usort($items, function ($a, $b) {
+                if ($a['_upcoming'] !== $b['_upcoming']) {
+                    return $a['_upcoming'] ? -1 : 1;
+                }
+                if ($a['_upcoming']) {
+                    return [(int) !$a['pinned'], $a['_when']] <=> [(int) !$b['pinned'], $b['_when']];
+                }
+                return $b['_when'] <=> $a['_when'];
+            });
+            $items = array_slice($items, 0, $n);
+        }
+        $out[$k] = ['cat' => $cat, 'items' => $items];
+    }
+    return $out;
 }
 
 function post_card_data(): string

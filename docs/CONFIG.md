@@ -12,7 +12,7 @@ Errors are logged to `storage/logs/error.log`.
 
 ## Admin → Site settings
 - General: school name, tagline, logo, favicon, SEO description, default share image.
-- Home page: welcome heading texts, number of posts shown, quick-link cards.
+- Home page: welcome heading texts, quick-link cards, Events/News/Notices section (items per column 2–8, and which category feeds each column).
 - Ticker: label, scroll speed (20–200 px/s, default 60).
 - Contact: address, phone, public email, office hours, contact-form recipient, Google Maps embed link, Facebook/Instagram/YouTube.
 - Footer: description, useful/external links (e.g. NBSE), copyright text.

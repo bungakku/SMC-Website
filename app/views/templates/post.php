@@ -8,6 +8,9 @@ view('partials/page_head', ['heading' => $post['title'], 'crumbs' => $crumbs, 'c
       <?php if ($post['cat_name']): ?><a class="chip" href="<?= e($newsBase . '?cat=' . urlencode($post['cat_slug'])) ?>"><?= e($post['cat_name']) ?></a><?php endif; ?>
       <time datetime="<?= e(date('c', strtotime($post['publish_at']))) ?>"><?= icon('cal') ?> <?= e(fmt_date($post['publish_at'], 'd F Y')) ?></time>
     </p>
+    <?php if (!empty($post['event_date'])): $ed = strtotime($post['event_date']); ?>
+    <p class="event-when"><?= icon('clock') ?> <strong>Event:</strong> <?= e(date('l, j F Y', $ed)) ?><?= date('H:i', $ed) !== '00:00' ? ' &middot; ' . e(date('g:i A', $ed)) : '' ?></p>
+    <?php endif; ?>
     <?php if ($post['image']): ?><img class="page-hero-img" src="<?= e(media_url($post['image'])) ?>" alt="" width="1200" height="700"><?php endif; ?>
     <div class="prose"><?= $post['body'] ?></div>
     <?php if ($att): ?>

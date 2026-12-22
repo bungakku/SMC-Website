@@ -6,6 +6,10 @@ Created by the installer from `install/schema.sql` (utf8mb4, InnoDB).
 ## Tables (18)
 users, login_attempts, rate_limits, settings, pages, ticker_items, categories, posts, post_attachments, documents, media, albums, album_photos, banners, messages, results, result_subjects, audit_log.
 
+## Schema version & upgrades
+Current version: **2** (setting `db_version`). Version 2 adds `posts.event_date` and `posts.pinned`.
+Uploading a newer code version over an older install **upgrades the database automatically** on the next page load (safe, idempotent, logged to `storage/logs/error.log` only on failure). Take a backup first anyway.
+
 ## Time handling
 App sets PHP and MySQL session time zone from `config.php` (`Asia/Kolkata`). Ticker/post visibility is evaluated at query time → expiry and scheduling need no cron.
 

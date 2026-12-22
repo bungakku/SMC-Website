@@ -85,6 +85,8 @@ CREATE TABLE IF NOT EXISTS posts (
   category_id INT UNSIGNED NULL,
   status ENUM('draft','published','scheduled') NOT NULL DEFAULT 'draft',
   publish_at DATETIME NOT NULL,
+  event_date DATETIME NULL,
+  pinned TINYINT(1) NOT NULL DEFAULT 0,
   created_by INT UNSIGNED NULL,
   created_at DATETIME NOT NULL,
   updated_at DATETIME NOT NULL,

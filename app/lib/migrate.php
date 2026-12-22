@@ -1,0 +1,32 @@
+<?php
+declare(strict_types=1);
+
+/** Current schema version. Bump when install/schema.sql changes and add a step below. */
+const DB_VERSION = 2;
+
+/** Upgrades an older database in place (safe to run repeatedly). */
+function migrate_run(): void
+{
+    if ((int) setting('db_version', 0) >= DB_VERSION) {
+        return;
+    }
+    try {
+        $has = fn(string $col): bool => (bool) DB::val(
+            'SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? AND COLUMN_NAME = ?',
+            ['posts', $col]
+        );
+        // v2: events + pinned notices on posts
+        if (!$has('event_date')) {
+            DB::exec('ALTER TABLE posts ADD COLUMN event_date DATETIME NULL AFTER publish_at');
+        }
+        if (!$has('pinned')) {
+            DB::exec('ALTER TABLE posts ADD COLUMN pinned TINYINT(1) NOT NULL DEFAULT 0 AFTER event_date');
+        }
+        if (setting('home_items', '') === '') {
+            set_setting('home_items', '4');
+        }
+        set_setting('db_version', (string) DB_VERSION);
+    } catch (Throwable $e) {
+        error_log(date('c') . ' migrate: ' . $e->getMessage());
+    }
+}

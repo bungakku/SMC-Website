@@ -10,7 +10,7 @@
 2. Upload **contents** of this folder to `public_html/`.
 3. Open `https://yourdomain/install/`.
 4. Fill DB details, school name, admin name/email/password (10+ chars, letters + numbers), timezone (`Asia/Kolkata`).
-5. Tick **sample content** only if you want demo ticker/posts/album (deletable later).
+5. Tick **sample content** only if you want a demo ticker item, notice, news post, event and album (deletable later).
 6. Submit → `config.php` is written, tables + 15 default pages are created.
 7. **Delete the `install/` folder** (File Manager). Dashboard warns until you do.
 8. Log in at `/admin` → Site settings: set logo, address, phone, email, social/external links.

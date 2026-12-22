@@ -15,10 +15,24 @@ Login: `https://yourdomain/admin`
 - ▲▼ to reorder; untick Published to hide; delete to remove.
 - Hover/focus/pause button stops scrolling on the site.
 
+## Home page: Events, Campus News & Notices
+One section, three columns (tabs on phones). Everything comes from **News & posts**; the **Category** decides the column:
+| Column | Category (default) | Shows |
+|---|---|---|
+| Upcoming Events | Events | Upcoming first (soonest date first), then recent past ones marked *Past* |
+| Campus News | News | Latest first; the newest post with an image becomes the big feature |
+| Notices | Announcements | Latest first, *New* tag for 7 days, paperclip if files attached |
+
+To add an **event**: News & posts → New → Category *Events* → set **Event date & time** (leave the time at 00:00 for an all-day event) → Publish.
+To make a notice **important**: tick **Pin to the top** (shows an *Important* tag and stays first).
+To change which category feeds a column, or how many items show (2–8): Site settings → Home page.
+If a column has nothing, it shows a friendly empty message; if all three are empty, the section is hidden.
+
 ## News & posts
 - Title, category, publish date, image, body, attachments (file or link).
 - Status: **Draft** (hidden) · **Published** · **Scheduled** (future date; appears automatically).
-- Home shows latest posts; `/news` has all with Load More + category filter.
+- Optional **Event date** (events) and **Pin to top** (important notices).
+- `/news` lists everything with Load More + category filter; each column's *View all* opens that category.
 
 ## Pages & menu
 - Pages & menu → choose **Parent** to make a drop-down child.

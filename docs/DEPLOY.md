@@ -30,4 +30,6 @@ Works in a subfolder too (base path auto-detected). Domain = root is the target.
 - [ ] `uploads/` copy kept off-server
 
 ## Updating
-Upload changed files over the old ones. Never overwrite `config.php`, `uploads/`, `storage/`.
+1. Admin → Backups → create + download a backup.
+2. Upload new files over the old ones. **Never overwrite** `config.php`, `uploads/`, `storage/`; do not re-upload `install/`.
+3. Open the site once: database upgrades itself (see DATABASE.md).

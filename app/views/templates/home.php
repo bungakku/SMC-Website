@@ -1,5 +1,5 @@
 <?php
-/** @var array $page @var array $banners @var array $posts @var array $photos @var array $docs */
+/** @var array $page @var array $banners @var array $feed @var array $photos @var array $docs */
 $siteName = (string) setting('site_name', 'School');
 $quick = setting_json('quick_links');
 if (!$quick) {
@@ -87,16 +87,8 @@ foreach (all_pages() as $p) {
 </section>
 <?php endif; ?>
 
-<?php if ($posts): ?>
-<section class="section tint" id="news">
-  <div class="container">
-    <header class="sec-head" data-reveal>
-      <div><p class="eyebrow">Stay updated</p><h2>News &amp; Announcements</h2></div>
-      <?php if ($hasNewsPage): ?><a class="btn btn-ghost" href="<?= e($newsBase) ?>">View all <?= icon('arrow') ?></a><?php endif; ?>
-    </header>
-    <div class="cards"><?php view('partials/post_cards', ['posts' => $posts, 'newsBase' => $newsBase]); ?></div>
-  </div>
-</section>
+<?php if (array_filter($feed, fn($c) => !empty($c['items']))): ?>
+<?php view('partials/updates', ['feed' => $feed, 'newsBase' => $newsBase]); ?>
 <?php endif; ?>
 
 <?php if ($photos): ?>
