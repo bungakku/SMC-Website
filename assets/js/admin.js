@@ -190,7 +190,7 @@
 
   // ---- exam result form: rows + live totals
   var rf = $('[data-result-form]');
-  if (rf) {
+  if (rf && !rf.getAttribute('data-rc')) {
     var mx = { i: +rf.getAttribute('data-mi'), e: +rf.getAttribute('data-me'), p: +rf.getAttribute('data-mp') };
     var rows = $('[data-rows]', rf), tpl = $('[data-row-tpl]', rf);
     var grade = function (p) { return p >= 90 ? 'A+' : p >= 80 ? 'A' : p >= 70 ? 'B+' : p >= 60 ? 'B' : p >= 50 ? 'C' : p >= 40 ? 'D' : 'F'; };
@@ -214,6 +214,169 @@
     rows.addEventListener('click', function (e) { var b = e.target.closest('[data-remove-row]'); if (b && $$('.srow', rows).length > 1) { b.closest('.srow').remove(); calc(); } });
     calc();
   }
+
+
+  // ---- exam result form with marking schemes (mirror of app/lib/resultcalc.php: keep the two in step)
+  if (rf && rf.getAttribute('data-rc')) {
+    var RC = JSON.parse(rf.getAttribute('data-rc'));
+    var rowsE = $('[data-rows]', rf), tplE = $('[data-row-tpl]', rf);
+    var mxc = { int: +rf.getAttribute('data-mi'), ext: +rf.getAttribute('data-me'), prac: +rf.getAttribute('data-mp') };
+    var ROMAN = { i: 1, ii: 2, iii: 3, iv: 4, v: 5, vi: 6, vii: 7, viii: 8, ix: 9, x: 10, xi: 11, xii: 12 };
+    var words = function (s) { return String(s == null ? '' : s).toLowerCase().match(/[\p{L}\p{N}]+/gu) || []; };
+    var classKey = function (c) {
+      var t = words(c).filter(function (w) { return ['class', 'std', 'standard', 'grade', 'cl'].indexOf(w) < 0; });
+      if (t.length) { var f = t[0].replace(/^(\d+)(?:st|nd|rd|th)$/, '$1'); t[0] = ROMAN[f] !== undefined ? String(ROMAN[f]) : f; }
+      return t.join(' ');
+    };
+    var subjKey = function (s) { return words(s).join(' '); };
+    var low = function (s) { return String(s == null ? '' : s).trim().toLowerCase(); };
+    var pick = function (rules, cls, code, name, term, year) {
+      var ck = classKey(cls), keys = [subjKey(name), subjKey(code)].filter(function (x) { return x !== ''; }), best = null, bs = -1;
+      term = low(term); year = low(year);
+      rules.forEach(function (r) {
+        var rk = r.class_key, sk = r.subject_key, rt = low(r.term), ry = low(r.year);
+        if (!(rk === '' || ck === rk || (ck + ' ').indexOf(rk + ' ') === 0) || (sk !== '' && keys.indexOf(sk) < 0) || (rt !== '' && rt !== term) || (ry !== '' && ry !== year)) { return; }
+        var sc = (sk !== '' ? 8 : 0) + (rk !== '' ? 4 : 0) + (ry !== '' ? 2 : 0) + (rt !== '' ? 1 : 0) + (rk !== '' ? rk.split(' ').length / 100 : 0);
+        if (sc > bs || (sc === bs && (r.sort_order < best.sort_order || (r.sort_order === best.sort_order && r.id < best.id)))) { best = r; bs = sc; }
+      });
+      return best;
+    };
+    var cc = function (v) { return Math.round(v * 100); };
+    var parse = function (raw) {
+      var t = String(raw == null ? '' : raw).trim();
+      if (t === '' || /^(?:[-\u2010-\u2015\u2212]+|n\.?\/?a\.?|nil)$/i.test(t)) { return { v: null, abs: false, err: null }; }
+      if (/^(?:ab|abs|absent)\.?$/i.test(t)) { return { v: null, abs: true, err: null }; }
+      var n = t.replace(/,/g, '.');
+      if (!/^\d+(?:\.\d+)?$/.test(n)) { return { v: null, abs: false, err: 'not a number' }; }
+      return { v: cc(parseFloat(n)), abs: false, err: null };
+    };
+    var fmt = function (c) { return c === null ? '' : String(+(c / 100).toFixed(2)); };
+    var grade = function (t, m) { if (m <= 0) { return ''; } for (var i = 0; i < RC.scale.length; i++) { if (t * 100 >= RC.scale[i][0] * m) { return RC.scale[i][1]; } } return 'E2'; };
+    var legacyGrade = function (p) { return p >= 90 ? 'A+' : p >= 80 ? 'A' : p >= 70 ? 'B+' : p >= 60 ? 'B' : p >= 50 ? 'C' : p >= 40 ? 'D' : 'F'; };
+    var COMPS = ['internal', 'external', 'practical'];
+    var status = function (ext, abs, min) { return abs ? 'absent' : ext === null ? 'pending' : (min !== null && ext < min) ? 'below' : 'ok'; };
+    var calcPhased = function (g, i) {
+      var ab = i.absent, e1 = (ab & 1) ? null : i.p1_ext, e2 = (ab & 2) ? null : i.p2_ext, io = g.int_on;
+      var i1 = io ? i.p1_int : null, i2 = io ? i.p2_int : null;
+      var m1 = g.p1.min === null ? null : cc(g.p1.min), m2 = g.p2.min === null ? null : cc(g.p2.min);
+      var s1 = status(e1, !!(ab & 1), m1), s2 = status(e2, !!(ab & 2), m2), c2 = s2 === 'ok';
+      var tot = (e1 || 0) + (c2 ? e2 : 0), inn = io ? (i1 || 0) + (c2 ? (i2 || 0) : 0) : null, gt = tot + (inn || 0);
+      var max = cc(g.p1.ext) + cc(g.p2.ext) + (io ? cc(g.p1.int) + cc(g.p2.int) : 0);
+      var fail = s1 === 'below' || s1 === 'absent' || s2 === 'below' || s2 === 'absent';
+      var wait = s1 === 'pending' || s2 === 'pending';
+      if (io && g.int_req) {
+        if (s1 !== 'absent' && s1 !== 'pending' && i1 === null) { wait = true; }
+        if (c2 && i2 === null) { wait = true; }
+      }
+      var notes = [];
+      if (s1 === 'below' || s1 === 'absent') { notes.push(s1 === 'absent' ? 'Absent in Phase I' : 'Phase I below the pass mark'); }
+      if (s2 === 'below' || s2 === 'absent') { notes.push('Phase II not counted (' + (s2 === 'absent' ? 'absent' : 'below the pass mark') + ')'); }
+      if (s1 === 'pending' || s2 === 'pending') { notes.push('Phase ' + (s1 === 'pending' ? 'I' : 'II') + ' not entered yet'); }
+      var out = fail ? 'FAIL' : wait ? 'AWAIT' : 'PASS';
+      return { total: gt, max: max, outcome: out, grade: fail ? 'FAIL' : wait ? '' : grade(gt, max), detail: 'Tot ' + fmt(tot) + (inn === null ? '' : ' · IN ' + fmt(inn)) + (notes.length ? ' · ' + notes.join('; ') : '') };
+    };
+    var calcSimple = function (g, i) {
+      var ab = i.absent, total = 0, max = 0, fail = false, wait = false, rule = g.pass_pct !== null, notes = [];
+      COMPS.forEach(function (k) {
+        var c = g.c[k]; if (!c.on) { return; }
+        var v = (k === 'external' && (ab & 1)) ? null : i[k];
+        if (k === 'external' && (ab & 1)) { fail = true; notes.push('Absent'); }
+        var cm = cc(c.max);
+        if (v === null) {
+          if (c.req) { max += cm; if (!(k === 'external' && (ab & 1))) { wait = true; notes.push(c.label + ' not entered yet'); } }
+          if (c.min !== null) { rule = true; }
+          return;
+        }
+        total += v; max += cm;
+        if (c.min !== null) { rule = true; if (v < cc(c.min)) { fail = true; notes.push(c.label + ' below the pass mark'); } }
+      });
+      if (!fail && !wait && g.pass_pct !== null && max > 0 && total * 100 < Math.round(g.pass_pct * 100) * max / 100) { fail = true; notes.push('Below the overall pass mark'); }
+      var out = fail ? 'FAIL' : wait ? 'AWAIT' : (rule ? 'PASS' : '');
+      return { total: total, max: max, outcome: out, grade: fail ? 'FAIL' : wait ? '' : grade(total, max), detail: notes.join('; ') };
+    };
+    var SLOTS = { phased: { p1e: 'p1_ext', p1i: 'p1_int', p2e: 'p2_ext', p2i: 'p2_int' }, simple: { int: 'internal', ext: 'external', prac: 'practical' } };
+    var rowCfg = function (r) {
+      var sel = $('[name="s_scheme[]"]', r).value;
+      if (sel === 'keep') { var a = r.getAttribute('data-cfg'); return a ? JSON.parse(a) : null; }
+      if (!RC.on || sel === '0') { return null; }
+      if (/^\d+$/.test(sel) && +sel > 0) { return RC.schemes[sel] ? RC.schemes[sel].cfg : null; }
+      var rule = pick(RC.rules, $('[name="class"]', rf).value, $('[name="s_code[]"]', r).value, $('[name="s_name[]"]', r).value, $('[name="term"]', rf).value, $('[name="year"]', rf).value);
+      return rule && rule.scheme_id > 0 && RC.schemes[rule.scheme_id] ? RC.schemes[rule.scheme_id].cfg : null;
+    };
+    var BADGE = { PASS: 'ok', FAIL: 'bad', AWAIT: 'warn', '': 'info' };
+    var update = function () {
+      var all = [], anyScheme = false, sumL = 0, maxL = 0;
+      $$('.srow', rowsE).forEach(function (r) {
+        var cfg = rowCfg(r), has = ($('[name="s_name[]"]', r).value || '').trim() !== '', kind = cfg ? cfg.kind : 'classic';
+        var inputs = {}; $$('input[data-m]', r).forEach(function (i) { inputs[i.getAttribute('data-m')] = i; });
+        $$('[data-set]', r).forEach(function (d) { d.hidden = !(kind === 'phased' ? d.getAttribute('data-set') === 'phased' : d.getAttribute('data-set') === 'simple'); });
+        var tot = $('[data-tot]', r), out = $('[data-out]', r), det = $('[data-detail]', r), res = null, errs = [];
+        // labels, visibility and maxima of the boxes
+        var lab = function (slot, text, on) { var inp = inputs[slot], l = inp.closest('label'); $('[data-l]', l).textContent = text; l.hidden = !on; inp.setAttribute('data-max', ''); };
+        if (kind === 'phased') {
+          var P = { p1e: ['P-I Ext', cfg.p1.ext], p1i: ['P-I Int', cfg.p1.int], p2e: ['P-II Ext', cfg.p2.ext], p2i: ['P-II Int', cfg.p2.int] };
+          Object.keys(P).forEach(function (s) { lab(s, P[s][0] + ' /' + P[s][1], !(s.charAt(2) === 'i' && !cfg.int_on)); inputs[s].setAttribute('data-max', String(cc(P[s][1]))); });
+        } else if (kind === 'simple') {
+          var M = { int: 'internal', ext: 'external', prac: 'practical' };
+          Object.keys(M).forEach(function (s) { var c = cfg.c[M[s]]; lab(s, c.label + (c.on ? ' /' + c.max : ''), c.on); inputs[s].setAttribute('data-max', c.on ? String(cc(c.max)) : ''); });
+        } else {
+          [['int', 'Internal', mxc.int], ['ext', 'External', mxc.ext], ['prac', 'Practical', mxc.prac]].forEach(function (x) { lab(x[0], x[1] + ' /' + x[2], true); });
+        }
+        if (kind === 'classic') {
+          var t = 0, rm = 0;
+          ['int', 'ext', 'prac'].forEach(function (s) {
+            var inp = inputs[s], blank = inp.value.trim() === '', m = mxc[s]; if (blank && s !== 'ext') { return; }
+            var v = Math.max(0, parseFloat(inp.value) || 0); if (m > 0) { v = Math.min(v, m); } t += v; rm += m;
+          });
+          tot.textContent = +t.toFixed(2); out.hidden = true; det.textContent = '';
+          if (has) { sumL += t; maxL += rm; all.push({ total: cc(t), max: cc(rm), outcome: '' }); }
+        } else {
+          var inp = {}, ab = 0;
+          Object.keys(SLOTS[kind]).forEach(function (s) {
+            var k = SLOTS[kind][s], p = parse(inputs[s].value), mxv = inputs[s].getAttribute('data-max');
+            inputs[s].removeAttribute('aria-invalid');
+            if (p.err) { errs.push(inputs[s].closest('label').textContent.replace(/\s*\/.*$/, '') + ': enter a number, AB or leave empty'); inputs[s].setAttribute('aria-invalid', 'true'); }
+            if (p.abs) { if (s === 'p2e') { ab |= 2; } else if (s === 'p1e' || s === 'ext') { ab |= 1; } else { errs.push('AB only in External boxes'); inputs[s].setAttribute('aria-invalid', 'true'); } }
+            if (p.v !== null && mxv !== '' && p.v > +mxv) { errs.push(inputs[s].closest('label').textContent.replace(/\s*\/.*$/, '') + ': ' + fmt(p.v) + ' is above ' + fmt(+mxv)); inputs[s].setAttribute('aria-invalid', 'true'); }
+            inp[k] = p.v;
+          });
+          inp.absent = ab; anyScheme = true;
+          res = kind === 'phased' ? calcPhased(cfg, inp) : calcSimple(cfg, inp);
+          tot.textContent = fmt(res.total) + ' / ' + fmt(res.max);
+          var label = res.outcome === 'AWAIT' ? 'Awaited' : res.grade;
+          out.hidden = label === ''; out.textContent = label; out.className = 'badge ' + (BADGE[res.outcome] || 'info');
+          det.textContent = errs.length ? errs.join('. ') : res.detail; det.className = 'small ' + (errs.length ? 'err-t' : 'muted');
+          if (has) { all.push({ total: res.total, max: res.max, outcome: res.outcome }); }
+        }
+      });
+      var ov = $('[data-overall]', rf), pc = $('[data-pct]', rf), oo = $('[data-overall-out]', rf);
+      if (!anyScheme) {
+        var pct = maxL ? sumL / maxL * 100 : 0;
+        ov.textContent = +sumL.toFixed(2) + (maxL ? ' / ' + maxL : '');
+        pc.textContent = maxL ? '(' + pct.toFixed(2) + '% – grade ' + legacyGrade(pct) + ')' : ''; oo.hidden = true; return;
+      }
+      var T = 0, MX = 0, F = false, W = false, P = false;
+      all.forEach(function (s) { T += s.total; MX += s.max; F = F || s.outcome === 'FAIL'; W = W || s.outcome === 'AWAIT'; P = P || s.outcome === 'PASS'; });
+      var oc = F ? 'FAIL' : W ? 'AWAIT' : P ? 'PASS' : '', og = F ? 'FAIL' : W ? '' : grade(T, MX);
+      ov.textContent = fmt(T) + (MX ? ' / ' + fmt(MX) : '');
+      pc.textContent = MX ? '(' + (T / MX * 100).toFixed(2) + '%)' : '';
+      oo.hidden = (oc === 'AWAIT' ? 'Awaited' : og) === ''; oo.textContent = oc === 'AWAIT' ? 'Awaited' : og; oo.className = 'badge ' + (BADGE[oc] || 'info');
+    };
+    rf.addEventListener('input', update); rf.addEventListener('change', update);
+    $('[data-add-row]', rf).addEventListener('click', function () { rowsE.appendChild(tplE.content.cloneNode(true)); var l = rowsE.lastElementChild; $('input', l).focus(); update(); });
+    rowsE.addEventListener('click', function (e) { var b = e.target.closest('[data-remove-row]'); if (b && $$('.srow', rowsE).length > 1) { b.closest('.srow').remove(); update(); } });
+    update();
+  }
+
+  // marking scheme form: show the part that belongs to the chosen type
+  var sf = $('[data-scheme-form]');
+  if (sf) {
+    var kinds = $$('input[name="kind"]', sf);
+    var showKind = function () { var k = (kinds.filter(function (x) { return x.checked; })[0] || {}).value; if (!k) { return; } $$('[data-set]', sf).forEach(function (d) { d.hidden = d.getAttribute('data-set') !== k; }); };
+    kinds.forEach(function (x) { x.addEventListener('change', showKind); });
+    showKind();
+  }
+  document.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('[data-print]')) { window.print(); } });
 
   // media library multi upload
   var mu = $('[data-media-upload]');

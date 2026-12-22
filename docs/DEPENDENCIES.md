@@ -15,6 +15,7 @@ No Composer, jQuery or CDN at runtime. The admin pages with a text editor load o
 | Inter variable (woff2) | Fontsource `@fontsource-variable/inter` 5.3.0 | SIL OFL 1.1 |
 | TinyMCE 8.11.1 – visual editor (`assets/vendor/tinymce`, trimmed: core, silver theme, oxide skin, default icons, plugins lists/advlist/link/autolink/image/table/code/charmap/fullscreen/searchreplace/wordcount/autoresize; ≈1.7 MB, admin only) | npm `tinymce` | GPL-2.0-or-later (`license_key: 'gpl'`); licence text in `assets/vendor/tinymce/LICENSE.txt` |
 | Home page designs (1.10.0): `app/lib/homedesign.php`, `app/views/home/*`, `assets/css/home*.css` | Written for this site | School's own – no new libraries, fonts, images or scripts |
+| Exam result marking schemes (1.11.0): `app/lib/resultcalc.php`, `app/admin/results_schemes.php`, `app/views/partials/result_groups.php`, `app/views/admin/result_scheme*.php`, `result_sheet.php` | Written for this site | School's own – no new libraries, fonts, images or scripts |
 | School emblem (logo, favicon, share card) | Supplied by the school | School's own |
 | Placeholder banners/photos | Generated gradients | Replace with school's own |
 

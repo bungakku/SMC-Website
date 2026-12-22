@@ -46,6 +46,7 @@ $sel = function (string $name, string $label, array $values, string $cur) {
         <div><dt><?= e(lbl('results.roll')) ?></dt><dd><?= e($found['roll_no']) ?></dd></div>
         <div><dt><?= e(lbl('results.class')) ?></dt><dd><?= e($found['class']) ?><?= $found['section'] ? ' – ' . e($found['section']) : '' ?></dd></div>
       </dl>
+<?php $groups = res_group_layouts($subs); if (count($groups) === 1 && $groups[0]['kind'] === 'classic'): ?>
       <div class="table-wrap">
       <table class="rc-table">
         <thead><tr><th scope="col"><?= e(setting('res_code_label', 'Code')) ?></th><th scope="col"><?= e(lbl('results.subject')) ?></th><th scope="col" class="num"><?= e(lbl('results.internal')) ?><small>/<?= $fmt($mx['internal']) ?></small></th><th scope="col" class="num"><?= e(lbl('results.external')) ?><small>/<?= $fmt($mx['external']) ?></small></th><th scope="col" class="num"><?= e(lbl('results.practical')) ?><small>/<?= $fmt($mx['practical']) ?></small></th><th scope="col" class="num"><?= e(lbl('results.total')) ?></th><th scope="col" class="num"><?= e(lbl('results.grade')) ?></th></tr></thead>
@@ -58,6 +59,7 @@ $sel = function (string $name, string $label, array $values, string $cur) {
       </table>
       </div>
       <p class="rc-pct"><?= e(lbl('results.percentage')) ?> <strong><?= $fmt($found['percentage']) ?>%</strong></p>
+<?php else: view('partials/result_groups', ['groups' => $groups, 'r' => $found, 'mode' => 'card']); endif; ?>
       <p class="rc-actions"><a class="btn" href="<?= e($rurl . '?marksheet=' . (int) $found['id'] . '&k=' . res_sig((int) $found['id'])) ?>" target="_blank" rel="noopener"><?= icon('print') ?> <?= e(lbl('results.print')) ?></a></p>
     </article>
     <?php endif; ?>

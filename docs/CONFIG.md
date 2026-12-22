@@ -22,6 +22,7 @@ Errors are logged to `storage/logs/error.log`.
 - Colours, fonts, header, menu and layout: moved to **Admin → Appearance** (setting keys `appearance` JSON, plus legacy `color_primary` / `color_accent`). No free-form CSS is accepted: colours must be `#rgb`/`#rrggbb`, numbers are clamped, choices come from fixed lists.
 
 ## Admin → Exam Results → Results settings
+- Marking schemes (1.11.0): not on this page – **Exam results → Marking schemes**. Setting key `res_schemes_on` (`1` = rules apply, `0` or missing = every class uses the Classic marking above; default `0`). Schemes and rules live in the tables `result_schemes` and `result_scheme_rules`.
 Default max marks per component (Internal 10, External 70, Practical 20), grade table is fixed: A+ ≥90, A ≥80, B+ ≥70, B ≥60, C ≥50, D ≥40, F below.
 
 ## Server rules (`.htaccess`)

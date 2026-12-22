@@ -5,12 +5,12 @@ define('ROOT', dirname(__DIR__));
 define('APP', __DIR__);
 define('UPLOAD_DIR', ROOT . '/uploads');
 define('STORAGE', ROOT . '/storage');
-const APP_VERSION = '1.10.1';
+const APP_VERSION = '1.11.0';
 
 $CONFIG = is_file(ROOT . '/config.php') ? require ROOT . '/config.php' : null;
 define('BASE', rtrim(str_replace('\\', '/', dirname($_SERVER['SCRIPT_NAME'] ?? '/')), '/'));
 
-foreach (['helpers', 'db', 'auth', 'sanitize', 'upload', 'crud', 'results', 'backup', 'migrate', 'syscheck', 'appearance', 'labels', 'search', 'homedesign'] as $lib) {
+foreach (['helpers', 'db', 'auth', 'sanitize', 'upload', 'crud', 'results', 'resultcalc', 'backup', 'migrate', 'syscheck', 'appearance', 'labels', 'search', 'homedesign'] as $lib) {
     require APP . '/lib/' . $lib . '.php';
 }
 

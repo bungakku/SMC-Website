@@ -16,7 +16,7 @@ $qs = fn(array $o) => '?' . http_build_query(array_filter(['q' => $q] + $f + $o,
 <?php foreach ($rows as $r): ?><tr>
   <td><input type="checkbox" name="ids[]" value="<?= (int) $r['id'] ?>" aria-label="Select <?= e($r['student_name']) ?>"></td>
   <td><?= e($r['roll_no']) ?></td><td><?= e($r['student_name']) ?></td><td><?= e($r['class']) ?><?= $r['section'] ? ' ' . e($r['section']) : '' ?></td><td><?= e($r['term']) ?></td><td><?= e($r['year']) ?></td>
-  <td><?= e(rtrim(rtrim(number_format((float) $r['percentage'], 2), '0'), '.')) ?></td><td><?= e($r['grade']) ?></td><td><?= cell_html(['status', '', 'bool'], $r) ?></td>
+  <td><?= e(rtrim(rtrim(number_format((float) $r['percentage'], 2), '0'), '.')) ?></td><td><?= e($r['grade'] !== '' ? $r['grade'] : (($r['outcome'] ?? '') === 'AWAIT' ? lbl('results.awaited') : '')) ?></td><td><?= cell_html(['status', '', 'bool'], $r) ?></td>
   <td class="r actions-cell"><a class="btn small" href="<?= e(url('admin/results/' . $r['id'])) ?>">Edit</a></td></tr>
 <?php endforeach; ?></tbody></table></div>
 <p><button class="btn small danger" type="submit">Delete selected</button></p>

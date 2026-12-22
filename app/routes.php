@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 require APP . '/controllers.php';
 require APP . '/admin/controllers.php';
+require APP . '/admin/results_schemes.php';
 
 final class Router
 {
@@ -60,6 +61,19 @@ $R->add('POST', 'admin/media/upload-doc', 'admin_media_upload_doc');
 $R->add('POST', 'admin/media/{id}/delete', 'admin_media_delete');
 
 $R->add('GET', 'admin/results', 'admin_results');
+$R->add('GET', 'admin/results/schemes', 'admin_result_schemes');
+$R->add('POST', 'admin/results/schemes/switch', 'admin_result_schemes_switch');
+$R->add('POST', 'admin/results/schemes/setup', 'admin_result_schemes_setup');
+$R->add('GET|POST', 'admin/results/schemes/new', 'admin_result_scheme_form');
+$R->add('POST', 'admin/results/schemes/rule', 'admin_result_rule_add');
+$R->add('POST', 'admin/results/schemes/rule/{id}/delete', 'admin_result_rule_delete');
+$R->add('GET|POST', 'admin/results/schemes/{id}', 'admin_result_scheme_form');
+$R->add('POST', 'admin/results/schemes/{id}/delete', 'admin_result_scheme_delete');
+$R->add('GET', 'admin/results/sheet', 'admin_result_sheet');
+$R->add('GET', 'admin/results/sheet/marks', 'admin_result_sheet_marks');
+$R->add('GET', 'admin/results/sheet-template', 'admin_result_sheet_template');
+$R->add('POST', 'admin/results/import-sheet', 'admin_results_import_sheet');
+$R->add('GET', 'admin/results/sheet/csv', 'admin_result_sheet_csv');
 $R->add('GET|POST', 'admin/results/new', 'admin_result_form');
 $R->add('GET|POST', 'admin/results/import', 'admin_results_import');
 $R->add('GET|POST', 'admin/results/settings', 'admin_results_settings');

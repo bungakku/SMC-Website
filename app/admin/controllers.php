@@ -442,7 +442,9 @@ function admin_result_form(?string $id = null): void
         csrf_check();
         $subs = [];
         foreach ((array) ($_POST['s_name'] ?? []) as $i => $name) {
-            $subs[] = ['code' => $_POST['s_code'][$i] ?? '', 'name' => $name, 'internal' => $_POST['s_int'][$i] ?? '', 'external' => $_POST['s_ext'][$i] ?? 0, 'practical' => $_POST['s_prac'][$i] ?? ''];
+            $subs[] = ['code' => $_POST['s_code'][$i] ?? '', 'name' => $name, 'internal' => $_POST['s_int'][$i] ?? '', 'external' => $_POST['s_ext'][$i] ?? 0, 'practical' => $_POST['s_prac'][$i] ?? '',
+                'scheme' => (string) ($_POST['s_scheme'][$i] ?? 'auto'), 'rs_id' => (int) ($_POST['s_rsid'][$i] ?? 0),
+                'p1_ext' => (string) ($_POST['s_p1e'][$i] ?? ''), 'p1_int' => (string) ($_POST['s_p1i'][$i] ?? ''), 'p2_ext' => (string) ($_POST['s_p2e'][$i] ?? ''), 'p2_int' => (string) ($_POST['s_p2i'][$i] ?? '')];
         }
         $head = ['roll_no' => $_POST['roll_no'] ?? '', 'student_name' => $_POST['student_name'] ?? '', 'class' => $_POST['class'] ?? '', 'section' => $_POST['section'] ?? '', 'term' => $_POST['term'] ?? '', 'year' => $_POST['year'] ?? '', 'status' => $_POST['status'] ?? 0];
         try {
@@ -454,9 +456,17 @@ function admin_result_form(?string $id = null): void
             $errors[] = $e->getMessage();
             $row = ($row ?? []) + $head;
             $row = array_merge($row, $head);
+            foreach ($subs as $i => $s) {   // rows kept "as saved": show them with their saved scheme again
+                if ($s['rs_id'] > 0 && !empty($row['id'])) {
+                    $st = DB::one('SELECT scheme_id, cfg FROM result_subjects WHERE id = ? AND result_id = ?', [$s['rs_id'], (int) $row['id']]);
+                    if ($st) {
+                        $subs[$i]['cfg'] = $st['cfg'];
+                    }
+                }
+            }
         }
     }
-    admin_page('admin/result_form', ['row' => $row, 'subs' => $subs, 'errors' => $errors, 'mx' => res_max()], $row && !empty($row['id']) ? 'Edit result' : 'Add result');
+    admin_page('admin/result_form', ['row' => $row, 'subs' => $subs, 'errors' => $errors, 'mx' => res_max(), 'rcjs' => res_form_js()], $row && !empty($row['id']) ? 'Edit result' : 'Add result');
 }
 
 function admin_result_delete(string $id): void
@@ -513,7 +523,7 @@ function admin_results_import(): void
             flash($e->getMessage(), 'err');
         }
     }
-    admin_page('admin/results_import', ['report' => $report], 'Import results');
+    admin_page('admin/results_import', ['report' => $report, 'sheet' => null, 'sheetOld' => ['class' => '', 'term' => '', 'year' => '', 'subject' => '', 'code' => '']], 'Import results');
 }
 
 function admin_results_export(): void

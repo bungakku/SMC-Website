@@ -221,3 +221,28 @@ dialog.picker::backdrop{background:rgba(20,10,12,.6)}
 .hd-body{padding:1rem 1.1rem 1.1rem;display:flex;flex-direction:column;gap:.5rem;flex:1}.hd-body h2{margin:0;font-size:1.2rem}.hd-body p{margin:0}
 .hd-pal{display:flex;align-items:flex-start;gap:.5rem;flex-wrap:wrap}
 .hd-act{display:flex;gap:.6rem;flex-wrap:wrap;margin-top:auto;padding-top:.5rem}.hd-act form{margin:0}
+/* marking schemes, scheme-aware result form, class sheet (1.11.0) */
+.card{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:1.1rem 1.3rem;margin:0 0 1.3rem;max-width:56rem}.card h2,.card h3{margin-top:0}
+.sw-card h2{display:flex;align-items:center;gap:.6rem}.inline-form{display:inline-block;margin:0}
+.rule-form{max-width:56rem}.chk{display:inline-flex;align-items:center;gap:.35rem;font-size:.88rem}
+.marks-enh td{vertical-align:top}.marks-enh select{max-width:12rem}
+.mk{display:flex;flex-wrap:wrap;gap:.5rem}.mk[hidden],.mk-l[hidden],.badge[hidden]{display:none}
+.mk-l{display:flex;flex-direction:column;gap:.15rem;font-size:.72rem;color:var(--muted);font-weight:600}.mk-l input{width:5.6rem}
+.mk-l input[aria-invalid="true"]{border-color:var(--err);background:#fff6f6}
+.marks-enh .tot{white-space:nowrap}.marks-enh .tot .small{white-space:normal;min-width:9rem;max-width:15rem}.err-t{color:var(--err)}
+.sheet-tbl .num{text-align:center;font-variant-numeric:tabular-nums}.sheet-tbl .l{text-align:left}.sheet-tbl .rs-rem{font-size:.8rem;color:var(--muted)}
+.sheet-tbl .rs-fail{color:var(--err);font-weight:700}.sheet-tbl .rs-await{color:var(--warn);font-weight:700}.sheet-tbl .rs-low{color:var(--err);font-weight:700}
+.sheet-tbl .rs-withheld{background:#fdeeee}.sheet-tbl .rs-pending{background:#fff7e3}.rs-fail-t{color:var(--err)}
+@media print{.sidebar,.topbar,.skip,.filter-bar,.page-title .actions,.flash{display:none!important}.tbl-wrap{border:0}}
+.form.form-wide{max-width:74rem}.marks-enh .subj-cell{min-width:12rem}.marks-enh .subj-cell select{display:block;width:100%;max-width:none;margin-top:.4rem;font-size:.82rem}
+.marks-enh .marks-cell{min-width:21.5rem}.mk{flex-wrap:nowrap}.mk-l input{width:4.9rem}
+.tbl-wrap+.card,.tbl-wrap+form.card{margin-top:1.3rem}
+@media(max-width:760px){.mk{flex-wrap:wrap}.marks-enh .marks-cell{min-width:0}}
+.marks-enh td:first-child{width:6.5rem}.marks-enh td:first-child input{width:100%}.marks-enh .subj-cell{min-width:14rem}.marks-enh td:last-child{width:3rem}
+@media(max-width:760px){
+  .marks-enh{display:block}.marks-enh thead{display:none}.marks-enh tbody,.marks-enh tfoot,.marks-enh tr,.marks-enh td{display:block}
+  .marks-enh tr.srow{padding:.8rem .8rem .6rem;border-bottom:1px solid var(--line)}.marks-enh td{border:0;padding:.25rem 0;width:auto}
+  .marks-enh td:first-child,.marks-enh td:last-child{width:auto}.marks-enh td:first-child input{width:7rem}
+  .marks-enh .subj-cell{min-width:0}.marks-enh .tot .small{max-width:none}
+  .marks-enh tfoot td{padding:.5rem .8rem}.marks-enh tfoot td.r{text-align:left;padding-bottom:0}
+}
