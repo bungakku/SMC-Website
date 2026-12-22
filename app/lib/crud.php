@@ -45,6 +45,35 @@ function sample_box_html(array $map): string
         . '</div></details>';
 }
 
+/** "Import from Word" panel for a content form with a text box: converts a .docx in the browser and fills the editor (assets/js/admin.js; engine in assets/js/vendor/docx-converter.js, loaded only when a file is chosen). */
+function docx_box_html(array $map): string
+{
+    $ids = [];
+    foreach (['title', 'summary', 'body'] as $k) {
+        if (!empty($map[$k])) {
+            $ids[$k] = 'f_' . $map[$k];
+        }
+    }
+    return '<details class="docx-box" data-docx data-docx-map="' . e((string) json_encode($ids)) . '" data-docx-src="' . e(asset('js/vendor/docx-converter.js')) . '">'
+        . '<summary>Import from Word <span class="muted small">– turn a .docx file into page text</span></summary>'
+        . '<div class="docx-in">'
+        . '<p class="help">Headings, bold / italic, lists, tables, links and pictures are kept. Everything is converted in your browser; pictures are saved to the Media library only when you press Insert. Nothing is saved to the page until you press Save.</p>'
+        . '<div class="field"><label for="docx_file">Word file (.docx, up to 20 MB)</label>'
+        . '<input type="file" id="docx_file" accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document" data-docx-file></div>'
+        . '<p class="small muted" role="status" aria-live="polite" data-docx-msg></p>'
+        . '<div data-docx-result hidden>'
+        . '<details class="docx-notes" data-docx-notes hidden><summary data-docx-notes-sum></summary><ul data-docx-notes-list></ul></details>'
+        . '<div class="docx-prev-wrap"><p class="docx-prev-h" id="docx_prev_h">Preview</p><div class="docx-prev prose" data-docx-prev tabindex="0" role="region" aria-labelledby="docx_prev_h"></div></div>'
+        . '<div class="docx-opts">'
+        . '<div class="field"><label for="docx_mode">Where to put it</label><select id="docx_mode" data-docx-mode>'
+        . '<option value="append">After the existing text</option><option value="replace">Replace the existing text</option></select></div>'
+        . (isset($ids['title']) ? '<div class="field field-check"><label><input type="checkbox" id="docx_fill" checked data-docx-fill> Fill an empty title' . (isset($ids['summary']) ? ' and summary' : '') . ' from the document</label></div>' : '')
+        . '</div>'
+        . '<div class="docx-go"><button type="button" class="btn" data-docx-go>Insert into the text box</button></div>'
+        . '</div>'
+        . '</div></details>';
+}
+
 function field_html(array $f, $v): string
 {
     $n = e($f['name']);

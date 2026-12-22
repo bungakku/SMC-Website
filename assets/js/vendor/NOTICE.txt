@@ -1,0 +1,28 @@
+Third-party code in this folder
+================================
+
+docx-converter.js
+-----------------
+A minified bundle used only by the admin "Import from Word (.docx)" panel. It converts a .docx file to HTML inside the
+browser; the converter itself sends nothing to any server.
+
+  * Built from the conversion engine of BungAku-DXC 1.2.0 (https://github.com/bungakku/BungAku-DXC, author Biswajit
+    Thokchom). The engine's module layout (docx-reader, document-to-html, style-map syntax) matches mammoth.js by
+    Michael Williamson (BSD 2-Clause). If the engine is derived from mammoth.js, its copyright notice and the BSD
+    2-Clause licence text must be kept with it - see "TO CHECK" below.
+  * Libraries bundled by that build (names and licences as listed in BungAku-DXC's readme.txt):
+      JSZip 3.10.1 (MIT or GPL-3.0), pako (MIT), @xmldom/xmldom (MIT), bluebird (MIT), underscore 1.13.8 (MIT),
+      lop (MIT), dingbat-to-unicode (MIT), xmlbuilder-js (MIT), slug (MIT), buffer (MIT), base64-js (MIT), ieee754 (BSD-3-Clause / MIT).
+  * The first lines of the bundle ("glue": window.BungAkuDocx, the heading style map and the picture handling) were
+    written for this CMS and replace the WordPress glue of BungAku-DXC.
+
+TO CHECK before this site's source is published or redistributed
+  - BungAku-DXC states two different licences: "BSD 2-clause" in bungaku-dxc.php and "GPLv2 or later" in readme.txt.
+  - Add the upstream copyright line(s) and the full licence texts (BSD 2-Clause for the engine, MIT for the libraries)
+    to this file once the BungAku-DXC licence is settled.
+
+BSD 2-Clause licence (template - fill in the upstream copyright holder)
+Redistribution and use in source and binary forms, with or without modification, are permitted provided that the
+following conditions are met: (1) redistributions of source code retain the copyright notice, this list of conditions
+and the following disclaimer; (2) redistributions in binary form reproduce them in the documentation or other
+materials provided with the distribution. THE SOFTWARE IS PROVIDED "AS IS" WITHOUT WARRANTY OF ANY KIND.

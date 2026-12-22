@@ -10,32 +10,33 @@
     a: ['href', 'title', 'target', 'rel'], img: ['src', 'alt', 'width', 'height'], table: [], thead: [], tbody: [], tfoot: [], tr: [], caption: [],
     th: ['colspan', 'rowspan', 'scope'], td: ['colspan', 'rowspan'], figure: [], figcaption: [], span: [], div: [], sup: [], sub: [] };
   var DROP = 'script style iframe object embed form input button textarea select svg math link meta base noscript template frame frameset applet'.split(' ');
-  function okUrl(v, img) {
+  function okUrl(v, img, dataImg) {
     var p = String(v).replace(/[\u0000-\u0020]+/g, ''), m = /^([a-z][a-z0-9+.\-]*):/i.exec(p);
+    if (img && dataImg && /^data:image\/(png|jpe?g|gif);base64,[a-z0-9+\/=]+$/i.test(p)) return true; /* preview of a Word file only */
     return !p ? false : (m ? (img ? ['http', 'https'] : ['http', 'https', 'mailto', 'tel']).indexOf(m[1].toLowerCase()) > -1 : true);
   }
   /* Same allow-list as the server (app/lib/sanitize.php): the server stays the authority, this is defence in depth. */
-  function scrub(node) {
+  function scrub(node, dataImg) {
     Array.prototype.slice.call(node.childNodes).forEach(function (c) {
       if (c.nodeType === 3) return;
       if (c.nodeType !== 1) { node.removeChild(c); return; }
       var t = c.tagName.toLowerCase();
       if (DROP.indexOf(t) > -1) { node.removeChild(c); return; }
-      scrub(c);
+      scrub(c, dataImg);
       if (!ALLOW[t]) { while (c.firstChild) node.insertBefore(c.firstChild, c); node.removeChild(c); return; }
       Array.prototype.slice.call(c.attributes).forEach(function (a) {
         var n = a.name.toLowerCase();
         if (ALLOW[t].indexOf(n) < 0) { c.removeAttribute(a.name); return; }
-        if ((n === 'href' || n === 'src') && !okUrl(a.value, n === 'src')) c.removeAttribute(a.name);
+        if ((n === 'href' || n === 'src') && !okUrl(a.value, n === 'src', dataImg)) c.removeAttribute(a.name);
         if (n === 'target' && a.value !== '_blank') c.removeAttribute(a.name);
       });
       if (t === 'a' && c.getAttribute('target') === '_blank') c.setAttribute('rel', 'noopener noreferrer');
     });
   }
   /* Replace the children of el with parsed markup. Parsing happens in an inert document; clean = true applies the allow-list. */
-  function setHtml(el, markup, clean) {
+  function setHtml(el, markup, clean, dataImg) {
     var doc = new DOMParser().parseFromString('<!doctype html><body>' + markup, 'text/html');
-    if (clean) scrub(doc.body);
+    if (clean) scrub(doc.body, dataImg);
     el.replaceChildren.apply(el, Array.prototype.slice.call(doc.body.childNodes));
   }
 
@@ -406,5 +407,165 @@
     go.addEventListener('click', run);
     if (topicEl) topicEl.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); run(); } });
     if (nEl) nEl.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); run(); } });
+  })();
+  // ---- Word (.docx) import (Pages, News & posts): converts in the browser and fills the editor.
+  // Engine: assets/js/vendor/docx-converter.js (BungAku-DXC + libraries), loaded only when a file is chosen. The server still cleans everything on Save.
+  var docxBox = $('[data-docx]');
+  if (docxBox) (function () {
+    var MAX = 20 * 1024 * 1024, BAD = '#unsupported', EXT = { 'image/png': 'png', 'image/jpeg': 'jpg', 'image/gif': 'gif' };
+    var ids = {}; try { ids = JSON.parse(docxBox.getAttribute('data-docx-map') || '{}'); } catch (x) { ids = {}; }
+    var fileEl = $('[data-docx-file]', docxBox), msg = $('[data-docx-msg]', docxBox), res = $('[data-docx-result]', docxBox), prev = $('[data-docx-prev]', docxBox),
+      notes = $('[data-docx-notes]', docxBox), notesSum = $('[data-docx-notes-sum]', docxBox), notesList = $('[data-docx-notes-list]', docxBox),
+      modeEl = $('[data-docx-mode]', docxBox), fillEl = $('[data-docx-fill]', docxBox), go = $('[data-docx-go]', docxBox);
+    var buf = null, conv = null, loading = null, busy = false, seq = 0;
+    var say = function (t) { msg.textContent = t || ''; };
+    var el = function (k) { return ids[k] ? document.getElementById(ids[k]) : null; };
+    var edOf = function (e) { var ed = e && window.tinymce && window.tinymce.get && window.tinymce.get(e.id); return ed && ed.initialized ? ed : null; };
+    var htmlEmpty = function (h) { return !/<(img|table|iframe|video|hr)\b/i.test(h) && h.replace(/<[^>]*>|&nbsp;|\s+/g, '') === ''; };
+    var txt = function (n) { return (n.textContent || '').replace(/\s+/g, ' ').trim(); };
+    var fire = function (e) { e.dispatchEvent(new Event('input', { bubbles: true })); e.dispatchEvent(new Event('change', { bubbles: true })); };
+    var unwrap = function (n) { while (n.firstChild) n.parentNode.insertBefore(n.firstChild, n); n.parentNode.removeChild(n); };
+    var rename = function (n, tag) { var r = n.ownerDocument.createElement(tag); while (n.firstChild) r.appendChild(n.firstChild); n.parentNode.replaceChild(r, n); return r; };
+    var cut = function (t, max) { if (t.length <= max) return t; var c = t.slice(0, max - 1), i = c.lastIndexOf(' '); return (i > max * 0.6 ? c.slice(0, i) : c).replace(/[\s,;:.\-–]+$/, '') + '…'; };
+    var wantFill = function () { return !!(fillEl && fillEl.checked); };
+
+    function loadEngine() {
+      if (window.BungAkuDocx) return Promise.resolve();
+      if (loading) return loading;
+      loading = new Promise(function (ok, no) {
+        var sc = document.createElement('script'); sc.src = docxBox.getAttribute('data-docx-src');
+        sc.onload = function () { if (window.BungAkuDocx) ok(); else { loading = null; no(new Error('engine')); } };
+        sc.onerror = function () { loading = null; no(new Error('engine')); };
+        document.head.appendChild(sc);
+      });
+      return loading;
+    }
+
+    /* Clean the converter output for the editor. Returns { html, title, summary } (title only when takeTitle). */
+    function tidy(markup, takeTitle) {
+      var doc = new DOMParser().parseFromString('<!doctype html><body>' + markup, 'text/html'), root = doc.body, title = '', summary = '', sub = '';
+      $$('a', root).forEach(function (a) {
+        var h = (a.getAttribute('href') || '').replace(/[\u0000- ]+/g, '');
+        if (/^www\./i.test(h)) { a.setAttribute('href', 'https://' + h); return; }
+        if (/^(https?:|mailto:|tel:)/i.test(h)) return;
+        if (h.charAt(0) === '#' && txt(a) === '↑') a.parentNode.removeChild(a); else unwrap(a);
+      });
+      $$('img', root).forEach(function (im) { var sr = im.getAttribute('src') || ''; if (!sr || sr === BAD) im.parentNode.removeChild(im); });
+      var s1 = $('p.doc-subtitle', root); if (s1) sub = txt(s1);
+      $$('*', root).forEach(function (n) { n.removeAttribute('class'); n.removeAttribute('id'); if (n.tagName !== 'IMG') n.removeAttribute('style'); });
+      $$('p', root).forEach(function (n) { if (!txt(n) && !$('img', n)) n.parentNode.removeChild(n); });
+      $$('td > p:only-child, th > p:only-child', root).forEach(unwrap);
+      var first = root.firstElementChild, h2s = $$('h2', root), h1s = $$('h1', root);
+      if (takeTitle && first && first.tagName === 'H1') { title = txt(first); root.removeChild(first); h1s.shift(); }
+      else if (takeTitle && first && first.tagName === 'H2' && h2s.length === 1 && !h1s.length) {
+        /* a single "Heading 1" at the top is the page title: the headings below move up one level, so none is skipped */
+        title = txt(first); root.removeChild(first);
+        $$('h3', root).forEach(function (n) { rename(n, 'h2'); });
+        $$('h4', root).forEach(function (n) { rename(n, 'h3'); });
+      }
+      h1s.forEach(function (n) { rename(n, 'h2'); });
+      if (title) title = cut(title, el('title') && el('title').maxLength > 0 ? el('title').maxLength : 200);
+      var cand = sub, ps = $$('p', root);
+      if (!cand) { for (var i = 0; i < ps.length; i++) { var t = txt(ps[i]); if (t.length >= 30) { cand = t; break; } } if (!cand && ps.length) cand = txt(ps[0]); }
+      var se = el('summary'), lim = Math.min(se && se.maxLength > 0 ? se.maxLength : 180, 180);
+      summary = cand ? cut(cand, lim) : '';
+      return { html: Array.prototype.map.call(root.children, function (n) { return n.outerHTML; }).join('\n'), title: title, summary: summary, noAlt: $$('img', root).filter(function (im) { return !(im.getAttribute('alt') || '').trim(); }).length };
+    }
+
+    function canTakeTitle() { var t = el('title'); return wantFill() && !!t && t.value.trim() === ''; }
+
+    function showNotes(extra) {
+      var seen = {}, list = [];
+      ((conv && conv.messages) || []).forEach(function (m) { var t = String(m.message || '').trim(); if (t && !seen[t]) { seen[t] = 1; list.push(t); } });
+      extra.forEach(function (t) { list.push(t); });
+      notesList.replaceChildren();
+      list.slice(0, 8).forEach(function (t) { var li = document.createElement('li'); li.textContent = t; notesList.appendChild(li); });
+      if (list.length > 8) { var more = document.createElement('li'); more.textContent = '…and ' + (list.length - 8) + ' more.'; notesList.appendChild(more); }
+      notes.hidden = !list.length;
+      notesSum.textContent = list.length ? 'Notes (' + list.length + ') – please have a look' : '';
+    }
+
+    function altNote(n) { return n ? [n + ' picture' + (n === 1 ? ' has' : 's have') + ' no description for screen readers. After inserting, click the picture, press the image button and fill “Alternative description”.'] : []; }
+
+    function renderPreview() {
+      if (!conv) return;
+      var t = tidy(conv.value, canTakeTitle());
+      setHtml(prev, t.html, true, true); showNotes(altNote(t.noAlt));
+      $$('img', prev).forEach(function (im) { if (!(im.getAttribute('alt') || '').trim()) im.setAttribute('alt', 'Picture from the document'); });
+      $$('h2,h3,h4', prev).forEach(function (h) { var p = rename(h, 'p'); p.className = 'ph ph-' + h.tagName.toLowerCase(); });
+      var bits = [];
+      if (t.title) bits.push('title “' + t.title + '”');
+      if (t.summary && wantFill() && el('summary') && el('summary').value.trim() === '') bits.push('summary');
+      var imgs = $$('img', prev).length;
+      say('Ready: ' + (txt(prev).split(' ').filter(Boolean).length) + ' words' + (imgs ? ', ' + imgs + ' picture' + (imgs === 1 ? '' : 's') : '') + '.' + (bits.length ? ' Will also fill the ' + bits.join(' and ') + '.' : ''));
+    }
+
+    function reset() { buf = null; conv = null; res.hidden = true; prev.replaceChildren(); showNotes([]); $('.docx-prev-wrap', docxBox).hidden = false; $('.docx-opts', docxBox).hidden = false; go.hidden = false; }
+
+    fileEl.addEventListener('change', function () {
+      var f = fileEl.files && fileEl.files[0], my = ++seq; reset(); say('');
+      if (!f) return;
+      if (/\.doc$/i.test(f.name)) { say('Old .doc files cannot be read. In Word choose File › Save As › Word Document (.docx), then try again.'); return; }
+      if (!/\.docx$/i.test(f.name)) { say('Please choose a Word file ending in .docx.'); return; }
+      if (!f.size) { say('This file is empty.'); return; }
+      if (f.size > MAX) { say('This file is larger than 20 MB. Remove big pictures in Word or split the document.'); return; }
+      say('Reading…');
+      var rd = f.arrayBuffer ? f.arrayBuffer() : new Promise(function (ok, no) { var r = new FileReader(); r.onload = function () { ok(r.result); }; r.onerror = no; r.readAsArrayBuffer(f); });
+      rd.then(function (ab) {
+        if (my !== seq) return;
+        var h = new Uint8Array(ab, 0, 2);
+        if (h[0] !== 0x50 || h[1] !== 0x4b) throw new Error('notzip');
+        buf = ab; say('Converting…');
+        return loadEngine().then(function () { return window.BungAkuDocx.convert(ab); }).then(function (r) {
+          if (my !== seq) return;
+          conv = r;
+          if (!txt(new DOMParser().parseFromString('<!doctype html><body>' + r.value, 'text/html').body) && !/<img\b/i.test(r.value)) { reset(); say('No text was found in this document.'); return; }
+          showNotes([]); res.hidden = false; renderPreview();
+        });
+      }).catch(function (e) {
+        if (my !== seq) return;
+        reset();
+        say(e && e.message === 'engine' ? 'The converter could not be loaded. Reload the page and try again.'
+          : 'This file could not be read. Make sure it is a Word document (.docx) that opens normally in Word.');
+      });
+    });
+    if (fillEl) fillEl.addEventListener('change', renderPreview);
+
+    go.addEventListener('click', function () {
+      if (!buf || busy) return;
+      busy = true; go.disabled = true; say('Saving pictures and inserting…');
+      var chain = Promise.resolve(), failed = 0, bad = 0;
+      var saveImage = function (i) {
+        var ext = EXT[i.contentType];
+        if (!ext) { bad++; return Promise.resolve(BAD); }
+        chain = chain.then(function () {
+          return new Promise(function (ok) {
+            var file = new File([i.arrayBuffer], 'word-image-' + i.number + '.' + ext, { type: i.contentType });
+            upload('/admin/media/upload', file, function (r) { if (r && r.ok && r.url) ok(r.url); else { failed++; ok(BAD); } });
+          });
+        });
+        return chain;
+      };
+      window.BungAkuDocx.convertAndSaveImages(buf, saveImage).then(function (r) {
+        conv = r;
+        var t = tidy(r.value, canTakeTitle()), bodyEl = el('body'), ed = edOf(bodyEl), cur = ed ? ed.getContent() : (bodyEl ? bodyEl.value : '');
+        var next = (modeEl.value === 'replace' || htmlEmpty(cur)) ? t.html : cur + '\n' + t.html;
+        if (ed) { ed.undoManager.add(); ed.setContent(next); ed.undoManager.add(); ed.save(); } else if (bodyEl) bodyEl.value = next;
+        if (bodyEl) fire(bodyEl);
+        var te = el('title'), se = el('summary'), filled = [];
+        if (wantFill() && t.title && te && te.value.trim() === '') { te.value = t.title; fire(te); filled.push('title'); }
+        if (wantFill() && t.summary && se && se.value.trim() === '') { se.value = t.summary; fire(se); filled.push('summary'); }
+        var extra = [];
+        if (bad) extra.push(bad + ' picture' + (bad === 1 ? ' was' : 's were') + ' left out because the format is not supported (use PNG, JPG or GIF in Word).');
+        if (failed) extra.push(failed + ' picture' + (failed === 1 ? ' was' : 's were') + ' left out because it could not be saved (too large or not a valid image).');
+        var left = extra.length;
+        showNotes(extra.concat(altNote(t.noAlt)));
+        say('Inserted' + (filled.length ? ' (also filled the ' + filled.join(' and ') + ')' : '') + '. Review the text, then press Save.' + (left ? ' Some pictures were left out – see the notes.' : (t.noAlt ? ' See the notes about picture descriptions.' : '')) + ' Use Undo in the editor to take it back.');
+        buf = null; conv = null; res.hidden = true; prev.replaceChildren(); fileEl.value = '';
+        if (notes.hidden === false) { res.hidden = false; $('.docx-prev-wrap', docxBox).hidden = true; $('.docx-opts', docxBox).hidden = true; go.hidden = true; }
+      }).catch(function () {
+        say('Something went wrong while inserting. Nothing was changed on the page; try again.');
+      }).then(function () { busy = false; go.disabled = false; });
+    });
   })();
 })();

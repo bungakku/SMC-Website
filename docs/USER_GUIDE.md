@@ -37,6 +37,15 @@ Change the headings, buttons and short messages visitors see (e.g. *Events, Camp
 - The sentences are deliberately general (no names, dates or figures) – replace them with the real text before publishing.
 - The installer's demo content uses the same kind of text (choose *Readable sample text* or *Lorem ipsum* in the installer).
 
+## Import from Word
+- On **New / Edit** of a **page** or **post**, open **Import from Word** above the form.
+- Choose a `.docx` file (not the old `.doc` – in Word use *Save As → Word Document*). Read the **preview**, then press **Insert into the text box**.
+- Use Word's own **Title / Heading 1 / Heading 2 / Heading 3** styles for headings (not just big bold text) so they become proper headings. Bullets, numbering and tables are kept.
+- Pick **After the existing text** or **Replace the existing text**. **Undo** in the editor reverses it. Nothing is saved until you press **Save**.
+- With the tick-box on, an **empty** title and summary are filled from the document; typed ones are never overwritten.
+- Pictures go to the Media library when you press Insert. Use PNG / JPG / GIF pictures and give them a description in Word (right-click → *View Alt Text*), or add it later with the editor's image button.
+- Always read the result before publishing: complicated layouts (text boxes, columns, coloured text) are simplified.
+
 ## Search
 - **Visitors:** click the magnifier at the right end of the header, type and press Enter. On a phone, open the ☰ menu – the search box is at the top.
 - **Turn off / on:** Site settings → **Search** → *Website search*.
