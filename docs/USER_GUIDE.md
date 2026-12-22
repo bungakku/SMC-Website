@@ -13,12 +13,16 @@ Login: `https://yourdomain/admin`
 ## Social icons
 Site settings → Links & footer: paste the full link (https://…) for Facebook, Instagram, YouTube, X, WhatsApp (`https://wa.me/91XXXXXXXXXX`) and LinkedIn. Icons show in the top bar, footer and Contact page. Leave a field empty to hide that icon.
 
-## YouTube videos
-- **Home page section**: Admin → YouTube videos → Add. Paste any YouTube link (watch, youtu.be, shorts, embed). Drag to reorder; the first one plays large, the next four are listed beside it. Optional short description and custom cover image. Untick "Show on the site" to hide one.
-- Heading text: Site settings → Home page → "Videos section". The section disappears when no video is active.
+## Media Block (home page: photos + videos)
+- **Left column – photos**: the 8 newest photos from Admin → Photo gallery rotate automatically. Upload or delete photos there.
+- **Right column – video**: Admin → YouTube videos → Add. Paste any YouTube link (watch, youtu.be, shorts, embed). The first active video is shown; with several (up to 6) visitors step through with arrows. Drag to reorder. Optional short description and custom cover image. Untick "Show on the site" to hide one.
+- Heading: Site settings → Home page → "Media block" (default "Photos & Videos"; type "Media Block" or anything else).
+- Both columns are equal width on desktop and stack on phones. If only one kind exists it is shown centred; with neither, the block is hidden.
+
+## YouTube in pages and posts
 - **Inside any page or post**: type `[youtube https://www.youtube.com/watch?v=XXXXXXXXXXX]` on its own line in the text.
 - Videos use the privacy-enhanced YouTube domain and load only when a visitor presses play.
-- Channel button: shown beside the heading when the YouTube channel link is set in Site settings.
+- The "YouTube channel" button in the Media Block appears when the channel link is set in Site settings → Links & footer.
 
 ## Roles
 | Role | Can do |

@@ -471,11 +471,17 @@ function youtube_id(string $url): ?string
 }
 
 /** Click-to-load YouTube poster. The player (youtube-nocookie) loads only after a click, via assets/js/site.js. */
-function youtube_facade(string $id, string $title = 'Video', string $poster = '', string $quality = 'hqdefault'): string
+function youtube_facade(string $id, string $title = 'Video', string $poster = ''): string
 {
-    $img = $poster !== '' ? media_url($poster) : 'https://i.ytimg.com/vi/' . $id . '/' . $quality . '.jpg';
+    $fb = '';
+    if ($poster !== '') {
+        $img = media_url($poster);
+    } else {
+        $img = 'https://i.ytimg.com/vi/' . $id . '/hq720.jpg';
+        $fb = ' data-fb="https://i.ytimg.com/vi/' . e($id) . '/hqdefault.jpg"';
+    }
     return '<a class="vid-play" href="https://www.youtube.com/watch?v=' . e($id) . '" target="_blank" rel="noopener noreferrer" data-yt="' . e($id) . '" data-title="' . e($title) . '">'
-        . '<img src="' . e($img) . '" alt="" loading="lazy" decoding="async" width="480" height="270">'
+        . '<img src="' . e($img) . '"' . $fb . ' alt="" loading="lazy" decoding="async" width="1280" height="720">'
         . '<span class="vid-btn">' . icon('play') . '</span><span class="sr-only">Play video: ' . e($title) . '</span></a>';
 }
 

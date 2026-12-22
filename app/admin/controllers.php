@@ -112,8 +112,8 @@ function settings_schema(): array
             F('home_cat_events', 'Events column shows category', 'select', ['options' => $catOpts]),
             F('home_cat_news', 'Campus News column shows category', 'select', ['options' => $catOpts]),
             F('home_cat_notices', 'Notices column shows category', 'select', ['options' => $catOpts]),
-            F('home_videos_eyebrow', 'Videos section – small heading', 'text', ['max' => 40, 'help' => 'Default: Watch. Videos are added in Admin → YouTube videos.']),
-            F('home_videos_title', 'Videos section – heading', 'text', ['max' => 100, 'help' => 'Default: School Videos']),
+            F('home_media_eyebrow', 'Media block – small heading', 'text', ['max' => 40, 'help' => 'Default: Moments']),
+            F('home_media_title', 'Media block – heading', 'text', ['max' => 100, 'help' => 'Default: Photos & Videos. The block shows the latest 8 photos (Photo gallery) beside your YouTube videos.']),
             F('quick_links', 'Quick-link cards under the banner', 'pairs', ['help' => 'Up to 6. If empty, News, Results, Gallery and Contact are used.']),
         ],
         'Ticker' => [

@@ -111,8 +111,8 @@ function site_home(): void
     $page = template_page('home') ?? ['id' => 0, 'title' => (string) setting('site_name', 'Home'), 'body' => '', 'image' => '', 'meta_title' => '', 'meta_desc' => '', 'template' => 'home', 'slug' => 'home', 'parent_id' => 0];
     $banners = DB::all('SELECT * FROM banners WHERE status = 1 ORDER BY sort_order, id');
     $feed = home_feed();
-    $videos = DB::all('SELECT * FROM videos WHERE status = 1 ORDER BY sort_order, id LIMIT 5');
-    $photos = DB::all('SELECT ph.*, a.title AS album_title FROM album_photos ph JOIN albums a ON a.id = ph.album_id AND a.status = 1 ORDER BY ph.id DESC LIMIT 9');
+    $videos = DB::all('SELECT * FROM videos WHERE status = 1 ORDER BY sort_order, id LIMIT 6');
+    $photos = DB::all('SELECT ph.*, a.title AS album_title FROM album_photos ph JOIN albums a ON a.id = ph.album_id AND a.status = 1 ORDER BY ph.id DESC LIMIT 8');
     $docs = $page['id'] ? DB::all('SELECT * FROM documents WHERE page_id = ? AND status = 1 ORDER BY sort_order, id', [$page['id']]) : [];
     $meta = page_meta($page) + [];
     $meta['title'] = $page['meta_title'] ?: (string) setting('site_name', $page['title']);

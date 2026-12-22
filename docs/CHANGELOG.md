@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.2.2
+- **Media Block** replaces the home-page photo mosaic and the separate video panel: one section with two equal 50% columns — photo carousel on the left, YouTube player on the right — stacking vertically on tablets and phones.
+- Photo carousel: latest 8 photos from the Photo gallery, gentle fade + slow zoom, arrows, counter, pause/play, swipe, keyboard arrows; pauses on hover/focus and when off-screen; no autoplay for visitors who prefer reduced motion. Images load one ahead, not all at once.
+- Video column: first active video; several videos can be stepped through with arrows (up to 6). Videos still load only on click (youtube-nocookie). Sharper HD poster with automatic fallback.
+- If there are only photos or only videos, the block shows that one centred; with neither, it is hidden.
+- Heading text editable in Site settings → Home page → "Media block" (default "Photos & Videos"). The "Photo Gallery" page and menu item keep their names.
+- No database change (still version 3).
+
 ## 1.2.1
 - **Social icons**: Facebook, Instagram, YouTube, X (Twitter), WhatsApp, LinkedIn. Fill the links in Site settings → Links & footer; icons then appear in the top bar, footer and Contact page. Empty links are hidden; only http(s) links are accepted.
 - **YouTube videos on the home page**: new Admin → YouTube videos. First video plays large, up to four more are listed beside it (swipe row on phones). Videos load only on click (youtube-nocookie), so the page stays fast. Heading editable in Site settings → Home page. Section is hidden while there are no videos.

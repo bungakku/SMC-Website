@@ -219,25 +219,102 @@
   }
   document.addEventListener('click', function (e) {
     if (e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || !e.target.closest) return;
-    var a = e.target.closest('a[data-yt]');
-    if (!a) return;
-    var box = a.closest('[data-vids]'), emb = a.closest('.yt-embed');
-    if (box) {
-      var stage = $('[data-vid-stage]', box);
-      e.preventDefault();
-      if (a.classList.contains('vid-item')) {
-        $$('.vid-item', box).forEach(function (x) { x.classList.toggle('is-on', x === a); if (x === a) x.setAttribute('aria-current', 'true'); else x.removeAttribute('aria-current'); });
-        var t = $('[data-vid-title]', box), c = $('[data-vid-cap]', box);
-        if (t) t.textContent = a.getAttribute('data-title') || '';
-        if (c) { c.textContent = a.getAttribute('data-cap') || ''; c.hidden = !c.textContent; }
-        var r = stage.getBoundingClientRect();
-        if (r.top < 0 || r.bottom > window.innerHeight) stage.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      }
-      ytLoad(stage, a.getAttribute('data-yt'), a.getAttribute('data-title'));
-    } else if (emb) {
-      e.preventDefault();
-      ytLoad(emb, a.getAttribute('data-yt'), a.getAttribute('data-title'));
+    var a = e.target.closest('a.vid-play[data-yt]');
+    if (!a || !a.parentNode) return;
+    e.preventDefault();
+    ytLoad(a.parentNode, a.getAttribute('data-yt'), a.getAttribute('data-title'));
+  });
+  // thumbnail fallback (hq720 is missing for some older videos)
+  function ytThumbFix(img) {
+    var fb = img.getAttribute('data-fb');
+    if (fb && (img.complete && (!img.naturalWidth || img.naturalWidth <= 120))) { img.removeAttribute('data-fb'); img.src = fb; }
+  }
+  document.addEventListener('error', function (e) { if (e.target && e.target.tagName === 'IMG' && e.target.getAttribute('data-fb')) { var i = e.target, f = i.getAttribute('data-fb'); i.removeAttribute('data-fb'); i.src = f; } }, true);
+  document.addEventListener('load', function (e) { if (e.target && e.target.tagName === 'IMG') ytThumbFix(e.target); }, true);
+  $$('img[data-fb]').forEach(ytThumbFix);
+
+  // ---- Media Block: photo carousel
+  $$('[data-mcar]').forEach(function (car) {
+    var slides = $$('.mslide', car), n = slides.length;
+    if (!n) return;
+    var cur = 0, timer = null, paused = !!reduce, hover = false, vis = true;
+    var cap = $('[data-mcap]', car), alb = $('[data-malbum]', car), cnt = $('[data-mcount]', car), tog = $('[data-mtoggle]', car);
+    function ensure(i) {
+      var im = $('img', slides[i]);
+      if (im && !im.getAttribute('src') && im.getAttribute('data-src')) im.src = im.getAttribute('data-src');
     }
+    function show(k) {
+      cur = (k + n) % n;
+      ensure(cur); ensure((cur + 1) % n);
+      slides.forEach(function (s, i) {
+        s.classList.toggle('is-active', i === cur);
+        if (i === cur) s.removeAttribute('aria-hidden'); else s.setAttribute('aria-hidden', 'true');
+      });
+      var d = slides[cur];
+      if (cap) cap.textContent = d.getAttribute('data-cap') || '';
+      if (alb) { alb.textContent = d.getAttribute('data-album') || ''; alb.hidden = !alb.textContent; }
+      if (cnt) cnt.textContent = String(cur + 1);
+    }
+    function stop() { if (timer) { clearInterval(timer); timer = null; } }
+    function run() {
+      stop();
+      if (n > 1 && !paused && !hover && vis && !document.hidden) timer = setInterval(function () { show(cur + 1); }, 5500);
+    }
+    var prev = $('[data-mprev]', car), next = $('[data-mnext]', car);
+    if (prev) prev.addEventListener('click', function () { show(cur - 1); run(); });
+    if (next) next.addEventListener('click', function () { show(cur + 1); run(); });
+    if (tog) {
+      if (paused) { tog.setAttribute('aria-pressed', 'true'); tog.setAttribute('aria-label', 'Play slideshow'); }
+      tog.addEventListener('click', function () {
+        paused = !paused;
+        tog.setAttribute('aria-pressed', paused ? 'true' : 'false');
+        tog.setAttribute('aria-label', paused ? 'Play slideshow' : 'Pause slideshow');
+        run();
+      });
+    }
+    car.addEventListener('mouseenter', function () { hover = true; run(); });
+    car.addEventListener('mouseleave', function () { hover = false; run(); });
+    car.addEventListener('focusin', function () { hover = true; run(); });
+    car.addEventListener('focusout', function () { hover = false; run(); });
+    car.addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowLeft') { show(cur - 1); run(); e.preventDefault(); }
+      if (e.key === 'ArrowRight') { show(cur + 1); run(); e.preventDefault(); }
+    });
+    var sx = null;
+    car.addEventListener('touchstart', function (e) { sx = e.touches[0].clientX; }, { passive: true });
+    car.addEventListener('touchend', function (e) {
+      if (sx === null) return;
+      var dx = e.changedTouches[0].clientX - sx; sx = null;
+      if (Math.abs(dx) > 40) { show(cur + (dx < 0 ? 1 : -1)); run(); }
+    }, { passive: true });
+    document.addEventListener('visibilitychange', run);
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(function (en) { vis = en[0].isIntersecting; run(); }, { threshold: 0.25 }).observe(car);
+    }
+    ensure(1 % n);
+    run();
+  });
+
+  // ---- Media Block: video switcher
+  $$('[data-mvid]').forEach(function (box) {
+    var slides = $$('[data-vslide]', box), n = slides.length;
+    if (!n) return;
+    var cur = 0, ttl = $('[data-vtitle]', box), cap = $('[data-vcap]', box), cnt = $('[data-vcount]', box);
+    slides.forEach(function (s) { s._f = s.innerHTML; });
+    function show(k) {
+      var old = slides[cur];
+      if (old.querySelector('iframe')) old.innerHTML = old._f;   // stop playback when leaving
+      cur = (k + n) % n;
+      slides.forEach(function (s, i) { s.hidden = i !== cur; });
+      var d = slides[cur];
+      if (ttl) ttl.textContent = d.getAttribute('data-title') || '';
+      if (cap) { cap.textContent = d.getAttribute('data-cap') || ''; cap.hidden = !cap.textContent; }
+      if (cnt) cnt.textContent = String(cur + 1);
+      $$('img[data-fb]', d).forEach(ytThumbFix);
+    }
+    var prev = $('[data-vprev]', box), next = $('[data-vnext]', box);
+    if (prev) prev.addEventListener('click', function () { show(cur - 1); });
+    if (next) next.addEventListener('click', function () { show(cur + 1); });
   });
 
   // scroll result into view after search

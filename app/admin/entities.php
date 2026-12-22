@@ -266,7 +266,7 @@ return [
     'videos' => [
         'table' => 'videos', 'label' => 'Video', 'plural' => 'YouTube Videos', 'perm' => 'content', 'sortable' => true, 'order' => 'sort_order, id',
         'defaults' => ['status' => 1],
-        'intro' => 'Paste a YouTube link. The first video plays large on the home page and up to four more are listed beside it. Drag to reorder. Videos load only when a visitor presses play. To place a video inside any page or post, type [youtube LINK] on its own line in the text.',
+        'intro' => 'Paste a YouTube link. Videos appear in the home page Media Block, beside the photo carousel (up to 6; with several, visitors step through them with arrows). Drag to reorder. Videos load only when a visitor presses play. To place a video inside any page or post, type [youtube LINK] on its own line in the text.',
         'list' => [
             ['yt_id', 'Video', fn($r) => '<img class="thumb" src="https://i.ytimg.com/vi/' . e($r['yt_id']) . '/mqdefault.jpg" alt="" loading="lazy">'],
             ['title', 'Title'], ['status', 'Status', 'status'],
@@ -291,7 +291,7 @@ return [
     'albums' => [
         'table' => 'albums', 'label' => 'Album', 'plural' => 'Photo Gallery', 'perm' => 'content', 'sortable' => true, 'created' => true, 'order' => 'sort_order, id DESC',
         'defaults' => ['status' => 1], 'stay' => true,
-        'intro' => 'Create albums, then upload photos inside each album. Photos are resized and converted automatically.',
+        'intro' => 'Create albums, then upload photos inside each album. Photos are resized and converted automatically. The 8 newest photos also feed the home page Media Block carousel.',
         'list' => [
             ['cover', 'Cover', fn($r) => ($c = $r['cover'] ?: DB::val('SELECT COALESCE(thumb, image) FROM album_photos WHERE album_id = ? ORDER BY sort_order, id LIMIT 1', [$r['id']])) ? '<img class="thumb" src="' . e(media_url($c)) . '" alt="" loading="lazy">' : ''],
             ['title', 'Album'],
