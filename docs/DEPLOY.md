@@ -18,7 +18,7 @@
 Works in a subfolder too (base path auto-detected). Domain = root is the target.
 
 ## Go-live checklist
-- [ ] `install/` deleted
+- [ ] `install/` gone (the installer removes itself; check Admin → System check shows no **Fix** for it)
 - [ ] HTTPS forced
 - [ ] Admin → **System check** → *Run live security test* shows no red "Fix" items
 - [ ] `site_url` set in `config.php` (see CONFIG.md)

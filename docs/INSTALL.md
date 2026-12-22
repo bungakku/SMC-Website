@@ -12,11 +12,13 @@
 4. Fill DB details, school name, admin name, optional **user ID**, email and password (10+ chars, letters + numbers), timezone (`Asia/Kolkata`).
 5. Leave **Lorem Ipsum sample content** ticked for a fully populated demo (page text, banners, ticker, 4 events, 4 news, 4 notices, photo album, placeholder phone/email/address). Untick for bare pages. Replace/delete everything later from the dashboard.
 6. Submit → `config.php` is written, tables + 15 default pages are created.
-7. **Delete the `install/` folder** (File Manager). Dashboard warns until you do.
+7. The installer **deletes itself** when it finishes (the page says so). If it could not (file permissions), delete the `install/` folder in File Manager – until then it answers every request with a plain 404 and the dashboard keeps warning.
+
+Run the installer right after uploading and do not leave an uploaded-but-not-installed site online: whoever opens `/install/` first could set the site up with their own database.
 8. Log in at `/admin` with your user ID (or email) → Site settings: set logo, address, phone, email, social/external links.
 
 ## Re-install
-Installer refuses to run if `config.php` exists or users exist. To start over: drop tables, delete `config.php`, re-upload `install/`.
+Installer refuses to run (plain 404) if `config.php` exists, and refuses if users exist. To start over: drop tables, delete `config.php`, re-upload `install/` from the full zip.
 
 ## Default pages
 Home · About Us (Vision, Mission, Staff, NBSE Mandatory Public Disclosure) · Academics (Exam Results) · Facilities (Hostel & Transport) · Admissions (Fee Structure) · News & Events · Photo Gallery · Contact.

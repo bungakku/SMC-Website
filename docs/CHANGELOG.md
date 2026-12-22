@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.4.1 – Installer hardening (VibeScan item 4)
+- The installer now **deletes itself** after a successful install (`index.php`, `lorem.php`, `schema.sql`, folder). If the server will not let it, it keeps a deny-all `.htaccess` and the dashboard/System check keep warning until the folder is removed by hand. Not done on PHP's built-in development server, or when `config.php` had to be created by hand.
+- An installed site's `/install/` now answers a bare **404** (GET and POST) with `Cache-Control: no-store` – it no longer says "already installed" or links to the admin.
+- Docs: INSTALL/DEPLOY updated, first-visitor risk before installing explained.
+- Note: this is based on the title of VibeScan item 4 ("System/Installation warning"); the report text was cut off – see `docs/AUDIT.md`.
+- No database change (still version 4).
+
 ## 1.4.0 – New visual editor (TinyMCE)
 - **Fixed: text typed into the page/news editor was hidden.** The old toolbar was `position: sticky` inside a box with `overflow: hidden`, which pushed it 54 px down over the first lines of the writing area (more on phones, where the toolbar wraps to several rows). Whatever sat at the top of the content – including newly typed text – was underneath it.
 - **Replaced the home-made editor with TinyMCE 8** (self-hosted in `assets/vendor/tinymce`, no CDN, GPL-2.0-or-later). Real editing canvas, reliable typing/cursor/selection/undo, paste clean-up, tables with row/column tools, find & replace, full-screen mode, source-code view, word count, spell-check.

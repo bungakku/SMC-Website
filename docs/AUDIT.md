@@ -26,7 +26,7 @@ No critical or high-severity flaw found. No SQL injection, stored/reflected XSS,
 - `site.js` load-more `innerHTML`: server output was already escaped and the CSP blocks inline handlers, but the code now uses an inert `DOMParser` + scrub so it no longer depends on either. Fixed.
 - `admin.js` `innerHTML` (picker dialog, image preview, editor): picker/preview used constant markup only (false positive, now DOM-built anyway). The editor loaded stored/typed HTML unfiltered: now allow-list cleaned client-side too; server sanitiser unchanged and authoritative. Fixed. Tests: `test_xss_ui.py` (hostile stored body, hostile source-view input, hostile load-more reply; with the old code the markup stayed in the page, only the CSP stopped it running).
 - "No brute-force protection on login": false positive – `auth_login()` (`app/lib/auth.php`) already locks after 5 failures per User ID/email or 10 per IP for 15 minutes, with equalised timing; covered by `test_admin.py` and `test_userid.py` (attempts are refused after repeated failures, by User ID and by email). The scanner only looked at the controller line.
-- Item 4 ("System/Installation warning") was cut off in the report received; not assessed.
+- Item 4 ("System/Installation warning"): the report text was cut off, so only its title is known. Assumed to mean the installer left on the server. Hardened in 1.4.1: installer deletes itself after success; when present on an installed site it returns a bare 404 for GET and POST (no "already installed" text, no admin link, not cacheable); `/install/schema.sql` was already blocked by the `.htaccess` `.sql` rule; upgrade zips never contain `install/`. Tests: `test_installer.py` (13 checks, incl. self-removal under a non-dev SAPI and a working site afterwards). Accepted: an uploaded-but-not-yet-installed site is open to whoever reaches `/install/` first – install immediately (documented in INSTALL.md). If the scanner meant something else, send the full text of item 4.
 
 ## Editor replacement (1.4.0)
 - Reported fault: typed text invisible in the page editor. Root cause measured in Chrome (toolbar `top: 54px` inside `overflow:hidden` → 54 px overlap; the first line of the canvas was covered by the toolbar). Fixed by replacing the editor.
@@ -67,5 +67,5 @@ https://YOURDOMAIN/install/        (must be gone)
 Then: http:// address redirects to https://; padlock shows; Admin → System check shows no **Fix**.
 
 ## Test evidence (local, PHP 8.3, MariaDB)
-Security 192 · Admin 95 · Brand 36 · Media 39 · User-ID 36 · Editor UI 51 · XSS UI 19 · Upgrade 15 · SEO all pass · axe: 0 violations on public and admin pages except demo-content heading order · CLS 0.002–0.005 · home ≈ 365 KB, CSS 53 KB, JS 18 KB.
+Security 192 · Admin 95 · Brand 36 · Media 39 · User-ID 36 · Editor UI 51 · XSS UI 19 · Installer 13 · Upgrade 15 · SEO all pass · axe: 0 violations on public and admin pages except demo-content heading order · CLS 0.002–0.005 · home ≈ 365 KB, CSS 53 KB, JS 18 KB.
 PHP 8.4: static scan clean (no deprecated implicit-nullable params, `${}` interpolation, dynamic props, or removed functions); not run on 8.4 locally.

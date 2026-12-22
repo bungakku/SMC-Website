@@ -13,6 +13,28 @@ header("Content-Security-Policy: default-src 'self'; style-src 'unsafe-inline'; 
 function h($v): string { return htmlspecialchars((string) $v, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); }
 function slug(string $s): string { $s = strtolower(trim(preg_replace('/[^a-z0-9]+/i', '-', $s) ?? '', '-')); return $s ?: 'item'; }
 
+/**
+ * Remove the installer from the server once it has done its job (best effort).
+ * Returns true when the folder is gone. Skipped on PHP's built-in development server so local test installs keep it.
+ */
+function installer_cleanup(string $dir): bool
+{
+    if (PHP_SAPI === 'cli-server') {
+        return false;
+    }
+    foreach (glob($dir . '/*') ?: [] as $f) {
+        if (is_file($f)) {
+            @unlink($f);
+        }
+    }
+    @unlink($dir . '/.htaccess');
+    if (@rmdir($dir)) {
+        return true;
+    }
+    @file_put_contents($dir . '/.htaccess', "Require all denied\n"); // could not remove everything: at least keep it closed
+    return false;
+}
+
 $checks = [
     'PHP 8.1 or newer (found ' . PHP_VERSION . ')' => version_compare(PHP_VERSION, '8.1.0', '>='),
     'PDO MySQL extension' => extension_loaded('pdo_mysql'),
@@ -25,8 +47,16 @@ $checks = [
 ];
 $ok = !in_array(false, $checks, true);
 $installed = is_file(ROOT . '/config.php');
+if ($installed) {
+    // Installed: say nothing about the site – just "not found". (The folder should be deleted; the admin dashboard keeps warning until it is.)
+    http_response_code(404);
+    header('Cache-Control: no-store');
+    echo '<!doctype html><meta charset="utf-8"><meta name="robots" content="noindex"><title>Not found</title><h1>404 – Not found</h1>';
+    exit;
+}
 $errors = [];
 $done = false;
+$removed = false;
 $manualConfig = '';
 $v = ['db_host' => 'localhost', 'db_name' => '', 'db_user' => '', 'site_name' => "St. Mary's Cathedral Higher Secondary School", 'admin_name' => '', 'admin_user' => '', 'admin_email' => '', 'timezone' => 'Asia/Kolkata', 'demo' => '1'];
 
@@ -186,6 +216,7 @@ if (!$installed && $ok && ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             @mkdir(ROOT . '/storage/sessions', 0755, true);
             @file_put_contents(__DIR__ . '/.htaccess', "Require all denied\n");
             $done = true;
+            $removed = $manualConfig === '' && installer_cleanup(__DIR__); // keep the folder if config.php still has to be created by hand
         } catch (Throwable $e) {
             if (isset($pdo) && $pdo->inTransaction()) { $pdo->rollBack(); }
             $errors[] = 'Installation failed: ' . $e->getMessage();
@@ -209,16 +240,15 @@ textarea{width:100%;min-height:12rem;font:13px/1.4 monospace}code{background:#ef
 a.btn{display:inline-block;margin-top:1rem;background:#2c3b66;color:#fff;padding:.8rem 1.6rem;border-radius:6px;text-decoration:none;font-weight:600}
 </style></head><body><main>
 <h1>School website installer</h1>
-<?php if ($installed && !$done): ?>
-  <div class="card"><p><strong>The site is already installed.</strong></p><p>For security, delete the <code>/install</code> folder from the server. <a href="<?= h($BASE) ?>/admin">Go to admin</a></p></div>
-<?php elseif ($done): ?>
+<?php if ($done): ?>
   <div class="card">
     <h2 class="ok" style="margin-top:0">Installation complete ✔</h2>
     <?php if ($manualConfig): ?>
       <p class="bad">Could not write <code>config.php</code> automatically. Create a file named <code>config.php</code> in the site root with this exact content, then continue:</p>
       <textarea readonly onclick="this.select()"><?= h($manualConfig) ?></textarea>
     <?php endif; ?>
-    <ol><li><strong>Delete the <code>/install</code> folder</strong> now (Hostinger File Manager).</li>
+    <ol><?php if ($removed): ?><li>The installer has <strong>removed itself</strong> from the server – nothing to delete.</li>
+    <?php else: ?><li><strong>Delete the <code>/install</code> folder</strong> now (Hostinger File Manager).<?= PHP_SAPI === 'cli-server' ? ' <em>(Kept because this is a local development server.)</em>' : '' ?></li><?php endif; ?>
     <li>Sign in at <a href="<?= h($BASE) ?>/admin/login"><?= h($BASE) ?>/admin/login</a> with the email and password you just set.</li>
     <li>Open <em>Site settings</em> to add the logo, address, phone and email.</li></ol>
     <a class="btn" href="<?= h($BASE) ?>/admin/login">Go to admin sign in</a>
