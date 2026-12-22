@@ -21,6 +21,15 @@ $thumb = function (string $id): string {
                 . '<rect x="14" y="40" width="30" height="4" rx="1" fill="#1f5b3f"/><rect x="14" y="50" width="54" height="3" rx="1" fill="#c8d6cd"/><rect x="14" y="58" width="54" height="3" rx="1" fill="#c8d6cd"/><rect x="14" y="66" width="54" height="3" rx="1" fill="#c8d6cd"/><rect x="14" y="74" width="54" height="3" rx="1" fill="#c8d6cd"/>'
                 . '<rect x="90" y="40" width="30" height="4" rx="1" fill="#d4a537"/><rect x="90" y="50" width="54" height="3" rx="1" fill="#e2d8bd"/><rect x="90" y="58" width="54" height="3" rx="1" fill="#e2d8bd"/><rect x="90" y="66" width="54" height="3" rx="1" fill="#e2d8bd"/><rect x="90" y="74" width="54" height="3" rx="1" fill="#e2d8bd"/>';
             break;
+        case 'immersive':
+            $s .= $bg . $bar . '<rect y="8" width="160" height="46" fill="#1b2542"/><rect x="92" y="14" width="56" height="34" rx="3" fill="#2c3b66" opacity=".8"/><rect x="100" y="20" width="46" height="26" rx="3" fill="#c8962e" opacity=".35"/>'
+                . '<rect x="12" y="20" width="64" height="7" rx="2" fill="#fff"/><rect x="12" y="31" width="40" height="4" rx="2" fill="#b9c3e6"/><rect x="12" y="38" width="22" height="4" rx="2" fill="#c8962e"/>'
+                . '<g transform="translate(0 1)"><rect x="12" y="46" width="32" height="14" rx="3" fill="#000" opacity=".1"/><rect x="10" y="44" width="32" height="14" rx="3" fill="#fff" stroke="#d9d2c6"/></g>'
+                . '<g transform="translate(0 1)"><rect x="50" y="46" width="32" height="14" rx="3" fill="#000" opacity=".1"/><rect x="48" y="44" width="32" height="14" rx="3" fill="#fff" stroke="#d9d2c6"/></g>'
+                . '<g transform="translate(0 1)"><rect x="88" y="46" width="32" height="14" rx="3" fill="#000" opacity=".1"/><rect x="86" y="44" width="32" height="14" rx="3" fill="#fff" stroke="#d9d2c6"/></g>'
+                . '<g transform="translate(0 1)"><rect x="126" y="46" width="26" height="14" rx="3" fill="#000" opacity=".1"/><rect x="124" y="44" width="26" height="14" rx="3" fill="#fff" stroke="#d9d2c6"/></g>'
+                . '<path d="M14 70 54 66 54 92 14 90Z" fill="#e8e2d6"/><rect x="62" y="68" width="42" height="24" rx="3" fill="#fff" stroke="#d9d2c6"/><rect x="110" y="68" width="42" height="24" rx="3" fill="#fff" stroke="#d9d2c6"/>';
+            break;
         default: /* classic */
             $s .= $bg . $bar . '<rect y="8" width="160" height="44" fill="#2c3b66"/><path d="M0 46C30 40 60 40 90 46S130 52 160 46V54H0Z" fill="#fbf9f6"/><rect x="12" y="20" width="64" height="6" rx="2" fill="#fff"/><rect x="12" y="30" width="40" height="4" rx="2" fill="#aeb8d6"/>'
                 . '<rect x="10" y="58" width="32" height="10" rx="2" fill="#fff" stroke="#d9d2c6"/><rect x="46" y="58" width="32" height="10" rx="2" fill="#fff" stroke="#d9d2c6"/><rect x="82" y="58" width="32" height="10" rx="2" fill="#fff" stroke="#d9d2c6"/><rect x="118" y="58" width="32" height="10" rx="2" fill="#fff" stroke="#d9d2c6"/>'

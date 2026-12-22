@@ -10,8 +10,9 @@ const HOME_DEFAULT_DESIGN = 'classic';
 
 /**
  * The designs that ship with the site. 'css' = the design has its own stylesheet (assets/css/home-<id>.css, loaded on the home page only);
+ * 'js' (optional) = it also has a small script (assets/js/home-<id>.js, home page only, progressive enhancement: the page must work without it);
  * 'palette' = id of an Appearance "Quick colour set" that suits it (a suggestion only, never applied automatically).
- * @return array<string,array{label:string,blurb:string,css:bool,palette:string}>
+ * @return array<string,array{label:string,blurb:string,css:bool,palette:string,js?:bool}>
  */
 function home_designs(): array
 {
@@ -20,6 +21,7 @@ function home_designs(): array
         'heritage'    => ['label' => 'Heritage', 'blurb' => 'The photo sits beside a large headline instead of behind it. Serif-led welcome and calm, timeline-style news. Traditional and dignified.', 'css' => true, 'palette' => 'maroon'],
         'campus'      => ['label' => 'Campus', 'blurb' => 'A bold full-width photo with quick-link tiles overlapping its edge, tabbed news on every screen and a wide photo and video area. Modern and lively.', 'css' => true, 'palette' => 'royal'],
         'noticeboard' => ['label' => 'Notice Board', 'blurb' => 'A slim banner with notices and events straight underneath. The lightest page, for parents and students who come for information first.', 'css' => true, 'palette' => 'green'],
+        'immersive'   => ['label' => 'Immersive', 'blurb' => 'Depth and motion without extra weight: the hero photo and headline drift at different depths with the pointer and the scroll, quick links and news cards lift and tilt, the welcome photo swings into place. Same content and colours. Plain and still on phones that save data, slow devices and for visitors who prefer reduced motion.', 'css' => true, 'palette' => '', 'js' => true],
     ];
 }
 
@@ -51,6 +53,14 @@ function home_design_css(): string
     $id = home_design_id();
     $f = 'css/home-' . $id . '.css';
     return !empty(home_designs()[$id]['css']) && is_file(ROOT . '/assets/' . $f) ? $f : '';
+}
+
+/** Script path (relative to assets/) the active design needs on the home page, or '' when it needs none. */
+function home_design_js(): string
+{
+    $id = home_design_id();
+    $f = 'js/home-' . $id . '.js';
+    return !empty(home_designs()[$id]['js']) && is_file(ROOT . '/assets/' . $f) ? $f : '';
 }
 
 /** Saves the visitor-facing choice. Only a bundled id is accepted. */

@@ -67,6 +67,8 @@ $hdClass = $hdId !== '' && $hdId !== HOME_DEFAULT_DESIGN ? ' hd-' . $hdId : '';
 </main>
 <?php view('partials/footer', ['siteName' => $siteName, 'footerPages' => $footerPages, 'year' => $year]); ?>
 <script src="<?= e(asset('js/site.js')) ?>" defer></script>
+<?php if ($hdId !== '' && ($hdJs = home_design_js()) !== ''): ?><script src="<?= e(asset($hdJs)) ?>" defer></script>
+<?php endif; ?>
 <?php if ($apPreview): ?><script src="<?= e(asset('js/ap-preview.js')) ?>" defer></script><?php endif; ?>
 </body>
 </html>

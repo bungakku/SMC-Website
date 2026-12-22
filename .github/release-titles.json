@@ -29,5 +29,6 @@
   "1.11.2": "SMC Website 1.11.2 - Exam results: all subjects in one continuous table",
   "1.11.3": "SMC Website 1.11.3 - Exam results: Classes XI–XII schemes, maximum marks in the header, E2 instead of FAIL, signatures",
   "1.11.4": "SMC Website 1.11.4 - Exam results: \"print on fail\" restricted to E1 / E2",
-  "1.12.0": "SMC Website 1.12.0 - Exam results: maximum marks in the headings, A1–E2 everywhere, new bottom of the marksheet, NBSE norms by class"
+  "1.12.0": "SMC Website 1.12.0 - Exam results: maximum marks in the headings, A1–E2 everywhere, new bottom of the marksheet, NBSE norms by class",
+  "1.13.0": "SMC Website 1.13.0 - New home page design \"Immersive\" (depth and motion, opt-in)"
 }

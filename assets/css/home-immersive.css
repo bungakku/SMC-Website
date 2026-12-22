@@ -1,0 +1,58 @@
+/* Immersive home design – Classic's sections with depth. Loaded after home.css on the home page only; every rule is scoped to body.hd-immersive.
+   Layers of enhancement, each optional: (1) static depth (shadows, accents) always; (2) scroll-driven motion where the browser supports it and motion is allowed;
+   (3) pointer parallax and tilt (assets/js/home-immersive.js) on fine-pointer devices only. Without any of them the page is a well-finished Classic. Colours come from the site palette variables. */
+
+/* ---- hero ---- */
+.hd-immersive .slides{height:clamp(460px,80vh,780px)}
+.hd-immersive .slide>img{position:absolute;inset:-20px -30px;width:calc(100% + 60px);height:calc(100% + 40px);max-width:none;transition:transform 9s linear,translate .7s var(--ease)}
+.hd-immersive .slide::after{background:linear-gradient(100deg,rgba(12,17,34,.82) 0%,rgba(12,17,34,.5) 46%,rgba(12,17,34,.06) 82%),linear-gradient(0deg,rgba(12,17,34,.62),transparent 46%)}
+.hd-immersive .slide-title{font-size:clamp(2.3rem,6vw,4.9rem);line-height:1.02;max-width:15ch;text-shadow:0 2px 28px rgba(0,0,0,.45)}
+.hd-immersive .slide-title::before{content:"";display:block;width:4.2rem;height:5px;margin-bottom:1.1rem;background:linear-gradient(90deg,var(--accent),var(--cross))}
+.hd-immersive .slide-sub{max-width:42ch}
+.hd-immersive .hero::before{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;background:radial-gradient(560px circle at var(--px,72%) var(--py,28%),rgba(255,222,150,.36),transparent 62%);mix-blend-mode:soft-light;opacity:0;transition:opacity .6s}
+.hd-immersive .hero.is-live::before{opacity:1}
+.hd-immersive .hero.is-live .slide>img{translate:calc(var(--mx,0) * -18px) calc(var(--my,0) * -12px)}
+.hd-immersive .hero.is-live .slide-cap .container{translate:calc(var(--mx,0) * 10px) calc(var(--my,0) * 6px);transition:translate .7s var(--ease)}
+
+/* ---- quick links: floating cards overlapping the photo ---- */
+.hd-immersive .quick{position:relative;z-index:4;margin-top:clamp(-4.2rem,-5.5vw,-2.4rem)}
+.hd-immersive .quick ul{perspective:1000px}
+.hd-immersive .quick a{box-shadow:0 1px 1px rgba(31,26,29,.05),0 8px 14px -8px rgba(31,26,29,.16),0 26px 40px -22px rgba(31,26,29,.3)}
+.hd-immersive .quick a:hover{box-shadow:0 2px 2px rgba(31,26,29,.06),0 14px 22px -10px rgba(31,26,29,.2),0 38px 54px -24px rgba(31,26,29,.36)}
+
+/* ---- headings and welcome ---- */
+.hd-immersive .welcome h2{font-size:clamp(2rem,4vw,3rem);line-height:1.06}
+.hd-immersive .welcome h2::after,.hd-immersive .sec-head h2::after{content:"";display:block;width:3rem;height:3px;margin-top:.7rem;background:linear-gradient(90deg,var(--accent),var(--cross))}
+.hd-immersive .welcome-media img{box-shadow:0 2px 4px rgba(31,26,29,.08),0 30px 60px -26px rgba(31,26,29,.45)}
+
+/* ---- news, events, notices: layered depth ---- */
+.hd-immersive .upd-col{box-shadow:0 1px 1px rgba(31,26,29,.05),0 8px 16px -8px rgba(31,26,29,.12),0 28px 48px -24px rgba(31,26,29,.22);transition:box-shadow .3s,transform .25s var(--ease)}
+.hd-immersive .upd-col::before{height:5px;background:linear-gradient(90deg,var(--accent),var(--primary))}
+.hd-immersive .media-panel{box-shadow:0 2px 4px rgba(31,26,29,.08),0 34px 60px -28px rgba(31,26,29,.5)}
+.hd-immersive .cta{box-shadow:inset 0 1px 0 rgba(255,255,255,.14)}
+
+/* ---- scroll-driven depth (native CSS; browsers without support keep the static layout) ---- */
+@keyframes imm-frame{from{transform:perspective(1100px) rotateY(-10deg) rotateX(4deg) translateY(36px) scale(.94);opacity:.4}to{transform:none;opacity:1}}
+@keyframes imm-zoom{from{scale:1}to{scale:1.14}}
+@keyframes imm-cap{to{transform:translateY(-44px);opacity:.2}}
+@keyframes imm-lb{from{opacity:0;transform:perspective(1000px) rotateX(10deg) translateY(24px) scale(.94)}}
+@media (prefers-reduced-motion:no-preference){
+  .hd-immersive .lightbox[open] img{animation:imm-lb .5s var(--ease) both}
+  @supports (animation-timeline:view()){
+    .hd-immersive .welcome-media img{animation:imm-frame linear both;animation-timeline:view();animation-range:entry 0% cover 40%}
+    .hd-immersive .slide>img{animation:imm-zoom linear both;animation-timeline:scroll(root);animation-range:0 90vh}
+    .hd-immersive .slide-cap .container{animation:imm-cap linear both;animation-timeline:scroll(root);animation-range:0 55vh}
+  }
+}
+
+/* ---- pointer tilt (set by the script; fine pointers only) ---- */
+@media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
+  .hd-immersive .quick a.is-tilt{transform:perspective(900px) translateY(-6px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transform-style:preserve-3d;transition:transform .15s ease-out,box-shadow .3s,border-color .3s}
+  .hd-immersive .quick a.is-tilt .q-ic,.hd-immersive .quick a.is-tilt .q-t{transform:translateZ(16px)}
+  .hd-immersive .upd-col.is-tilt{transform:perspective(1400px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .15s ease-out,box-shadow .3s}
+}
+@media (max-width:640px){
+  .hd-immersive .slides{height:clamp(440px,76vh,640px)}
+  .hd-immersive .slide>img{inset:-12px -16px;width:calc(100% + 32px);height:calc(100% + 24px)}
+  .hd-immersive .quick{margin-top:-2rem}
+}

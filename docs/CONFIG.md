@@ -15,7 +15,7 @@ Errors are logged to `storage/logs/error.log`.
 ## Admin → Site settings
 - General: school name, tagline, motto, logo, favicon (default: built-in emblem), SEO description, default share image (default: emblem card).
 - Home page: emblem watermark show/hide, welcome heading texts, quick-link cards, Events/News/Notices section (how many entries each column shows – 1 to 10, set separately for Events, Campus News and Notices – and which category feeds each column).
-- Home page design (1.10.0): not on this page – **Admin → Home page design**. Setting key `home_design` (`classic` default, `heritage`, `campus`, `noticeboard`); an unknown or removed value falls back to Classic. Nothing else is stored.
+- Home page design (1.10.0): not on this page – **Admin → Home page design**. Setting key `home_design` (`classic` default, `heritage`, `campus`, `noticeboard`, `immersive`); an unknown or removed value falls back to Classic. Nothing else is stored. A design may declare an optional `'js'` flag in the registry (`app/lib/homedesign.php`); its script `assets/js/home-<id>.js` is then loaded only on the home page while that design is active.
 - Ticker: label, scroll speed (20–200 px/s, default 60).
 - Contact: address, phone, public email, office hours, contact-form recipient, Google Maps embed link, Facebook/Instagram/YouTube.
 - Footer: description, useful/external links (e.g. NBSE), copyright text.
