@@ -66,6 +66,12 @@ https://YOURDOMAIN/install/        (must be gone)
 ```
 Then: http:// address redirects to https://; padlock shows; Admin → System check shows no **Fix**.
 
+## 1.9.1 review notes (settings discoverability)
+- Admin-only wording and layout; no new route, setting or column. Settings fields reordered inside the existing 'Home page' group. Tab buttons carry `data-key` (slug of the group name, built server-side with `e()`); `admin.js` compares the URL `#part` with those keys only (never used as a selector or HTML), `decodeURIComponent` is wrapped in try/catch, so a malformed hash is ignored. `hashchange` is handled.
+- The News & posts hint prints three integers from `home_count()` (clamped 1–10); the link is shown only when `can('settings')`, so editor users see the numbers but no link.
+- Public pages untouched (diff against the 1.4.1 default pages: 0 on 14 URLs).
+- Test evidence: `test_v191` (tab keys, deep link, hashchange, unknown/odd/malformed hash, boxes on the first screen at 1280×900, values, hint numbers, link target, editor role, axe on both pages, phone width) and the full earlier suite all pass.
+
 ## 1.9.0 review notes (home counts, post videos)
 - **Counts:** `home_count()` reads `home_items_events|news|notices`, falls back to the old shared `home_items`, then 4, and always clamps to 1–10 (so a hand-edited database value cannot produce 0 or hundreds of rows); the settings save clamps the same way. SQL `LIMIT` is an integer from that clamp.
 - **Video link:** `video_parse()` is the single gatekeeper (used on Save and again on render): http/https only, host exactly `youtube.com` / `youtu.be` / `youtube-nocookie.com` family (existing `youtube_id()`) or `vimeo.com` / `player.vimeo.com`; the id must be an 11-character YouTube id or a 6–12 digit Vimeo id, an optional unlisted hash 8–16 hex. The result is rebuilt as a canonical link, so nothing from the pasted text (query strings, attributes, other iframe attributes) is stored or echoed. Look-alike hosts (`youtube.com.evil.com`, `evil.com/vimeo.com/…`, `…@evil.com`), `javascript:`/`data:` and pasted `<script>` are rejected (tested).

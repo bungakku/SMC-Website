@@ -97,7 +97,7 @@ One section, three columns (tabs on phones). Everything comes from **News & post
 
 To add an **event**: News & posts → New → Category *Events* → set **Event date & time** (leave the time at 00:00 for an all-day event) → Publish.
 To make a notice **important**: tick **Pin to the top** (shows an *Important* tag and stays first).
-To change which category feeds a column, or **how many items each column shows** (1–10, set separately for Events, Campus News and Notices): Site settings → Home page. If the numbers differ, each card simply keeps its own height.
+To change which category feeds a column, or **how many items each column shows** (1–10, set separately for Events, Campus News and Notices): **Site settings → Home page tab** (the first six boxes; **News & posts** also has a *Change how many* link). If the numbers differ, each card simply keeps its own height.
 **Video in Campus News:** edit the post → paste a YouTube or Vimeo link (or its embed code) into **Video**. If it is the big feature entry, it plays inside the card; other entries show a small play badge and open the post, where the video plays above the text. Add a **Featured image** to choose the video's cover picture.
 If a column has nothing, it shows a friendly empty message; if all three are empty, the section is hidden.
 

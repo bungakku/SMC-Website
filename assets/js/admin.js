@@ -92,6 +92,12 @@
         b.classList.add('on'); b.setAttribute('aria-selected', 'true'); document.getElementById(b.getAttribute('data-tab')).hidden = false;
       });
     });
+    // a link such as /admin/settings#home-page opens that tab (on load and when only the #part changes)
+    var fromHash = function () {
+      var want = ''; try { want = decodeURIComponent((location.hash || '').slice(1)); } catch (e) { return; }
+      if (want) $$('button[data-key]', t).forEach(function (b) { if (b.getAttribute('data-key') === want) b.click(); });
+    };
+    fromHash(); window.addEventListener('hashchange', fromHash);
   });
 
   // select-all checkbox

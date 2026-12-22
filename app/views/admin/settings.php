@@ -5,7 +5,7 @@
 <form method="post" class="form" novalidate>
   <?= csrf_field() ?>
   <div class="tabs" role="tablist" data-tabs>
-    <?php $i = 0; foreach ($schema as $g => $_): ?><button type="button" role="tab" class="<?= $i === 0 ? 'on' : '' ?>" data-tab="t<?= $i ?>" aria-selected="<?= $i === 0 ? 'true' : 'false' ?>"><?= e($g) ?></button><?php $i++; endforeach; ?>
+    <?php $i = 0; foreach ($schema as $g => $_): ?><button type="button" role="tab" class="<?= $i === 0 ? 'on' : '' ?>" data-tab="t<?= $i ?>" data-key="<?= e(trim((string) preg_replace('/[^a-z0-9]+/', '-', strtolower($g)), '-')) ?>" aria-selected="<?= $i === 0 ? 'true' : 'false' ?>"><?= e($g) ?></button><?php $i++; endforeach; ?>
   </div>
   <?php $i = 0; foreach ($schema as $g => $fields): ?>
   <fieldset class="tabpane" id="t<?= $i ?>" <?= $i === 0 ? '' : 'hidden' ?>>

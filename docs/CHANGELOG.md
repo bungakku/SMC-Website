@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.9.1 – Card-count boxes easier to find
+- **Where:** **Site settings → Home page** – the six card boxes (category + *how many to show* for Upcoming Events, Campus News, Notices) are now the **first** things on that tab (they were far down the page).
+- **Link from the posts list:** **News & posts** shows "The home page shows N upcoming events, N campus news and N notices." with a **Change how many** link (admin users) that opens the Home page tab directly.
+- **Direct links:** `/admin/settings#home-page` opens that tab; works for every settings tab (`#general`, `#inner-pages`, `#search`, `#home-page`, `#ticker`, `#contact`, `#links-footer`). Unknown or malformed `#…` parts are ignored.
+- No database change, no change to how counts work. Upgrade: files only. Includes everything in 1.9.0.
+
 ## 1.9.0 – Card counts per column + videos in Campus News
 - **How many entries each home-page column shows** – three separate boxes under **Site settings → Home page**: *Upcoming Events*, *Campus News* and *Notices – how many to show* (1 to 10 each, default 4). They replace the single shared "items per column" box. An upgraded site starts with its old shared number in all three boxes; blank = default. Values outside 1–10 are corrected on Save.
 - **Layout with unequal counts:** when the three numbers are equal the cards stay equal in height exactly as before; when they differ, each card keeps its own height (no empty space under a short list). One Campus News entry shows just the feature; up to ten show the feature plus a list. Phones keep the Events / News / Notices tabs.
