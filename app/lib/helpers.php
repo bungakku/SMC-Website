@@ -72,6 +72,14 @@ function redirect(string $to, int $code = 302): never
         $already = BASE !== '' && ($to === BASE || str_starts_with($to, BASE . '/'));
         $to = $already ? $to : url($to);
     }
+    if (function_exists('ap_is_preview') && ap_is_preview() && !preg_match('#^https?://#i', $to) && !str_contains($to, 'ap_preview=')) {
+        $frag = '';
+        if (($h = strpos($to, '#')) !== false) {
+            $frag = substr($to, $h);
+            $to = substr($to, 0, $h);
+        }
+        $to .= (str_contains($to, '?') ? '&' : '?') . 'ap_preview=1' . $frag;
+    }
     header('Location: ' . $to, true, $code);
     exit;
 }

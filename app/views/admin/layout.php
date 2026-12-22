@@ -60,7 +60,7 @@ $siteName = (string) setting('site_name', 'School');
         <form method="post" action="<?= e(url('admin/logout')) ?>"><?= csrf_field() ?><button class="btn small ghost" type="submit">Log out</button></form>
       </div>
     </header>
-    <main id="main" class="content" tabindex="-1">
+    <main id="main" class="content<?= !empty($wide) ? ' wide' : '' ?>" tabindex="-1">
       <?php foreach (flashes() as [$t, $m]): ?><p class="flash <?= $t === 'err' ? 'err' : 'ok' ?>" role="status"><?= $t === 'err' ? $m : e($m) ?></p><?php endforeach; ?>
       <?= $content ?>
     </main>

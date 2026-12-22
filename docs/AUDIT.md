@@ -28,6 +28,7 @@ No critical or high-severity flaw found. No SQL injection, stored/reflected XSS,
 - Preview: `?ap_preview=1` is honoured only for a signed-in administrator; page is `no-store` + `noindex`; the draft lives in that admin's session and is never served to anyone else. CSP gains `frame-src 'self'` only (no `unsafe-eval`).
 - Preview script accepts messages only from the parent window of the same origin and only whitelisted body classes.
 - Accessibility: admin page and public pages with heavy customisation pass axe (WCAG 2.1 AA + best-practice) on desktop/tablet/mobile; contrast pair warnings in the editor.
+- Review pass (1.3.2): per-screen values for name size, tagline, menu size/spacing no longer leak onto phones; preview mode survives links/forms/redirects; contrast check accounts for the see-through header; preview draft expires after 30 min.
 - Tests: `test_appearance.py` (backend, 60+ checks), `test_appearance_ui.py` (browser: live preview, devices, presets, resets, contrast badge, save/reset-all, axe).
 
 ## Accepted / residual risks

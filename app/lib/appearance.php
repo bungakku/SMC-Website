@@ -15,6 +15,7 @@ declare(strict_types=1);
 
 const AP_BP_TABLET = 1120;
 const AP_BP_MOBILE = 640;
+const AP_DRAFT_TTL = 1800; // seconds an unsaved preview draft stays valid
 
 const AP_FONTS = [
     'inter'     => ['Inter (default, built in)', '"Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif'],
@@ -66,8 +67,8 @@ function ap_controls(): array
         'logo_pos'     => ['g' => 'header', 't' => 'select', 'l' => 'Logo position (beside the name)', 'd' => true, 'o' => $dirs, 'v' => '--brand-fd', 'm' => ['left' => 'row', 'right' => 'row-reverse', 'top' => 'column', 'bottom' => 'column-reverse'], 'hint' => ['Left', 'Same as larger', 'Same as larger']],
         'logo_size'    => ['g' => 'header', 't' => 'num', 'l' => 'Logo size', 'd' => true, 'min' => 24, 'max' => 160, 'step' => 2, 'u' => 'px', 'v' => '--logo-w', 'f' => 'px', 'hint' => [64, 64, 64]],
         'title_align'  => ['g' => 'header', 't' => 'select', 'l' => 'Name & tagline alignment', 'd' => true, 'o' => ['left' => 'Left', 'center' => 'Centre', 'right' => 'Right'], 'v' => '--brand-ta', 'f' => 'raw', 'hint' => ['Left', 'Same as larger', 'Same as larger']],
-        'title_size'   => ['g' => 'header', 't' => 'num', 'l' => 'School name size', 'd' => true, 'min' => 12, 'max' => 40, 'step' => 1, 'u' => 'px', 'v' => '--brand-fs', 'f' => 'rem', 'hint' => [18, 17, 15]],
-        'tag_show'     => ['g' => 'header', 't' => 'select', 'l' => 'Tagline', 'd' => true, 'o' => ['1' => 'Show', '0' => 'Hide'], 'v' => '--tag-disp', 'm' => ['1' => 'block', '0' => 'none'], 'hint' => ['Show', 'Show', 'Hide']],
+        'title_size'   => ['g' => 'header', 't' => 'num', 'l' => 'School name size', 'd' => true, 'ind' => 1, 'min' => 12, 'max' => 40, 'step' => 1, 'u' => 'px', 'v' => '--brand-fs', 'f' => 'rem', 'hint' => [18, 17, 15]],
+        'tag_show'     => ['g' => 'header', 't' => 'select', 'l' => 'Tagline', 'd' => true, 'ind' => 1, 'o' => ['1' => 'Show', '0' => 'Hide'], 'v' => '--tag-disp', 'm' => ['1' => 'block', '0' => 'none'], 'hint' => ['Show', 'Show', 'Hide']],
         'tag_size'     => ['g' => 'header', 't' => 'num', 'l' => 'Tagline size', 'd' => true, 'min' => 9, 'max' => 20, 'step' => 0.5, 'u' => 'px', 'v' => '--tag-fs', 'f' => 'rem', 'hint' => [11.5, 11.5, 11.5]],
         'accent_text'  => ['g' => 'header', 't' => 'text', 'l' => 'Highlighted part of the school name', 'max' => 60, 'rl' => 1, 'h' => 'Type the words from the school name to show in the highlight colour, e.g. "Cathedral". Leave empty for a single colour.'],
         'accent_color' => ['g' => 'header', 't' => 'color', 'l' => 'Highlight colour', 'def' => '#bf1e24', 'v' => '--brand-accent', 'k' => ['accent_color', 'header_bg']],
@@ -78,8 +79,8 @@ function ap_controls(): array
         'sticky'       => ['g' => 'header', 't' => 'bool', 'l' => 'Keep the header fixed while scrolling', 'def' => 1, 'c' => [0 => 'ap-nosticky']],
 
         // ---------------- menu
-        'menu_size'    => ['g' => 'menu', 't' => 'num', 'l' => 'Menu text size', 'd' => true, 'min' => 12, 'max' => 24, 'step' => 0.5, 'u' => 'px', 'v' => ['--menu-fs', '--menu-fs-m', '--menu-fs-m'], 'f' => 'rem', 'hint' => [15, 17, 17]],
-        'menu_pad'     => ['g' => 'menu', 't' => 'num', 'l' => 'Menu item padding (up/down)', 'd' => true, 'min' => 4, 'max' => 28, 'step' => 1, 'u' => 'px', 'v' => ['--menu-py', '--menu-pym', '--menu-pym'], 'f' => 'px', 'hint' => [11, 16, 16]],
+        'menu_size'    => ['g' => 'menu', 't' => 'num', 'l' => 'Menu text size', 'd' => true, 'ind' => 1, 'min' => 12, 'max' => 24, 'step' => 0.5, 'u' => 'px', 'v' => ['--menu-fs', '--menu-fs-m', '--menu-fs-m'], 'f' => 'rem', 'hint' => [15, 17, 17]],
+        'menu_pad'     => ['g' => 'menu', 't' => 'num', 'l' => 'Menu item padding (up/down)', 'd' => true, 'ind' => 1, 'min' => 4, 'max' => 28, 'step' => 1, 'u' => 'px', 'v' => ['--menu-py', '--menu-pym', '--menu-pym'], 'f' => 'px', 'hint' => [11, 16, 16]],
         'menu_gap'     => ['g' => 'menu', 't' => 'num', 'l' => 'Space between menu items (desktop)', 'min' => 8, 'max' => 64, 'step' => 2, 'u' => 'px', 'v' => '--menu-gap', 'f' => 'px', 'hint' => [28]],
         'menu_color'   => ['g' => 'menu', 't' => 'color', 'l' => 'Menu text colour', 'def' => '#463e43', 'v' => '--mc', 'k' => ['menu_color', 'header_bg']],
         'menu_hover'   => ['g' => 'menu', 't' => 'color', 'l' => 'Menu hover / active colour', 'def' => '@primary', 'v' => '--mh', 'k' => ['menu_hover', 'header_bg']],
@@ -313,11 +314,22 @@ function ap_values(bool $reload = false): array
     static $v = null;
     if ($v === null || $reload) {
         $v = ap_load_saved();
-        if (ap_is_preview() && isset($_SESSION['ap_draft']) && is_array($_SESSION['ap_draft'])) {
+        if (ap_is_preview() && isset($_SESSION['ap_draft']) && is_array($_SESSION['ap_draft']) && time() - (int) ($_SESSION['ap_draft_at'] ?? 0) < AP_DRAFT_TTL) {
             $v = ap_sanitize($_SESSION['ap_draft']);
         }
     }
     return $v;
+}
+
+function ap_draft_set(array $clean): void
+{
+    $_SESSION['ap_draft'] = $clean;
+    $_SESSION['ap_draft_at'] = time();
+}
+
+function ap_draft_clear(): void
+{
+    unset($_SESSION['ap_draft'], $_SESSION['ap_draft_at']);
 }
 
 /** One effective value (override or default); '' when auto. */
@@ -384,6 +396,9 @@ function ap_css(array $v): string
     $root = '--primary:' . $p . ';--primary-d:' . shade($p, -0.35) . ';--primary-l:' . shade($p, 0.9) . ';--accent:' . $a . ';--accent-d:' . shade($a, -0.3) . ';';
     $tab = '';
     $mob = '';
+    $iD = '';
+    $iT = '';
+    $iM = '';
     foreach (ap_controls() as $id => $c) {
         if (isset($c['legacy'])) {
             continue;
@@ -407,7 +422,10 @@ function ap_css(array $v): string
             if ($decl === '') {
                 continue;
             }
-            if ($dev === 'd') {
+            if (!empty($c['ind'])) {
+                // device-specific defaults: each value applies to its own screen range only
+                ${'i' . strtoupper($dev)} .= $decl;
+            } elseif ($dev === 'd') {
                 $root .= $decl;
             } elseif ($dev === 't') {
                 $tab .= $decl;
@@ -422,6 +440,15 @@ function ap_css(array $v): string
     }
     if ($mob !== '') {
         $css .= '@media (max-width:' . AP_BP_MOBILE . 'px){:root{' . $mob . '}}';
+    }
+    if ($iD !== '') {
+        $css .= '@media (min-width:' . (AP_BP_TABLET + 1) . 'px){:root{' . $iD . '}}';
+    }
+    if ($iT !== '') {
+        $css .= '@media (min-width:' . (AP_BP_MOBILE + 1) . 'px) and (max-width:' . AP_BP_TABLET . 'px){:root{' . $iT . '}}';
+    }
+    if ($iM !== '') {
+        $css .= '@media (max-width:' . AP_BP_MOBILE . 'px){:root{' . $iM . '}}';
     }
     return $css;
 }

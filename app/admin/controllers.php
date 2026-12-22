@@ -196,25 +196,25 @@ function admin_appearance(): void
         csrf_check();
         if (isset($_POST['reset_all'])) {
             ap_save([]);
-            unset($_SESSION['ap_draft']);
+            ap_draft_clear();
             audit('appearance reset');
             flash('Appearance reset to the defaults.');
         } else {
             ap_save(ap_sanitize($_POST['ap'] ?? []));
-            unset($_SESSION['ap_draft']);
+            ap_draft_clear();
             audit('appearance');
             flash('Appearance saved.');
         }
         redirect('admin/appearance');
     }
-    unset($_SESSION['ap_draft']);
+    ap_draft_clear();
     $pages = [];
     foreach (all_pages() as $p) {
         if (empty($p['link_url'])) {
             $pages[] = [$p['title'], page_url($p)];
         }
     }
-    admin_page('admin/appearance', ['vals' => ap_values(true), 'pages' => array_slice($pages, 0, 14)], 'Appearance');
+    admin_page('admin/appearance', ['vals' => ap_values(true), 'pages' => $pages], 'Appearance', true);
 }
 
 /** Live preview: remember the unsaved values for this admin session and return the CSS they produce. */
@@ -223,7 +223,7 @@ function admin_appearance_draft(): void
     require_perm('settings');
     csrf_check();
     $clean = ap_sanitize($_POST['ap'] ?? []);
-    $_SESSION['ap_draft'] = $clean;
+    ap_draft_set($clean);
     json_out(['css' => ap_css($clean), 'classes' => ap_classes($clean), 'accent' => $clean['accent_text'] ?? '']);
 }
 

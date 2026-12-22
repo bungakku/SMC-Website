@@ -54,6 +54,15 @@
     var x = lum(a), y = lum(b);
     return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
   }
+  function mix(a, b, w) {
+    a = norm(a).slice(1); b = norm(b).slice(1);
+    var o = '#';
+    for (var i = 0; i < 6; i += 2) {
+      var c = Math.round(parseInt(a.substr(i, 2), 16) * w + parseInt(b.substr(i, 2), 16) * (1 - w));
+      o += ('0' + c.toString(16)).slice(-2);
+    }
+    return o;
+  }
   function updateContrast() {
     root.querySelectorAll('[data-ct]').forEach(function (el) {
       var id = el.closest('[data-id]').getAttribute('data-id');
@@ -62,6 +71,11 @@
       var fg = resolve(k[0]), bg = resolve(k[1]);
       if (!fg || !bg) { el.hidden = true; return; }
       var r = ratio(fg, bg);
+      if (k[1] === 'header_bg') {
+        /* the header is 92% opaque on desktop: also check against the page colour showing through */
+        var pg = resolve('page_bg');
+        if (pg) { r = Math.min(r, ratio(fg, mix(bg, pg, 0.92))); }
+      }
       el.hidden = false;
       el.classList.toggle('bad', r < 4.5);
       el.textContent = r >= 4.5 ? 'Contrast ' + r.toFixed(1) + ':1 – easy to read' : 'Contrast ' + r.toFixed(1) + ':1 – hard to read, pick a stronger colour (4.5:1 or more)';

@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.3.2 – Appearance review fixes
+- **Fixed: desktop values leaking onto phones.** School name size, tagline show/hide, menu text size and menu spacing now apply per screen: Desktop only on desktop, Tablet only on tablets, Mobile only on phones (empty = that screen's own standard value, shown faintly in the box). Other settings still pass down (Desktop → Tablet → Mobile) when the smaller screen is empty.
+- **Preview** stays active across links whose address contains "admin", search/contact/results forms and the redirects after them; "load more" keeps working in preview. Admin and download links are left alone.
+- **Preview page list** shows every page (was the first 14).
+- **Contrast check** now also tests header text against the page colour showing through the slightly see-through header.
+- **Unsaved preview draft** expires after 30 minutes.
+- Appearance page uses the full width in older browsers too.
+- Docs: only empty ("Auto") values are left unstored; a value typed into a Desktop/Tablet/Mobile box is kept even if it equals the standard one.
+- No database change (still version 4).
+
 ## 1.3.1
 - **Welcome photo is now fully square** (photo and the gold block behind it), on desktop and mobile; the Corner roundness setting no longer affects it.
 - Header row gets a small vertical padding so a stacked (logo above name) header never touches the edge. Default header height unchanged.
@@ -14,7 +24,7 @@ Inspired by the BungAku Theme's WordPress Customizer, rebuilt for this CMS: **Ad
 - **Typography**: body & heading font (built-in Inter/Fraunces or safe system fonts – nothing is downloaded from third parties), body size, line height, heading scale.
 - **Layout**: page width, space between sections (compact / normal / spacious), sidebar left/right and width, corner roundness (0–20 px).
 - **Top bar, footer, news cards**: top bar show/hide + colours + icon size, social icon colours, footer columns/spacing/colours, news columns, show/hide image, category, date, excerpt, "read more", excerpt length. "Calm mode" switches decorative animation off.
-- Every control has a ↺ reset; each section has "Reset this section"; "Reset all" restores the standard look. Defaults are not stored, so future design updates still apply to anything you did not change.
+- Every control has a ↺ reset; each section has "Reset this section"; "Reset all" restores the standard look. Empty (Auto) values are not stored, so future design updates still apply to anything you did not change.
 - The old **Site settings → Colours** fields moved here (existing colours are kept automatically).
 - No custom-CSS box by design: every value is validated (colours, ranges, fixed lists), so a typo cannot break or compromise the site.
 - Database: new setting key `appearance` (no schema change, still version 4). Upgrade = upload files; nothing else.

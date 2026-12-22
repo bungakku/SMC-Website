@@ -116,7 +116,7 @@ dialog.picker::backdrop{background:rgba(20,10,12,.6)}
   .content{padding:1.2rem 1rem 4rem}.who{display:none}
 }
 /* ===== Appearance customiser ===== */
-.content:has(> .ap){max-width:none}
+.content.wide{max-width:none}
 .ap{display:grid;grid-template-columns:minmax(19rem,24rem) minmax(0,1fr);gap:1.2rem;align-items:start;margin-top:1rem}
 .ap-form{position:sticky;top:4.6rem;height:calc(100vh - 6.4rem);min-height:26rem;display:flex;flex-direction:column;background:#fff;border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
 .ap-scroll{flex:1;overflow:auto;padding:.9rem;background:var(--bg)}

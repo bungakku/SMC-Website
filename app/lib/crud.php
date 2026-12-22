@@ -305,10 +305,10 @@ function crud_move(string $key, string $id, string $dir): void
     redirect('admin/c/' . $key);
 }
 
-function admin_page(string $tpl, array $vars, string $title): void
+function admin_page(string $tpl, array $vars, string $title, bool $wide = false): void
 {
     $content = capture($tpl, $vars);
-    view('admin/layout', ['content' => $content, 'title' => $title]);
+    view('admin/layout', ['content' => $content, 'title' => $title, 'wide' => $wide]);
 }
 
 function cell_html(array $col, array $row): string

@@ -15,8 +15,8 @@ Administrators only. Left: controls in folded sections. Right: live preview of t
 1. Pick a **colour set** for a quick start, or open a section and change single items.
 2. Watch the preview. Use **Desktop / Tablet / Mobile** to check each screen, and the page list to look at other pages.
 3. Press **Save changes**. Nothing is public until then ("Unsaved changes" shows while you have edits).
-- **Empty box = Auto** (the school's standard value). The faint number inside is the current value. ↺ puts one item back; **Reset this section** / **Reset all** go further.
-- **Desktop / Tablet / Mobile boxes**: fill only the screens you want to change. Tablet falls back to Desktop, Mobile falls back to Tablet.
+- **Empty box = Auto** (the school's standard value). The faint number inside is the current value. A value you type is kept, even if it equals the standard one; use ↺ to hand it back to Auto. ↺ puts one item back; **Reset this section** / **Reset all** go further.
+- **Desktop / Tablet / Mobile boxes**: fill only the screens you want to change. For most items an empty smaller screen follows the larger one (Mobile → Tablet → Desktop). **School name size, tagline show/hide, menu text size and menu spacing are separate per screen**: an empty box means that screen's own standard value (the faint number).
 - **Logo position** moves the logo left/right/above/below the school name (e.g. *above* on mobile). **Highlighted word** colours part of the name (type e.g. `Cathedral`).
 - Green/red text under colours is the **contrast check**: keep it green (4.5:1 or more) so text stays readable for everyone.
 - A pale text on a pale background, or a huge logo, can look bad – the preview shows it before you save.

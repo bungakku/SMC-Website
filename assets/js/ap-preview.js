@@ -1,8 +1,10 @@
 /* Loaded only inside the Admin > Appearance preview frame (signed-in admins, ?ap_preview=1).
-   Applies the draft CSS sent by the admin page and keeps navigation inside preview mode. */
+   Applies the draft CSS sent by the admin page and keeps links, forms and redirects inside preview mode. */
 (function () {
   'use strict';
-  if (!document.body || !document.body.hasAttribute('data-ap-preview')) { return; }
+  var body = document.body;
+  if (!body || !body.hasAttribute('data-ap-preview')) { return; }
+  var skip = (body.getAttribute('data-ap-skip') || '').split('|').filter(Boolean);
 
   function brand(accent) {
     var el = document.querySelector('.brand-name');
@@ -25,22 +27,56 @@
     if (!d || d.type !== 'ap-draft') { return; }
     var st = document.getElementById('ap-css');
     if (st && typeof d.css === 'string') { st.textContent = d.css; }
-    var b = document.body;
-    Array.prototype.slice.call(b.classList).forEach(function (c) { if (c.indexOf('ap-') === 0) { b.classList.remove(c); } });
-    (d.classes || []).forEach(function (c) { if (/^ap-[a-z0-9-]+$/.test(c)) { b.classList.add(c); } });
+    Array.prototype.slice.call(body.classList).forEach(function (c) { if (c.indexOf('ap-') === 0) { body.classList.remove(c); } });
+    (d.classes || []).forEach(function (c) { if (/^ap-[a-z0-9-]+$/.test(c)) { body.classList.add(c); } });
     brand(typeof d.accent === 'string' ? d.accent : '');
   });
 
-  /* keep links in preview mode */
-  document.addEventListener('click', function (e) {
-    var a = e.target.closest && e.target.closest('a[href]');
-    if (!a || e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || a.target === '_blank') { return; }
-    var u;
-    try { u = new URL(a.href, location.href); } catch (err) { return; }
-    if (u.origin !== location.origin || u.hash && u.pathname === location.pathname) { return; }
-    if (/^\/?(admin|uploads)\b/.test(u.pathname.replace(/^.*?\/(admin|uploads)/, '/$1'))) { return; }
-    u.searchParams.set('ap_preview', '1');
-    e.preventDefault();
-    location.href = u.toString();
+  /* Is this URL a normal public page of this site (not admin, not a file download)? */
+  function inScope(u) {
+    if (u.origin !== location.origin) { return false; }
+    for (var i = 0; i < skip.length; i++) {
+      if (u.pathname === skip[i] || u.pathname.indexOf(skip[i] + '/') === 0) { return false; }
+    }
+    return true;
+  }
+  function parse(href) {
+    try { return new URL(href, location.href); } catch (err) { return null; }
+  }
+
+  /* links: add the flag up front so scripts that read link.href (e.g. "load more") keep it */
+  function tagLinks(root) {
+    (root.querySelectorAll ? root : document).querySelectorAll('a[href]').forEach(function (a) {
+      var h = a.getAttribute('href');
+      if (!h || h.charAt(0) === '#' || /^(mailto|tel|javascript):/i.test(h) || a.target === '_blank' || a.hasAttribute('download')) { return; }
+      var u = parse(h);
+      if (!u || !inScope(u) || u.searchParams.has('ap_preview')) { return; }
+      u.searchParams.set('ap_preview', '1');
+      a.setAttribute('href', u.pathname + u.search + u.hash);
+    });
+  }
+  tagLinks(document);
+  if (window.MutationObserver) {
+    new MutationObserver(function (list) {
+      list.forEach(function (m) { m.addedNodes.forEach(function (n) { if (n.nodeType === 1) { tagLinks(n); } }); });
+    }).observe(document.body, { childList: true, subtree: true });
+  }
+
+  /* forms (search, contact, results lookup): keep the flag on submit; the server keeps it on redirects */
+  document.addEventListener('submit', function (e) {
+    var f = e.target;
+    if (!f || f.tagName !== 'FORM' || f.target === '_blank') { return; }
+    var u = parse(f.getAttribute('action') || location.href);
+    if (!u || !inScope(u)) { return; }
+    if ((f.getAttribute('method') || 'get').toLowerCase() === 'get') {
+      if (!f.querySelector('input[name="ap_preview"]')) {
+        var i = document.createElement('input');
+        i.type = 'hidden'; i.name = 'ap_preview'; i.value = '1';
+        f.appendChild(i);
+      }
+    } else if (!u.searchParams.has('ap_preview')) {
+      u.searchParams.set('ap_preview', '1');
+      f.setAttribute('action', u.pathname + u.search + u.hash);
+    }
   }, true);
 })();

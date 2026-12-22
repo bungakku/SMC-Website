@@ -50,7 +50,7 @@ $flashList = flashes();
 <?php if (!empty($meta['jsonld'])): ?><script type="application/ld+json"><?= json_encode($meta['jsonld'], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) ?></script><?php endif; ?>
 <script nonce="<?= CSP_NONCE ?>">document.documentElement.className='js'</script>
 </head>
-<body class="<?= e(trim(($emblemOn ? 'has-emblem ' : '') . implode(' ', ap_classes($apv)))) ?>"<?= $apPreview ? ' data-ap-preview="1"' : '' ?>>
+<body class="<?= e(trim(($emblemOn ? 'has-emblem ' : '') . implode(' ', ap_classes($apv)))) ?>"<?= $apPreview ? ' data-ap-preview="1" data-ap-skip="' . e((string) parse_url(url('admin'), PHP_URL_PATH) . '|' . (string) parse_url(url('uploads'), PHP_URL_PATH)) . '"' : '' ?>>
 <?php view('partials/sprite'); ?>
 <a class="skip" href="#main">Skip to main content</a>
 <?php view('partials/header', ['by' => $by, 'crumbIds' => $crumbIds, 'siteName' => $siteName]); ?>
