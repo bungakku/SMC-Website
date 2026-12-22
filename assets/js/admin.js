@@ -269,7 +269,7 @@
       if (s2 === 'below' || s2 === 'absent') { notes.push('Phase II not counted (' + (s2 === 'absent' ? 'absent' : 'below the pass mark') + ')'); }
       if (s1 === 'pending' || s2 === 'pending') { notes.push('Phase ' + (s1 === 'pending' ? 'I' : 'II') + ' not entered yet'); }
       var out = fail ? 'FAIL' : wait ? 'AWAIT' : 'PASS';
-      return { total: gt, max: max, outcome: out, grade: fail ? 'FAIL' : wait ? '' : grade(gt, max), detail: 'Tot ' + fmt(tot) + (inn === null ? '' : ' · IN ' + fmt(inn)) + (notes.length ? ' · ' + notes.join('; ') : '') };
+      return { total: gt, max: max, outcome: out, fg: g.fail_grade || '', grade: fail ? (g.fail_grade || 'FAIL') : wait ? '' : grade(gt, max), detail: 'Tot ' + fmt(tot) + (inn === null ? '' : ' · IN ' + fmt(inn)) + (notes.length ? ' · ' + notes.join('; ') : '') };
     };
     var calcSimple = function (g, i) {
       var ab = i.absent, total = 0, max = 0, fail = false, wait = false, rule = g.pass_pct !== null, notes = [];
@@ -289,7 +289,7 @@
       if (!fail && !wait && max === 0) { wait = true; notes.push('No marks entered yet'); }
       if (!fail && !wait && g.pass_pct !== null && max > 0 && total * 100 < Math.round(g.pass_pct * 100) * max / 100) { fail = true; notes.push('Below the overall pass mark'); }
       var out = fail ? 'FAIL' : wait ? 'AWAIT' : (rule ? 'PASS' : '');
-      return { total: total, max: max, outcome: out, grade: fail ? 'FAIL' : wait ? '' : grade(total, max), detail: notes.join('; ') };
+      return { total: total, max: max, outcome: out, fg: g.fail_grade || '', grade: fail ? (g.fail_grade || 'FAIL') : wait ? '' : grade(total, max), detail: notes.join('; ') };
     };
     var SLOTS = { phased: { p1e: 'p1_ext', p1i: 'p1_int', p2e: 'p2_ext', p2i: 'p2_int' }, simple: { int: 'internal', ext: 'external', prac: 'practical' } };
     var rowCfg = function (r) {
@@ -352,9 +352,10 @@
         ov.textContent = +sumL.toFixed(2) + (maxL ? ' / ' + maxL : '');
         pc.textContent = maxL ? '(' + pct.toFixed(2) + '% – grade ' + legacyGrade(pct) + ')' : ''; oo.hidden = true; return;
       }
-      var T = 0, MX = 0, F = false, W = false, P = false;
-      all.forEach(function (s) { T += s.total; MX += s.max; F = F || s.outcome === 'FAIL'; W = W || s.outcome === 'AWAIT'; P = P || s.outcome === 'PASS'; });
-      var oc = F ? 'FAIL' : W ? 'AWAIT' : P ? 'PASS' : '', og = F ? 'FAIL' : W ? '' : grade(T, MX);
+      var T = 0, MX = 0, F = false, W = false, P = false, FG = {};
+      all.forEach(function (s) { T += s.total; MX += s.max; F = F || s.outcome === 'FAIL'; W = W || s.outcome === 'AWAIT'; P = P || s.outcome === 'PASS'; if (s.outcome === 'FAIL') { FG[s.fg || ''] = 1; } });
+      var fgk = Object.keys(FG);
+      var oc = F ? 'FAIL' : W ? 'AWAIT' : P ? 'PASS' : '', og = F ? ((fgk.length === 1 && fgk[0]) || 'FAIL') : W ? '' : grade(T, MX);
       ov.textContent = fmt(T) + (MX ? ' / ' + fmt(MX) : '');
       pc.textContent = MX ? '(' + (T / MX * 100).toFixed(2) + '%)' : '';
       oo.hidden = (oc === 'AWAIT' ? 'Awaited' : og) === ''; oo.textContent = oc === 'AWAIT' ? 'Awaited' : og; oo.className = 'badge ' + (BADGE[oc] || 'info');

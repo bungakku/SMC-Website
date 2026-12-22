@@ -47,7 +47,7 @@ $sel = function (string $name, string $label, array $values, string $cur) {
         <div><dt><?= e(lbl('results.class')) ?></dt><dd><?= e($found['class']) ?><?= $found['section'] ? ' – ' . e($found['section']) : '' ?></dd></div>
       </dl>
 <?php $groups = res_group_layouts($subs); if (count($groups) === 1 && $groups[0]['kind'] === 'classic'): ?>
-      <div class="table-wrap">
+      <div class="table-wrap" tabindex="0" role="region" aria-label="<?= e(lbl('results.marksheet')) ?>">
       <table class="rc-table">
         <thead><tr><th scope="col"><?= e(setting('res_code_label', 'Code')) ?></th><th scope="col"><?= e(lbl('results.subject')) ?></th><th scope="col" class="num"><?= e(lbl('results.internal')) ?><small>/<?= $fmt($mx['internal']) ?></small></th><th scope="col" class="num"><?= e(lbl('results.external')) ?><small>/<?= $fmt($mx['external']) ?></small></th><th scope="col" class="num"><?= e(lbl('results.practical')) ?><small>/<?= $fmt($mx['practical']) ?></small></th><th scope="col" class="num"><?= e(lbl('results.total')) ?></th><th scope="col" class="num"><?= e(lbl('results.grade')) ?></th></tr></thead>
         <tbody>

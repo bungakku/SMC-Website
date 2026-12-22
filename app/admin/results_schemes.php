@@ -86,10 +86,29 @@ function admin_result_schemes_setup(): void
     redirect('admin/results/schemes');
 }
 
+/** One click: the three Classes XI-XII (NBSE HSSLC) schemes. No rules (the subject lists are the school's to enter) and the switch is not touched. */
+function admin_result_schemes_setup_xi(): void
+{
+    require_perm('results');
+    csrf_check();
+    $made = 0;
+    foreach (['xi_70_30', 'xi_50_50', 'xi_80_20'] as $k) {
+        $cfg = rc_norm(rc_presets()[$k]);
+        if (!DB::one('SELECT id FROM result_schemes WHERE name = ?', [$cfg['name']])) {
+            res_scheme_insert($cfg);
+            $made++;
+        }
+    }
+    res_schemes(true);
+    audit('result schemes setup XI/XII', "$made schemes");
+    flash($made ? "$made scheme(s) added for Classes XI and XII. Now add rules below, for example class 11, 12 with subject Physics (70 + 30), and class 11 arts, 12 arts for all subjects (80 + 20). Nothing existing was changed." : 'The Classes XI and XII schemes already exist.');
+    redirect('admin/results/schemes');
+}
+
 /** Scheme config array from the scheme form. */
 function res_scheme_post(array $p, string $kind): array
 {
-    $o = ['kind' => $kind, 'name' => (string) ($p['name'] ?? '')];
+    $o = ['kind' => $kind, 'name' => (string) ($p['name'] ?? ''), 'fail_grade' => (string) ($p['fail_grade'] ?? '')];
     if ($kind === 'phased') {
         foreach (['p1', 'p2'] as $k) {
             $o[$k] = ['ext' => $p[$k . '_ext'] ?? '', 'int' => $p[$k . '_int'] ?? '', 'min' => $p[$k . '_min'] ?? ''];

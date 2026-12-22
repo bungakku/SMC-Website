@@ -4,8 +4,8 @@ $sheet = $mode === 'sheet';
 $fmt = fn($n) => rtrim(rtrim(number_format((float) $n, 2, '.', ''), '0'), '.');
 $gc = fn(string $g) => 'g-' . ($g === 'Awaited' ? 'wait' : strtolower(str_replace('+', 'p', $g)));
 $word = fn(string $t) => match ($t) { 'Awaited' => lbl('results.awaited'), 'FAIL' => lbl('results.fail'), 'AB' => lbl('results.ab'), default => $t };
-$mxl = function (string $text) use ($sheet): string { return $sheet ? '<br><small>(' . e($text) . ')</small>' : '<small>/' . e($text) . '</small>'; };
-$th = fn(string $label, string $max = '', bool $num = true) => '<th scope="col"' . ($num ? ' class="num"' : ($sheet ? ' class="l"' : '')) . '>' . e($label) . ($max !== '' ? $mxl($max) : '') . '</th>';
+$mxl = function (string $text, bool $multi) use ($sheet): string { return $sheet ? '<br><small>(' . e($text) . ')</small>' : '<small>' . ($multi ? '(' . e($text) . ')' : '/' . e($text)) . '</small>'; };
+$th = fn(string $label, string $max = '', bool $num = true, bool $multi = false) => '<th scope="col"' . ($num ? ' class="num"' : ($sheet ? ' class="l"' : '')) . '>' . e($label) . ($max !== '' ? $mxl($max, $multi) : '') . '</th>';
 $cell = function (array $c, bool $isGrade, ?string $max = null) use ($gc, $word, $sheet): string {
     $cls = (string) $c['c'];
     if (str_contains($cls, 'rs-na')) {
@@ -52,7 +52,7 @@ if ($sheet): ?>
 <?php endif; ?>
     <thead><tr><?php if ($hasCode): ?><th scope="col"><?= e(setting('res_code_label', 'Code')) ?></th><?php endif; ?><?= $th(lbl('results.subject'), '', false) ?>
 <?php foreach ($model['cols'] as $col): ?>
-      <?= $th($col['label'], $col['max']) ?>
+      <?= $th($col['label'], $col['max'], true, $col['multi']) ?>
 <?php endforeach; ?>
     </tr></thead>
     <tbody>

@@ -550,6 +550,7 @@ function admin_results_settings(): void
         F('res_max_internal', 'Maximum Internal marks (per subject)', 'number', ['min' => 0, 'max' => 1000, 'required' => 1]),
         F('res_max_external', 'Maximum External marks (per subject)', 'number', ['min' => 0, 'max' => 1000, 'required' => 1]),
         F('res_max_practical', 'Maximum Practical marks (per subject)', 'number', ['min' => 0, 'max' => 1000, 'required' => 1]),
+        F('res_sign_on', 'Signature lines on the printed marksheet', 'select', ['options' => ['1' => 'Show (Principal and Controller of Examinations)', '0' => 'Hide'], 'help' => 'The two titles can be reworded under Texts & labels (Results).']),
         F('res_na_display', 'Subject has no Internal / Practical marks', 'select', ['options' => ['dash' => 'Show a dash ( – )', 'blank' => 'Leave the cell blank'], 'help' => 'Applies to a subject whose Internal or Practical box was left empty (or “-”). A real zero is always shown as 0. Subjects are judged one by one, and a missing part is not counted in that subject’s maximum.']),
     ];
     $errors = [];
@@ -564,6 +565,6 @@ function admin_results_settings(): void
             redirect('admin/results/settings');
         }
     }
-    $vals = settings_all(true) + ['res_max_internal' => 10, 'res_max_external' => 70, 'res_max_practical' => 20, 'res_na_display' => 'dash'];
+    $vals = settings_all(true) + ['res_max_internal' => 10, 'res_max_external' => 70, 'res_max_practical' => 20, 'res_na_display' => 'dash', 'res_sign_on' => '1'];
     admin_page('admin/results_settings', ['fields' => $fields, 'vals' => $vals, 'errors' => $errors], 'Results settings');
 }

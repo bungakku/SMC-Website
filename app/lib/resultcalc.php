@@ -134,6 +134,9 @@ function rc_norm(array $in): array
         throw new InvalidArgumentException('Unknown scheme type.');
     }
     $out = ['v' => 1, 'kind' => $kind, 'name' => rc_str($in['name'] ?? '', 80, 'Marking scheme'), 'scale' => 'scholastic'];
+    // grade printed instead of the word FAIL when the pass rule is not met ('' = FAIL; 'E2' = the NBSE way, which has no per-subject "Fail")
+    $fg = strtoupper(trim((string) ($in['fail_grade'] ?? '')));
+    $out['fail_grade'] = in_array($fg, array_column(RC_SCALE, 1), true) ? $fg : '';
     if ($kind === 'phased') {
         foreach (['p1' => 'Phase I', 'p2' => 'Phase II'] as $k => $_) {
             $p = is_array($in[$k] ?? null) ? $in[$k] : [];
@@ -278,7 +281,7 @@ function rc_calc_phased(array $g, array $in): array
     $outcome = $fail ? 'FAIL' : ($await ? 'AWAIT' : 'PASS');
     return [
         'kind' => 'phased', 'total' => $gt, 'max' => $maxGt, 'outcome' => $outcome,
-        'grade' => $fail ? 'FAIL' : ($await ? '' : rc_grade($gt, $maxGt)),
+        'grade' => $fail ? (($g['fail_grade'] ?? '') ?: 'FAIL') : ($await ? '' : rc_grade($gt, $maxGt)),
         'complete' => !$fail && !$await, 'reasons' => $reasons,
         'p1_ext' => $e1, 'p1_int' => $i1, 'p2_ext' => $count2 ? $e2 : null, 'p2_int' => $count2 ? $i2 : null,
         'p2_raw_ext' => $e2, 'p2_raw_int' => $i2, 's1' => $s1, 's2' => $s2, 'p2_counted' => $count2,
@@ -344,7 +347,7 @@ function rc_calc_simple(array $g, array $in): array
     $outcome = $fail ? 'FAIL' : ($await ? 'AWAIT' : ($rule ? 'PASS' : ''));
     return [
         'kind' => 'simple', 'total' => $total, 'max' => $max, 'outcome' => $outcome,
-        'grade' => $fail ? 'FAIL' : ($await ? '' : rc_grade($total, $max)),
+        'grade' => $fail ? (($g['fail_grade'] ?? '') ?: 'FAIL') : ($await ? '' : rc_grade($total, $max)),
         'complete' => !$fail && !$await, 'reasons' => $reasons, 'vals' => $vals, 'gt' => $total,
     ];
 }
@@ -352,7 +355,7 @@ function rc_calc_simple(array $g, array $in): array
 /**
  * A student's overall result from their subjects. Each subject: total, max (cents), outcome. $scholastic = grade the overall % on
  * the scholastic key (otherwise the caller keeps its own grade).
- * @return array{total:int,max:int,pct:float,outcome:string}
+ * @return array{total:int,max:int,pct:float,outcome:string,fail_grade:string}
  */
 function rc_overall(array $subjects): array
 {
@@ -361,6 +364,7 @@ function rc_overall(array $subjects): array
     $fail = false;
     $await = false;
     $pass = false;
+    $fg = [];
     foreach ($subjects as $s) {
         $t += (int) $s['total'];
         $m += (int) $s['max'];
@@ -368,15 +372,20 @@ function rc_overall(array $subjects): array
         $fail = $fail || $o === 'FAIL';
         $await = $await || $o === 'AWAIT';
         $pass = $pass || $o === 'PASS';
+        if ($o === 'FAIL') {
+            $fg[(string) ($s['fail_grade'] ?? '')] = true;
+        }
     }
-    return ['total' => $t, 'max' => $m, 'pct' => $m > 0 ? round($t / $m * 100, 2) : 0.0, 'outcome' => $fail ? 'FAIL' : ($await ? 'AWAIT' : ($pass ? 'PASS' : ''))];
+    // the grade shown for a failed overall result: the subjects' own fail grade when they all use the same one (e.g. E2), otherwise FAIL
+    return ['total' => $t, 'max' => $m, 'pct' => $m > 0 ? round($t / $m * 100, 2) : 0.0, 'outcome' => $fail ? 'FAIL' : ($await ? 'AWAIT' : ($pass ? 'PASS' : '')),
+        'fail_grade' => count($fg) === 1 ? (string) array_key_first($fg) : ''];
 }
 
 /** Overall grade text for an overall result from rc_overall(). */
 function rc_overall_grade(array $o): string
 {
     if ($o['outcome'] === 'FAIL') {
-        return 'FAIL';
+        return ($o['fail_grade'] ?? '') ?: 'FAIL';
     }
     return $o['outcome'] === 'AWAIT' ? '' : rc_grade($o['total'], $o['max']);
 }
@@ -454,5 +463,9 @@ function rc_presets(): array
         'ext_int_80_20' => ['kind' => 'simple', 'name' => 'External 80 + Internal 20', 'c' => ['internal' => $c('Internal', 20), 'external' => $c('External', 80), 'practical' => $c('Practical', 0, false)], 'pass_pct' => null],
         'ext_pra_80_20' => ['kind' => 'simple', 'name' => 'External 80 + Practical 20', 'c' => ['internal' => $c('Internal', 0, false), 'external' => $c('External', 80), 'practical' => $c('Practical', 20)], 'pass_pct' => null],
         'split_50_50' => ['kind' => 'simple', 'name' => 'External 50 + Practical 50', 'c' => ['internal' => $c('Internal', 0, false), 'external' => $c('External', 50), 'practical' => $c('Practical', 50)], 'pass_pct' => null],
+        // Classes XI and XII (NBSE HSSLC): no per-subject "Fail", the grade is E2; pass 33 marks in a 100-mark subject, Science practical subjects 21 + 12 (Nagaland Board "Management of Examinations", Sec. 4.1-B)
+        'xi_70_30' => ['kind' => 'simple', 'name' => 'Classes XI-XII Science: External 70 + Practical 30', 'fail_grade' => 'E2', 'c' => ['internal' => $c('Internal', 0, false), 'external' => $c('External', 70, true, 21), 'practical' => $c('Practical', 30, true, 12)], 'pass_pct' => null],
+        'xi_50_50' => ['kind' => 'simple', 'name' => 'Classes XI-XII: External 50 + Practical 50 (IP / ITeS)', 'fail_grade' => 'E2', 'c' => ['internal' => $c('Internal', 0, false), 'external' => $c('External', 50), 'practical' => $c('Practical', 50)], 'pass_pct' => 33],
+        'xi_80_20' => ['kind' => 'simple', 'name' => 'Classes XI-XII Arts: External 80 + Internal 20', 'fail_grade' => 'E2', 'c' => ['internal' => $c('Internal', 20), 'external' => $c('External', 80), 'practical' => $c('Practical', 0, false)], 'pass_pct' => 33],
     ];
 }

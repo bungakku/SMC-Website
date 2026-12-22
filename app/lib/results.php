@@ -271,7 +271,8 @@ function res_header(array $h, array $rows): array
         $pct = $maxTotal > 0 ? round($sum / $maxTotal * 100, 2) : 0;
         return $h + ['total' => round($sum, 2), 'max_total' => $maxTotal, 'percentage' => $pct, 'grade' => res_grade((float) $pct), 'outcome' => ''];
     }
-    $o = rc_overall(array_map(fn($r) => ['total' => rc_c($r['total']) ?? 0, 'max' => rc_c($r['_max']) ?? 0, 'outcome' => (string) ($r['outcome'] ?? '')], $rows));
+    $o = rc_overall(array_map(fn($r) => ['total' => rc_c($r['total']) ?? 0, 'max' => rc_c($r['_max']) ?? 0, 'outcome' => (string) ($r['outcome'] ?? ''),
+        'fail_grade' => (string) ((!empty($r['cfg']) ? res_cfg((string) $r['cfg']) : null)['fail_grade'] ?? '')], $rows));
     return $h + ['total' => $o['total'] / 100, 'max_total' => $o['max'] / 100, 'percentage' => $o['pct'], 'grade' => rc_overall_grade($o), 'outcome' => $o['outcome']];
 }
 
@@ -427,7 +428,7 @@ function res_group_layouts(array $subs): array
  * A column's maximum goes into the header when every subject agrees on it; otherwise each cell carries its own "/max".
  * Presentation only: marks, totals and grades come untouched from res_row_cells() / the stored rows.
  * @param array $groups from res_group_layouts()
- * @return array{cols:list<array{key:string,label:string,max:string,cell_max:bool,grade:bool}>,rows:list<array{row:array,cells:array<string,array>,max:array<string,string>}>,wide:bool} wide = 7+ mark columns (scrolls on phones)
+ * @return array{cols:list<array{key:string,label:string,max:string,multi:bool,cell_max:bool,grade:bool}>,rows:list<array{row:array,cells:array<string,array>,max:array<string,string>}>,wide:bool} wide = 7+ mark columns (scrolls on phones)
  */
 function res_table_model(array $groups): array
 {
@@ -493,10 +494,14 @@ function res_table_model(array $groups): array
             continue;
         }
         $d = $defs[$k];
-        $labels = array_unique($d['labels']);
+        $labels = array_values(array_unique($d['labels']));
         $all = !in_array(null, $d['maxes'], true);
-        $u = array_unique($d['maxes']);
-        $cols[] = ['key' => $k, 'label' => count($labels) === 1 ? reset($labels) : $dl[$k], 'max' => $all && count($u) === 1 ? (string) reset($u) : '', 'cell_max' => $all && count($u) > 1, 'grade' => $k === 'grade'];
+        $u = array_values(array_unique($d['maxes']));
+        if ($all) {
+            usort($u, fn($a, $b) => (float) $a <=> (float) $b);   // 20/30/50
+        }
+        // subjects that name a column differently (Theory / External) share the header: every name, once
+        $cols[] = ['key' => $k, 'label' => implode(' / ', $labels), 'max' => $all ? implode('/', $u) : '', 'multi' => $all && count($u) > 1, 'cell_max' => $all && count($u) > 1, 'grade' => $k === 'grade'];
     }
     return ['cols' => $cols, 'rows' => $rows, 'wide' => count($cols) >= 7];
 }
@@ -561,17 +566,22 @@ function res_legend(array $groups): array
     $classic = false;
     $other = false;
     $pass = [];
+    $fg = [];
     foreach ($groups as $g) {
         if ($g['kind'] === 'classic') {
             $classic = true;
             continue;
         }
         $other = true;
+        $fgl = ($g['cfg']['fail_grade'] ?? '') ?: 'FAIL';
+        $fg[$fgl] = true;
         if ($g['kind'] === 'phased') {
             $c = $g['cfg'];
             if ($c['p1']['min'] !== null || $c['p2']['min'] !== null) {
-                $pass[] = 'Pass: at least ' . ($c['p1']['min'] === null ? '–' : rc_f(rc_c($c['p1']['min']))) . ' in the External marks of Phase I and at least ' . ($c['p2']['min'] === null ? '–' : rc_f(rc_c($c['p2']['min']))) . ' in Phase II (Internal marks are not counted for pass or fail). FAIL replaces the grade.';
+                $pass[] = 'Pass: at least ' . ($c['p1']['min'] === null ? '–' : rc_f(rc_c($c['p1']['min']))) . ' in the External marks of Phase I and at least ' . ($c['p2']['min'] === null ? '–' : rc_f(rc_c($c['p2']['min']))) . ' in Phase II (Internal marks are not counted for pass or fail). ' . $fgl . ' replaces the grade.';
             }
+        } elseif (($t = res_simple_pass_text($g['cfg'])) !== '') {
+            $pass[] = $t;
         }
     }
     if ($other) {
@@ -582,11 +592,37 @@ function res_legend(array $groups): array
         }
         $out[] = 'Grades (total out of 100): ' . implode(' · ', $parts);
         $out = array_merge($out, array_values(array_unique($pass)));
+        foreach (array_keys($fg) as $f) {
+            if ($f !== 'FAIL') {
+                $out[] = 'Where the pass rule is not met the grade shown is ' . $f . '.';
+            }
+        }
     }
     if ($classic) {
         $out[] = ($other ? 'Other subjects – grades: ' : 'Grades: ') . 'A+ ≥ 90 · A ≥ 80 · B+ ≥ 70 · B ≥ 60 · C ≥ 50 · D ≥ 40 · F < 40 (percentage)';
     }
     return $out;
+}
+
+/** "Pass (External 70 + Practical 30): at least 21 in External and 12 in Practical." for a simple scheme with pass rules; '' when it has none. */
+function res_simple_pass_text(array $cfg): string
+{
+    $parts = [];
+    $sum = [];
+    foreach (rc_components() as $k) {
+        $c = $cfg['c'][$k];
+        if (!$c['on']) {
+            continue;
+        }
+        $sum[] = $c['label'] . ' ' . rc_f(rc_c($c['max']));
+        if ($c['min'] !== null) {
+            $parts[] = rc_f(rc_c($c['min'])) . ' in ' . $c['label'];
+        }
+    }
+    if ($cfg['pass_pct'] !== null) {
+        $parts[] = rc_f(rc_c($cfg['pass_pct'])) . '% of the total';
+    }
+    return $parts ? 'Pass (' . implode(' + ', $sum) . '): at least ' . implode(' and ', $parts) . '.' : '';
 }
 
 /** Plain-words remark for one reason code of rc_calc(). */

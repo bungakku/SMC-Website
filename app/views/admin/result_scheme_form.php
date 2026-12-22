@@ -45,8 +45,15 @@ $pv = fn(string $k, string $f) => $_POST[$k . '_' . $f] ?? $n($kind === 'phased'
     <div class="field"><label for="sc-pp">Overall pass mark, % of the subject total (optional)</label><input id="sc-pp" type="number" step="0.01" min="0" max="100" name="pass_pct" value="<?= e($_POST['pass_pct'] ?? $n($cfg['pass_pct'] ?? null)) ?>"><small class="help">Leave both this and the pass marks empty and the subject has no pass/fail rule (it is only graded). Nothing is assumed for you.</small></div>
   </div>
 
+  <div class="field"><label for="sc-fg">When a subject does not meet the pass rule, print</label><select id="sc-fg" name="fail_grade">
+    <?php $fgv = (string) ($_POST['fail_grade'] ?? ($cfg['fail_grade'] ?? '')); ?>
+    <option value="" <?= $fgv === '' ? 'selected' : '' ?>>FAIL</option>
+    <option value="E2" <?= $fgv === 'E2' ? 'selected' : '' ?>>E2 (Nagaland board: no “Fail” for a subject)</option>
+    <option value="E1" <?= $fgv === 'E1' ? 'selected' : '' ?>>E1</option>
+  </select><small class="help">Only the printed word changes. The pass rule itself is set above.</small></div>
+
   <div class="field field-check"><label><input type="checkbox" name="active" value="1" <?= $active ? 'checked' : '' ?>> Active (inactive schemes are ignored by the rules)</label></div>
-  <p class="muted small">Grades come from the total out of the subject maximum on the fixed scale: A1 91 and above, A2 81, B1 71, B2 61, C1 51, C2 41, D 40, E1 31, E2 below 31. FAIL overrides the grade.</p>
+  <p class="muted small">Grades come from the total out of the subject maximum on the fixed scale: A1 91 and above, A2 81, B1 71, B2 61, C1 51, C2 41, D 40, E1 31, E2 below 31. A subject that does not meet the pass rule shows the grade chosen above (FAIL by default).</p>
   <div class="form-actions"><button class="btn" type="submit">Save scheme</button> <a class="btn ghost" href="<?= e(url('admin/results/schemes')) ?>">Cancel</a></div>
 </form>
 <?php if ($isEdit): ?>

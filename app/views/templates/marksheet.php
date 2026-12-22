@@ -35,6 +35,9 @@ $fmt = fn($n) => rtrim(rtrim(number_format((float) $n, 2, '.', ''), '0'), '.');
 <?php else: view('partials/result_groups', ['groups' => $groups, 'r' => $r, 'mode' => 'sheet']); ?>
   <p class="foot"><?= implode('<br>', array_map('e', res_legend($groups))) ?></p>
 <?php endif; ?>
+<?php if (setting('res_sign_on', '1') !== '0'): ?>
+  <div class="sign"><div><span><?= e(lbl('results.sign_principal')) ?></span></div><div><span><?= e(lbl('results.sign_controller')) ?></span></div></div>
+<?php endif; ?>
 </main>
 <script src="<?= e(asset('js/site.js')) ?>" defer></script>
 </body></html>

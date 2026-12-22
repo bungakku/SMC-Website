@@ -156,6 +156,8 @@ function label_defs(): array
         'results.percentage' => $a('results', 'Percentage line', 'Percentage:', ['max' => 30]),
         'results.print'      => $a('results', 'Button that opens the marksheet', 'Print marksheet', ['max' => 40]),
         'results.print_pdf'  => $a('results', 'Button on the marksheet page', 'Print / Save as PDF', ['max' => 40]),
+        'results.sign_principal'  => $a('results', 'Signature line at the bottom of the printed marksheet (left)', 'Principal', ['max' => 60]),
+        'results.sign_controller' => $a('results', 'Signature line at the bottom of the printed marksheet (right)', 'Controller of Examinations', ['max' => 60]),
         'results.p1'         => $a('results', 'Two-phase table – Phase I column', 'P-I', ['max' => 20]),
         'results.p2'         => $a('results', 'Two-phase table – Phase II column', 'P-II', ['max' => 20]),
         'results.tot'        => $a('results', 'Two-phase table – External total column', 'Tot', ['max' => 20]),

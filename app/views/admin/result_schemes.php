@@ -3,7 +3,7 @@ $sum = function (array $c): string {
     if ($c['kind'] === 'phased') {
         $m = rc_max($c);
         $mn = fn($p) => $c[$p]['min'] === null ? 'none' : rc_f(rc_c($c[$p]['min']));
-        return 'P-I ' . rc_f($m['p1_ext']) . ($c['int_on'] ? ' + ' . rc_f($m['p1_int']) : '') . ' · P-II ' . rc_f($m['p2_ext']) . ($c['int_on'] ? ' + ' . rc_f($m['p2_int']) : '') . ' · Pass mark on External: ' . $mn('p1') . ' / ' . $mn('p2') . ' · Total ' . rc_f($m['gt']);
+        return 'P-I ' . rc_f($m['p1_ext']) . ($c['int_on'] ? ' + ' . rc_f($m['p1_int']) : '') . ' · P-II ' . rc_f($m['p2_ext']) . ($c['int_on'] ? ' + ' . rc_f($m['p2_int']) : '') . ' · Pass mark on External: ' . $mn('p1') . ' / ' . $mn('p2') . ' · Total ' . rc_f($m['gt']) . ($c['fail_grade'] !== '' ? ' · fail prints ' . $c['fail_grade'] : '');
     }
     $p = [];
     foreach (rc_components() as $k) {
@@ -11,7 +11,7 @@ $sum = function (array $c): string {
             $p[] = $c['c'][$k]['label'] . ' ' . rc_f(rc_c($c['c'][$k]['max'])) . ($k === 'external' && !$c['c'][$k]['req'] ? ' (optional)' : '') . ($c['c'][$k]['show'] ? '' : ' (not printed)') . ($c['c'][$k]['min'] !== null ? ', pass ' . rc_f(rc_c($c['c'][$k]['min'])) : '');
         }
     }
-    return implode(' + ', $p) . ' = ' . rc_f(rc_max($c)['gt']) . ($c['pass_pct'] !== null ? ' · overall pass ' . rc_f(rc_c($c['pass_pct'])) . '%' : '');
+    return implode(' + ', $p) . ' = ' . rc_f(rc_max($c)['gt']) . ($c['pass_pct'] !== null ? ' · overall pass ' . rc_f(rc_c($c['pass_pct'])) . '%' : '') . ($c['fail_grade'] !== '' ? ' · fail prints ' . $c['fail_grade'] : '');
 };
 ?>
 <div class="page-title"><h1>Marking schemes</h1><div class="actions"><a class="btn ghost" href="<?= e(url('admin/results')) ?>">&larr; Exam results</a></div></div>
@@ -33,6 +33,14 @@ $sum = function (array $c): string {
 </section>
 <?php endif; ?>
 
+<?php $xiHave = 0; foreach (['xi_70_30', 'xi_50_50', 'xi_80_20'] as $xk) { $xiHave += in_array($presets[$xk]['name'], array_column($schemes, 'name'), true) ? 1 : 0; } if ($xiHave < 3): ?>
+<section class="card" aria-labelledby="xi-h">
+  <h2 id="xi-h">Classes XI and XII (Science and Arts)</h2>
+  <p>Adds three ready-made schemes: External 70 + Practical 30 (pass 21 + 12), External 50 + Practical 50 for IP / ITeS (overall pass 33%) and External 80 + Internal 20 for Arts (overall pass 33%). A subject that does not pass prints <strong>E2</strong>, not “Fail”. These pass marks follow the Nagaland board booklet; check them against your latest circular and edit a scheme if they differ. No rules are added and nothing existing is changed: afterwards add the rules below (class 11, 12 with the subject names for 70 + 30 or 50 + 50; the Arts classes for all subjects).</p>
+  <form method="post" action="<?= e(url('admin/results/schemes/setup-xi')) ?>"><?= csrf_field() ?><button class="btn" type="submit">Add Classes XI–XII schemes</button></form>
+</section>
+<?php endif; ?>
+
 <h2>Schemes</h2>
 <?php if ($schemes): ?>
 <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Name</th><th>Type</th><th>Settings</th><th>Used by</th><th>Status</th><th class="r">Actions</th></tr></thead><tbody>
@@ -42,7 +50,7 @@ $sum = function (array $c): string {
   <td class="r actions-cell"><a class="btn small" href="<?= e(url('admin/results/schemes/' . $s['id'])) ?>">Edit</a></td></tr>
 <?php endforeach; ?></tbody></table></div>
 <?php else: ?><p class="empty">No schemes yet.</p><?php endif; ?>
-<p class="muted small">Add: <a href="<?= e(url('admin/results/schemes/new?preset=phased')) ?>">Two-phase</a> · <a href="<?= e(url('admin/results/schemes/new?preset=ext_int_80_20')) ?>">External + Internal (80 + 20)</a> · <a href="<?= e(url('admin/results/schemes/new?preset=ext_pra_80_20')) ?>">External + Practical (80 + 20)</a> · <a href="<?= e(url('admin/results/schemes/new?preset=split_50_50')) ?>">External + Practical (50 + 50)</a></p>
+<p class="muted small">Add: <a href="<?= e(url('admin/results/schemes/new?preset=phased')) ?>">Two-phase</a> · <a href="<?= e(url('admin/results/schemes/new?preset=ext_int_80_20')) ?>">External + Internal (80 + 20)</a> · <a href="<?= e(url('admin/results/schemes/new?preset=ext_pra_80_20')) ?>">External + Practical (80 + 20)</a> · <a href="<?= e(url('admin/results/schemes/new?preset=split_50_50')) ?>">External + Practical (50 + 50)</a> · Classes XI–XII: <a href="<?= e(url('admin/results/schemes/new?preset=xi_70_30')) ?>">Science 70 + 30</a>, <a href="<?= e(url('admin/results/schemes/new?preset=xi_50_50')) ?>">IP / ITeS 50 + 50</a>, <a href="<?= e(url('admin/results/schemes/new?preset=xi_80_20')) ?>">Arts 80 + 20</a></p>
 
 <h2>Rules: which class and subject use which scheme</h2>
 <p class="muted small">The most specific rule wins: a rule for a subject beats a rule for a whole class. No matching rule = classic marking. A rule always names a class.</p>
