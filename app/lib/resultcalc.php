@@ -23,6 +23,9 @@ declare(strict_types=1);
 /** Scholastic grade key: lowest percentage of the subject maximum (= G.T out of 100) for each grade. */
 const RC_SCALE = [[91, 'A1'], [81, 'A2'], [71, 'B1'], [61, 'B2'], [51, 'C1'], [41, 'C2'], [40, 'D'], [31, 'E1'], [0, 'E2']];
 
+/** The only grades a scheme may print instead of the word FAIL (the failing grades of the key). */
+const RC_FAIL_GRADES = ['E1', 'E2'];
+
 /** Phase statuses */
 const RC_ST_OK = 'ok', RC_ST_PENDING = 'pending', RC_ST_BELOW = 'below', RC_ST_ABSENT = 'absent';
 
@@ -134,9 +137,10 @@ function rc_norm(array $in): array
         throw new InvalidArgumentException('Unknown scheme type.');
     }
     $out = ['v' => 1, 'kind' => $kind, 'name' => rc_str($in['name'] ?? '', 80, 'Marking scheme'), 'scale' => 'scholastic'];
-    // grade printed instead of the word FAIL when the pass rule is not met ('' = FAIL; 'E2' = the NBSE way, which has no per-subject "Fail")
+    // grade printed instead of the word FAIL when the pass rule is not met: '' = FAIL, or one of the failing grades E1 / E2
+    // (E2 = the NBSE way, which has no per-subject "Fail"). Passing grades (A1..D) are refused, so a failed subject can never print a good grade.
     $fg = strtoupper(trim((string) ($in['fail_grade'] ?? '')));
-    $out['fail_grade'] = in_array($fg, array_column(RC_SCALE, 1), true) ? $fg : '';
+    $out['fail_grade'] = in_array($fg, RC_FAIL_GRADES, true) ? $fg : '';
     if ($kind === 'phased') {
         foreach (['p1' => 'Phase I', 'p2' => 'Phase II'] as $k => $_) {
             $p = is_array($in[$k] ?? null) ? $in[$k] : [];
@@ -463,7 +467,7 @@ function rc_presets(): array
         'ext_int_80_20' => ['kind' => 'simple', 'name' => 'External 80 + Internal 20', 'c' => ['internal' => $c('Internal', 20), 'external' => $c('External', 80), 'practical' => $c('Practical', 0, false)], 'pass_pct' => null],
         'ext_pra_80_20' => ['kind' => 'simple', 'name' => 'External 80 + Practical 20', 'c' => ['internal' => $c('Internal', 0, false), 'external' => $c('External', 80), 'practical' => $c('Practical', 20)], 'pass_pct' => null],
         'split_50_50' => ['kind' => 'simple', 'name' => 'External 50 + Practical 50', 'c' => ['internal' => $c('Internal', 0, false), 'external' => $c('External', 50), 'practical' => $c('Practical', 50)], 'pass_pct' => null],
-        // Classes XI and XII (NBSE HSSLC): no per-subject "Fail", the grade is E2; pass 33 marks in a 100-mark subject, Science practical subjects 21 + 12 (Nagaland Board "Management of Examinations", Sec. 4.1-B)
+        // Classes XI and XII (NBSE HSSLC): no per-subject "Fail", the grade is E2. #ASSUME pass marks (33 % of a 100-mark subject; Science practical subjects 21 External + 12 Practical, each separately) were read from the Nagaland Board "Management of Examinations" booklet (Sec. 4.1-B) through a summarising tool and are NOT yet confirmed against the current circular; they are per-subject only (no 165/500 aggregate or divisions)
         'xi_70_30' => ['kind' => 'simple', 'name' => 'Classes XI-XII Science: External 70 + Practical 30', 'fail_grade' => 'E2', 'c' => ['internal' => $c('Internal', 0, false), 'external' => $c('External', 70, true, 21), 'practical' => $c('Practical', 30, true, 12)], 'pass_pct' => null],
         'xi_50_50' => ['kind' => 'simple', 'name' => 'Classes XI-XII: External 50 + Practical 50 (IP / ITeS)', 'fail_grade' => 'E2', 'c' => ['internal' => $c('Internal', 0, false), 'external' => $c('External', 50), 'practical' => $c('Practical', 50)], 'pass_pct' => 33],
         'xi_80_20' => ['kind' => 'simple', 'name' => 'Classes XI-XII Arts: External 80 + Internal 20', 'fail_grade' => 'E2', 'c' => ['internal' => $c('Internal', 20), 'external' => $c('External', 80), 'practical' => $c('Practical', 0, false)], 'pass_pct' => 33],

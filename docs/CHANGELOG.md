@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.11.4 – Exam results: "print on fail" restricted to E1 / E2
+- **Fix:** the scheme option *When the pass rule is not met, print* now accepts only **FAIL, E2 or E1**. Before, a hand-crafted request could store a passing grade (for example A1) there and a failed subject would print that grade. The form always offered only the three safe values; the server now enforces the same. A scheme already carrying any other value is read as FAIL.
+- **Wording:** the notes about the Classes XI–XII pass marks now say clearly that they are **assumptions to confirm against the current NBSE circular** and are per subject only (no 165 / 500 aggregate and no divisions).
+- **Unchanged:** marks, totals, grades, pass rules, schemes, rules, marksheet, CSV, entry form. No database change (still version 9).
+
 ## 1.11.3 – Exam results: Classes XI–XII schemes, maximum marks in the header, E2 instead of FAIL, signatures
 - **Maximum marks in the header:** when subjects in one table use different maximums for a column, the header now lists them, for example **Practical (20/30/50)** or **External (50/70)**, and every mark still carries its own small /max. A column with a single maximum looks as before (Internal /20). No Total maximum in the header.
 - **Classes XI and XII (NBSE HSSLC):** three ready-made schemes, added with one click (**Exam results → Marking schemes → Add Classes XI–XII schemes**; the button disappears once they exist): *External 70 + Practical 30* (Science), *External 50 + Practical 50* (IP / ITeS), *External 80 + Internal 20* (Arts). The switch is not touched and **no rule is added automatically**: add rules for the classes and subjects you use (for example class `11 science, 12 science` with Physics, Chemistry → 70 + 30 and IP, ITeS → 50 + 50; class `11 arts, 12 arts` with no subject → 80 + 20).
