@@ -193,3 +193,59 @@ function clean_url(mixed $u, int $max = 500): string
     }
     return mb_substr($u, 0, $max);
 }
+
+/**
+ * Whatever was pasted for the Google Map, turned into a link the Contact page can show in a frame – or '' when it cannot.
+ * Accepts the whole <iframe …> code from Google ("Share → Embed a map"), the embed link itself, or an ordinary Google Maps
+ * address link that names a place or holds ?q= / @lat,lng (shown through Google's keyless "output=embed" view).
+ * Short links (maps.app.goo.gl, goo.gl/maps) cannot be resolved here and are refused.
+ */
+function map_embed_url(string $raw): string
+{
+    $raw = trim($raw);
+    if ($raw === '' || strlen($raw) > 6000) {
+        return '';
+    }
+    if (stripos($raw, '<iframe') !== false) {
+        if (!preg_match('~\ssrc\s*=\s*(["\'])(.*?)\1~is', $raw, $m)) {
+            return '';
+        }
+        $raw = $m[2];
+    }
+    $raw = trim(html_entity_decode($raw, ENT_QUOTES | ENT_HTML5, 'UTF-8'));
+    if ($raw === '' || strlen($raw) > 4000 || preg_match('/[\x00-\x20"<>\\\\]/', $raw)) {
+        return '';
+    }
+    $p = parse_url($raw);
+    if (!is_array($p) || strtolower((string) ($p['scheme'] ?? '')) !== 'https' || isset($p['user']) || isset($p['port'])) {
+        return '';
+    }
+    $host = strtolower((string) ($p['host'] ?? ''));
+    if (!in_array($host, ['www.google.com', 'google.com', 'maps.google.com'], true)) {
+        return '';
+    }
+    $path = (string) ($p['path'] ?? '');
+    if (str_contains($path, '..') || str_contains($path, '//') || stripos($path, '%2e') !== false || stripos($path, '%2f') !== false) {
+        return '';
+    }
+    parse_str((string) ($p['query'] ?? ''), $q);
+    // 1. Google's own embed link: used exactly as given
+    if (preg_match('~^/maps/embed(/|$)~i', $path) && !empty($p['query'])) {
+        return 'https://www.google.com' . $path . '?' . $p['query'];
+    }
+    // 2. an address link: find what to show
+    $place = '';
+    if (isset($q['q']) && is_string($q['q']) && trim($q['q']) !== '') {
+        $place = trim($q['q']);
+    } elseif (isset($q['query']) && is_string($q['query']) && trim($q['query']) !== '') {
+        $place = trim($q['query']);
+    } elseif (preg_match('~^/maps/(?:place|search)/([^/]+)~i', $path, $m)) {
+        $place = trim(urldecode(str_replace('+', ' ', $m[1])));
+    } elseif (preg_match('~/@(-?\d{1,3}(?:\.\d+)?),(-?\d{1,3}(?:\.\d+)?)~', $path, $m)) {
+        $place = $m[1] . ',' . $m[2];
+    }
+    if ($place === '' || !preg_match('~^/maps(/|$)~i', $path)) {
+        return '';
+    }
+    return 'https://maps.google.com/maps?q=' . rawurlencode(mb_substr($place, 0, 200)) . '&z=15&output=embed';
+}

@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.5.3 – Google Map on the Contact page
+- **Cause:** Google's embed links are 600–900 characters long, but the map field cut everything after 500 characters, so the map never loaded. Pasting Google's whole `<iframe …>` code (what the Share → Embed a map → COPY HTML button gives) was not accepted at all.
+- **Now (Site settings → Contact → Google Map):** paste the **whole iframe code** – the link inside it is picked out and saved complete. The bare embed link also works, and so does an ordinary Google Maps place link from the address bar (shown through Google's key-free embed view). Empty = no map.
+- **Safe by design:** only `https` links on google.com / maps.google.com are accepted; anything else (other sites, `javascript:`, short links such as maps.app.goo.gl, links with quotes or `..`) is refused with a message saying what to paste instead. The Contact page re-checks the stored value before showing it. The page's security policy already allowed Google frames and is unchanged.
+- **If your map link was saved before:** it was cut off, so paste it again once.
+- Upgrade: files only, no database change (DB version stays 6).
+
 ## 1.5.2 – School name line breaks, no inner-page banner
 - **`<br>` showing as text in the footer (and other places) – fixed.** A `<br>` typed into Site settings → School name worked in the header but was printed literally in the footer, the copyright line, the browser tab title, search-engine data, contact-form e-mail subjects, the marksheet/result heading and the admin screens. Now: the **header and footer** break the name into lines where you typed `<br>` (`<br>`, `<br/>`, `<BR />` all work); **everywhere else** the break becomes a single space. Anything else typed in the name is still shown as plain text (never run as code). The School name field's help text now says this. The optional *Header text* in Appearance still overrides the header only.
 - **Inner-page title banner removed (default).** Every page except Home used to start with a blue banner holding the breadcrumb ("Home / About Us") and the title. Now the page title is a plain heading with a thin gold underline directly above the content; no banner, no breadcrumb. News articles, albums, results, gallery and contact pages follow the same rule. The per-page *Show the title on the page* switch still works (off = heading kept for screen readers only).

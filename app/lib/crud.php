@@ -37,6 +37,8 @@ function field_html(array $f, $v): string
             return '<div class="field field-check"><label><input type="checkbox" name="' . $n . '" value="1"' . ($v ? ' checked' : '') . '> ' . $label . '</label>' . $help . '</div>';
         case 'textarea':
             return '<div class="field">' . $lab . '<textarea id="' . $id . '" name="' . $n . '" rows="' . (int) ($f['rows'] ?? 4) . '"' . $req . $max . '>' . $val . '</textarea>' . $help . '</div>';
+        case 'map':
+            return '<div class="field">' . $lab . '<textarea id="' . $id . '" name="' . $n . '" rows="3" spellcheck="false" autocomplete="off" placeholder="&lt;iframe src=&quot;https://www.google.com/maps/embed?pb=…&quot; …&gt;&lt;/iframe&gt;">' . $val . '</textarea>' . $help . '</div>';
         case 'richtext':
             return '<div class="field">' . $lab . '<div class="rte" data-rte data-links="' . e(rte_link_list()) . '"><textarea id="' . $id . '" name="' . $n . '" class="rte-src" rows="14">' . $val . '</textarea></div>' . $help . '</div>';
         case 'select':
@@ -104,6 +106,12 @@ function crud_collect(array $fields, array $src, array $files = []): array
                 break;
             case 'url':
                 $val = clean_url((string) $raw, (int) ($f['max'] ?? 500));
+                break;
+            case 'map':
+                $val = map_embed_url((string) $raw);
+                if ($val === '' && trim((string) $raw) !== '') {
+                    $err[] = "$label: this link cannot be shown on the page. In Google Maps choose Share → Embed a map → COPY HTML and paste the whole code here. (Short links such as maps.app.goo.gl cannot be embedded.)";
+                }
                 break;
             case 'file':
                 $val = clean_url((string) $raw, 500);

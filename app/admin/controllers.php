@@ -130,7 +130,7 @@ function settings_schema(): array
             F('email', 'Public email', 'email'),
             F('office_hours', 'Office hours', 'textarea', ['rows' => 2, 'max' => 300]),
             F('contact_to_email', 'Send contact-form messages to', 'email', ['help' => 'Messages are always saved in the admin; this also emails a copy.']),
-            F('map_url', 'Google Maps embed link', 'url', ['help' => 'Google Maps → Share → Embed a map → copy only the address inside src="…".']),
+            F('map_url', 'Google Map', 'map', ['help' => 'Google Maps → find the school → Share → Embed a map → COPY HTML → paste the whole code here (the link inside it is picked out automatically). Empty = no map. A normal place link from the address bar also works; short links (maps.app.goo.gl) do not.']),
         ],
         'Links & footer' => [
             // Social icons appear in the top bar, footer and Contact page – only for the links filled in below.

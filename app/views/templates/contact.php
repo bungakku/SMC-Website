@@ -2,7 +2,8 @@
 /** @var array $page @var array $errors @var array $old @var string $curl @var array $crumbs @var array $docs */
 view('partials/page_head', ['heading' => $page['title'], 'crumbs' => $crumbs, 'showTitle' => page_shows_title($page)]);
 $map = (string) setting('map_url', '');
-$mapOk = preg_match('#^https://(www\.)?google\.com/maps/embed\?#i', $map) === 1;
+$map = map_embed_url($map);
+$mapOk = $map !== '';
 ?>
 <section class="section">
   <div class="container contact-grid">

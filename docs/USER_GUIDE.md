@@ -30,6 +30,9 @@ Change the headings, buttons and short messages visitors see (e.g. *Events, Camp
 - Keep placeholders such as `{n}` (a number) or `{page}` / `{pages}` where shown.
 - Plain text only (no HTML). Page titles and menu names stay in *Pages & menu*; school name, tagline, motto in *Site settings*; slide and quick-link titles in their own lists.
 
+## Map on the Contact page
+Site settings → Contact → **Google Map**: in Google Maps find the school → **Share → Embed a map → COPY HTML** → paste the whole code into the box → Save. (A normal place link from the address bar also works; short `maps.app.goo.gl` links do not.) Empty the box to remove the map.
+
 ## Social icons
 Site settings → Links & footer: paste the full link (https://…) for Facebook, Instagram, YouTube, X, WhatsApp (`https://wa.me/91XXXXXXXXXX`) and LinkedIn. Icons show in the top bar, footer and Contact page. Leave a field empty to hide that icon.
 

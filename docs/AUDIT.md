@@ -72,6 +72,10 @@ Then: http:// address redirects to https://; padlock shows; Admin → System che
 - Live preview receives the header name as plain text and builds nodes with `createTextNode` (no `innerHTML`).
 - `show_title` is a 0/1 column; the heading stays in the page as a screen-reader heading when hidden (accessibility and SEO unchanged).
 
+## 1.5.3 review notes (map embed)
+- `map_embed_url()` is the single gatekeeper (used when saving and again when rendering): scheme `https` only, host exactly `www.google.com`, `google.com` or `maps.google.com`, no user-info or port, no whitespace/quotes/angle brackets/backslashes, no `..`, `//` or encoded `%2e`/`%2f` in the path, embed path must be `/maps/embed…` with a query; ordinary address links are rebuilt from the place name into a fixed `https://maps.google.com/maps?q=…&z=15&output=embed` URL (the place is `rawurlencode`d). The frame `src` is output through `e()`. CSP `frame-src` is unchanged (self, www.google.com, maps.google.com, youtube-nocookie).
+- Tests: 20 refused inputs (other hosts, look-alike hosts, user-info, port, quotes/script injection, `..`, encoded dots, short links, non-https, empty iframe, truncated iframe), 8 accepted forms incl. a 635-character embed link, admin round trip (value saved whole; bad link refused with message; old value kept), Contact page output, foreign value already in the database never framed.
+
 ## 1.5.2 review notes (name breaks, inner-page heading)
 - The School name is still stored as typed and always output through `e()`. New helpers (`name_breaks`, `plain_name`, `school_name`, `school_name_html`) only convert `<br>` variants (regex `<\s*br\s*/?\s*>`, case-insensitive) to newlines/spaces; `school_name_html()` re-emits a literal `<br>` between escaped lines. Verified with `<script>` in the name: shown as text on every public page.
 - `page_banner` / `section_menu` are allow-listed selects; any other stored value behaves as the default (plain heading / menu hidden).
