@@ -556,20 +556,25 @@ function admin_results_settings(): void
         F('res_hd_practical', 'Practical heading: maximum marks', 'text', ['max' => 24, 'help' => 'For example 30/50']),
         F('res_hd_total', 'Total heading: maximum marks', 'text', ['max' => 24, 'help' => 'For example 100']),
         F('res_sign_on', 'Signature lines on the printed marksheet', 'select', ['options' => ['1' => 'Show (Principal and Controller of Examinations)', '0' => 'Hide'], 'help' => 'The two titles can be reworded under Texts & labels (Results).']),
+        F('res_mn_mode', 'Maximum-mark notes at the bottom of the marksheet', 'select', ['group' => 'mn', 'options' => ['auto' => 'Automatic – worked out from the subjects of each student (as before)', 'list' => 'Print my list below (the same on every marksheet)', 'off' => 'Do not print'], 'help' => 'Presentation only: marks, totals and grades are not affected. The notes sit under the grading scheme.']),
+        F('res_mn_filter', 'With my list: subjects a student does not have', 'select', ['group' => 'mn', 'options' => ['0' => 'Print the list exactly as typed', '1' => 'Leave them out (a line with no subject left is not printed)'], 'help' => 'Names must match the subject names on the marksheets (capital letters do not matter).']),
         F('res_na_display', 'Subject has no Internal / Practical marks', 'select', ['options' => ['dash' => 'Show a dash ( – )', 'blank' => 'Leave the cell blank'], 'help' => 'Applies to a subject whose Internal or Practical box was left empty (or “-”). A real zero is always shown as 0. Subjects are judged one by one, and a missing part is not counted in that subject’s maximum.']),
     ];
     $errors = [];
     if (is_post()) {
         csrf_check();
         [$data, $errors] = crud_collect($fields, $_POST);
+        [$mnClean, $mnErr] = res_mn_clean($_POST['mn'] ?? []);
+        $errors = array_merge($errors, $mnErr);
         if (!$errors) {
             foreach ($data as $k => $v) {
                 set_setting($k, (string) $v);
             }
+            set_setting('res_mnotes', (string) json_encode($mnClean, JSON_UNESCAPED_UNICODE));
             flash('Results settings saved. New and imported results use the updated maximum marks; re-save older results to recalculate them.');
             redirect('admin/results/settings');
         }
     }
-    $vals = settings_all(true) + ['res_max_internal' => 10, 'res_max_external' => 70, 'res_max_practical' => 20, 'res_na_display' => 'dash', 'res_sign_on' => '1', 'res_hd_on' => '1', 'res_hd_internal' => '10/20', 'res_hd_external' => '40/70/80', 'res_hd_practical' => '30/50', 'res_hd_total' => '100'];
-    admin_page('admin/results_settings', ['fields' => $fields, 'vals' => $vals, 'errors' => $errors], 'Results settings');
+    $vals = settings_all(true) + ['res_max_internal' => 10, 'res_max_external' => 70, 'res_max_practical' => 20, 'res_na_display' => 'dash', 'res_sign_on' => '1', 'res_hd_on' => '1', 'res_hd_internal' => '10/20', 'res_hd_external' => '40/70/80', 'res_hd_practical' => '30/50', 'res_hd_total' => '100', 'res_mn_mode' => 'auto', 'res_mn_filter' => '0'];
+    admin_page('admin/results_settings', ['fields' => $fields, 'vals' => $vals, 'errors' => $errors, 'mn' => is_post() && $errors ? ($_POST['mn'] ?? []) : res_mn_load()], 'Results settings');
 }

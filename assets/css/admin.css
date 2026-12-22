@@ -247,3 +247,4 @@ dialog.picker::backdrop{background:rgba(20,10,12,.6)}
   .marks-enh .subj-cell{min-width:0}.marks-enh .tot .small{max-width:none}
   .marks-enh tfoot td{padding:.5rem .8rem}.marks-enh tfoot td.r{text-align:left;padding-bottom:0}
 }
+.mn-set{margin:0 0 .9rem;padding:.4rem .9rem .9rem;border:1.5px solid #d6cdc0;border-radius:6px;min-width:0}.mn-set legend{font-weight:600;padding:0 .35rem}.mn-row{display:grid;grid-template-columns:5.2rem minmax(0,1fr);gap:.5rem;margin-top:.5rem}

@@ -34,10 +34,10 @@ $fmt = fn($n) => rtrim(rtrim(number_format((float) $n, 2, '.', ''), '0'), '.');
 <?php else: view('partials/result_groups', ['groups' => $groups, 'r' => $r, 'mode' => 'sheet']); endif; ?>
 <?php /* bottom of the sheet, in this order: counter-sign area, grading scheme, maximum-mark notes */ ?>
 <?php if (setting('res_sign_on', '1') !== '0'): ?>
-  <div class="sign"><div><span><?= e(lbl('results.sign_principal')) ?></span></div><div><span><?= e(lbl('results.sign_controller')) ?></span></div></div>
+  <div class="sign"><div><span><?= e(lbl('results.sign_controller')) ?></span></div><div><span><?= e(lbl('results.sign_principal')) ?></span></div></div>
 <?php endif; ?>
   <p class="foot grading"><?= implode('<br>', array_map('e', res_legend($groups, rn_for((string) $r['class'])))) ?></p>
-<?php if ($mnotes = res_max_notes($groups, $mx)): ?>
+<?php if ($mnotes = res_marksheet_notes($groups, $mx)): ?>
   <p class="foot mnotes"><strong><?= e(lbl('results.max_notes')) ?></strong><br><?= implode('<br>', array_map('e', $mnotes)) ?></p>
 <?php endif; ?>
 </main>

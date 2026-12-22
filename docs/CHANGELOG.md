@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.13.1 – Marksheet: Controller left / Principal right, more room to sign, editable maximum-mark notes
+- **Signatures swapped:** *Controller of Examinations* now stands on the left and *Principal* on the right, each title under its own line (markup order = visual order). The two titles can still be reworded under Texts & labels (Results).
+- **More vertical space** between the marks table and the signature lines (≈ 22 mm → 34 mm on paper and wide screens; also larger on phones). The sheet still prints on one A4 page.
+- **Maximum-mark notes are editable:** Exam results → **Results settings → Maximum-mark notes under the grading scheme**. Choose **Automatic** (as before, the default), **Print my list** or **Do not print**. With the list: for Internal, External and Practical up to three lines of *maximum marks* + *applicable subjects* (empty = all subjects, wording editable as "all subjects" under Texts & labels). Optional: leave out subjects a student does not have, so one list serves Science, Arts and Commerce sheets. Nothing is recalculated; marks, totals, grades and results are untouched.
+- No database migration. New settings: `res_mn_mode` (`auto` | `list` | `off`), `res_mn_filter` (`0` | `1`), `res_mnotes` (JSON).
+
 ## 1.13.0 – New home page design "Immersive" (depth and motion, opt-in)
 - **Fifth design in Admin → Home page design: Immersive.** Classic stays the default; nothing changes for visitors until an administrator presses **Use this design**. Preview it first (admin-only bar, not indexed, nothing saved).
 - **What it looks like:** a taller hero whose photo shifts slightly against the headline when the mouse moves (parallax) with a soft light that follows the pointer; quick-link cards overlap the hero edge; layered shadows and accent underlines on headings; welcome photo swings in as it scrolls into view; quick-link and update cards tilt a few degrees in 3D under the mouse. Same sections, same text, same photos, same links as Classic.

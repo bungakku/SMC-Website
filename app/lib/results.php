@@ -658,11 +658,123 @@ function res_max_notes(array $groups, array $mx): array
         krsort($by[$k], SORT_NUMERIC);
         $parts = [];
         foreach ($by[$k] as $max => $names) {
-            $parts[] = $max . ' – ' . (count($names) === $all ? 'all subjects' : implode(', ', array_unique($names)));
+            $parts[] = $max . ' – ' . (count($names) === $all ? lbl('results.all_subjects') : implode(', ', array_unique($names)));
         }
         $out[] = lbl($lb) . ': ' . implode(' · ', $parts);
     }
     return $out;
+}
+
+/** The three components of the maximum-mark notes (label keys), up to RES_MN_ROWS "maximum + subjects" lines each. Presentation only. */
+const RES_MN_COMPONENTS = ['internal' => 'results.internal', 'external' => 'results.external', 'practical' => 'results.practical'];
+const RES_MN_ROWS = 3;
+
+/** Subject names from a comma / semicolon / new-line separated text: trimmed, control characters removed, 60 characters each. @return string[] */
+function res_mn_names(string $s): array
+{
+    $out = [];
+    foreach (preg_split('~[,;\r\n]+~u', $s) ?: [] as $p) {
+        $p = trim((string) preg_replace('~\s+~u', ' ', (string) preg_replace('~[\x00-\x1F\x7F]~u', '', $p)));
+        if ($p !== '') {
+            $out[] = mb_substr($p, 0, 60, 'UTF-8');
+        }
+    }
+    return array_slice($out, 0, 30);
+}
+
+/**
+ * Cleans the posted (or stored) note lines. A line needs a maximum; empty subjects mean "all subjects".
+ * @param mixed $in ['internal' => [['max' => '50', 'sub' => 'English, Alt. English'], …], …]
+ * @return array{0:array<string,array<int,array{max:string,sub:string}>>,1:string[]} lines, errors
+ */
+function res_mn_clean($in): array
+{
+    $out = [];
+    $err = [];
+    foreach (RES_MN_COMPONENTS as $k => $lb) {
+        $rows = [];
+        $src = is_array($in) && is_array($in[$k] ?? null) ? array_values($in[$k]) : [];
+        foreach (array_slice($src, 0, RES_MN_ROWS) as $i => $r) {
+            if (!is_array($r)) {
+                continue;
+            }
+            $raw = trim((string) ($r['max'] ?? ''));
+            $max = mb_substr(trim((string) preg_replace('~[^0-9./,+ \-]+~u', '', $raw)), 0, 12, 'UTF-8');
+            $sub = implode(', ', res_mn_names((string) ($r['sub'] ?? '')));
+            if ($max === '') {
+                if ($raw !== '' || $sub !== '') {
+                    $err[] = lbl($lb) . ' line ' . ($i + 1) . ': type the maximum marks as a number (for example 50), or clear the line.';
+                }
+                continue;
+            }
+            $rows[] = ['max' => $max, 'sub' => $sub];
+        }
+        $out[$k] = $rows;
+    }
+    return [$out, $err];
+}
+
+/** The saved note lines (setting res_mnotes, JSON), cleaned again on every read. */
+function res_mn_load(): array
+{
+    $j = json_decode((string) setting('res_mnotes', ''), true);
+    return res_mn_clean(is_array($j) ? $j : [])[0];
+}
+
+/** Lowercase, single-spaced subject name for matching the list against the subjects of one sheet. */
+function res_mn_key(string $n): string
+{
+    return mb_strtolower(trim((string) preg_replace('~\s+~u', ' ', $n)), 'UTF-8');
+}
+
+/**
+ * Notes from the administrator's own list (Exam results → Settings). With res_mn_filter on, subject names that this student's sheet does not have are left out
+ * (and a line without any subject left is not printed); a line with no subjects typed means "all subjects".
+ * @param array $groups from res_group_layouts()  @return string[]
+ */
+function res_max_notes_list(array $groups): array
+{
+    $cfg = res_mn_load();
+    $filter = setting('res_mn_filter', '0') === '1';
+    $on = [];
+    if ($filter) {
+        foreach ($groups as $g) {
+            foreach ($g['rows'] as $x) {
+                $on[res_mn_key((string) $x['row']['name'])] = true;
+            }
+        }
+    }
+    $out = [];
+    foreach (RES_MN_COMPONENTS as $k => $lb) {
+        $parts = [];
+        foreach ($cfg[$k] ?? [] as $r) {
+            if ($r['sub'] === '') {
+                $parts[] = $r['max'] . ' – ' . lbl('results.all_subjects');
+                continue;
+            }
+            $names = res_mn_names($r['sub']);
+            if ($filter) {
+                $names = array_values(array_filter($names, fn($n) => isset($on[res_mn_key($n)])));
+            }
+            if ($names) {
+                $parts[] = $r['max'] . ' – ' . implode(', ', $names);
+            }
+        }
+        if ($parts) {
+            $out[] = lbl($lb) . ': ' . implode(' · ', $parts);
+        }
+    }
+    return $out;
+}
+
+/** Lines of the maximum-marks notes at the bottom of the marksheet, by the Results setting: automatic (default), the administrator's list, or none. @return string[] */
+function res_marksheet_notes(array $groups, array $mx): array
+{
+    $m = (string) setting('res_mn_mode', 'auto');
+    if ($m === 'off') {
+        return [];
+    }
+    return $m === 'list' ? res_max_notes_list($groups) : res_max_notes($groups, $mx);
 }
 
 /** Grade key as text lines for marksheets, for the table kinds present in $groups. @return string[] */
