@@ -454,3 +454,34 @@ function admin_result_sheet_marks(): void
     fclose($o);
     exit;
 }
+
+/** Exam results -> NBSE norms by class: the switch and the profile table (words, failing-subject grade, grade column, aggregate / division). */
+function admin_result_norms(): void
+{
+    require_perm('results');
+    if (is_post()) {
+        csrf_check();
+        if (isset($_POST['reset'])) {
+            set_setting('res_norms', '');
+            rn_profiles(true);
+            audit('result norms reset', 'defaults');
+            flash('The profiles are back to the NBSE defaults.');
+            redirect('admin/results/norms');
+        }
+        $saved = [];
+        foreach (rn_defaults() as $k => $d) {
+            $in = $_POST['n'][$k] ?? [];
+            if (is_array($in)) {
+                $in['agg'] = !empty($in['agg']) ? 1 : 0;
+                $saved[$k] = rn_clean($in, $d);
+            }
+        }
+        set_setting('res_norms', json_encode($saved, JSON_UNESCAPED_UNICODE));
+        set_setting('res_norms_on', !empty($_POST['on']) ? '1' : '0');
+        rn_profiles(true);
+        audit('result norms saved', !empty($_POST['on']) ? 'on' : 'off');
+        flash(!empty($_POST['on']) ? 'NBSE norms are ON for the classes listed. Results already saved are shown by the new rules; nothing is recalculated or changed in the database.' : 'NBSE norms are OFF: results look exactly as before.');
+        redirect('admin/results/norms');
+    }
+    admin_page('admin/result_norms', ['on' => rn_on(), 'profiles' => rn_profiles(true)], 'NBSE norms by class');
+}

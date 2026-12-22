@@ -2,7 +2,7 @@
 declare(strict_types=1);
 
 /** Current schema version. Bump when install/schema.sql changes and add a step below. */
-const DB_VERSION = 9;
+const DB_VERSION = 10;
 
 /** Upgrades an older database in place (safe to run repeatedly). */
 function migrate_run(): void
@@ -100,6 +100,13 @@ function migrate_run(): void
             $n = res_recalc_scheme_rows();
             if ($n > 0) {
                 error_log(date('c') . " migrate v9: re-evaluated $n scheme subject row(s)");
+            }
+        }
+        // v10 (1.12.0): classic grades are labelled with the NBSE key (A1 .. E2); labels only, no marks change
+        if ((int) setting('db_version', 0) < 10) {
+            $n = res_relabel_classic_grades();
+            if ($n > 0) {
+                error_log(date('c') . " migrate v10: relabelled $n classic subject grade(s)");
             }
         }
         if (setting('home_items', '') === '') {

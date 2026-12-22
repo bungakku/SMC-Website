@@ -65,6 +65,8 @@ $R->add('GET', 'admin/results/schemes', 'admin_result_schemes');
 $R->add('POST', 'admin/results/schemes/switch', 'admin_result_schemes_switch');
 $R->add('POST', 'admin/results/schemes/setup', 'admin_result_schemes_setup');
 $R->add('POST', 'admin/results/schemes/setup-xi', 'admin_result_schemes_setup_xi');
+$R->add('GET', 'admin/results/norms', 'admin_result_norms');
+$R->add('POST', 'admin/results/norms', 'admin_result_norms');
 $R->add('GET|POST', 'admin/results/schemes/new', 'admin_result_scheme_form');
 $R->add('POST', 'admin/results/schemes/rule', 'admin_result_rule_add');
 $R->add('POST', 'admin/results/schemes/rule/{id}/delete', 'admin_result_rule_delete');

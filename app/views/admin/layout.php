@@ -14,7 +14,7 @@ if (can('content')) {
     $groups['Website'] = [['admin', 'Dashboard', 'home']];
 }
 if (can('results')) {
-    $groups['Exam results'] = [['admin/results', 'All results', 'award'], ['admin/results/sheet', 'Class sheet', 'award'], ['admin/results/import', 'Import / export', 'file'], ['admin/results/schemes', 'Marking schemes', 'file'], ['admin/results/settings', 'Results settings', 'file']];
+    $groups['Exam results'] = [['admin/results', 'All results', 'award'], ['admin/results/sheet', 'Class sheet', 'award'], ['admin/results/import', 'Import / export', 'file'], ['admin/results/schemes', 'Marking schemes', 'file'], ['admin/results/norms', 'NBSE norms by class', 'file'], ['admin/results/settings', 'Results settings', 'file']];
 }
 $site = [];
 if (can('settings')) { $site[] = ['admin/appearance', 'Appearance', 'file']; }

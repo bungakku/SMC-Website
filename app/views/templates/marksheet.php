@@ -21,9 +21,9 @@ $fmt = fn($n) => rtrim(rtrim(number_format((float) $n, 2, '.', ''), '0'), '.');
   <h2 class="mt"><?= e(lbl('results.marksheet')) ?> &ndash; <?= e(res_period_label($r['term'])) ?>, <?= e($r['year']) ?></h2>
   <table class="info"><tr><th><?= e(lbl('results.name')) ?></th><td><?= e($r['student_name']) ?></td><th><?= e(lbl('results.roll')) ?></th><td><?= e($r['roll_no']) ?></td></tr>
   <tr><th><?= e(lbl('results.class')) ?></th><td><?= e($r['class']) ?></td><th><?= e(lbl('results.section')) ?></th><td><?= e($r['section'] ?: '—') ?></td></tr></table>
-<?php $groups = res_group_layouts($subs); if (count($groups) === 1 && $groups[0]['kind'] === 'classic'): ?>
+<?php $groups = res_group_layouts($subs); if (count($groups) === 1 && $groups[0]['kind'] === 'classic' && !rn_for((string) $r['class'])): ?>
   <table class="marks">
-    <thead><tr><th><?= e(setting('res_code_label', 'Code')) ?></th><th class="l"><?= e(lbl('results.subject')) ?></th><th><?= e(lbl('results.internal')) ?><br><small>(<?= $fmt($mx['internal']) ?>)</small></th><th><?= e(lbl('results.external')) ?><br><small>(<?= $fmt($mx['external']) ?>)</small></th><th><?= e(lbl('results.practical')) ?><br><small>(<?= $fmt($mx['practical']) ?>)</small></th><th><?= e(lbl('results.total')) ?></th><th><?= e(lbl('results.grade')) ?></th></tr></thead>
+    <thead><tr><th><?= e(setting('res_code_label', 'Code')) ?></th><th class="l"><?= e(lbl('results.subject')) ?></th><th><?= res_hd(lbl('results.internal'), res_head_max('internal') ?: $fmt($mx['internal'])) ?></th><th><?= res_hd(lbl('results.external'), res_head_max('external') ?: $fmt($mx['external'])) ?></th><th><?= res_hd(lbl('results.practical'), res_head_max('practical') ?: $fmt($mx['practical'])) ?></th><th><?= res_hd(lbl('results.total'), res_head_max('total')) ?></th><th><?= e(lbl('results.grade')) ?></th></tr></thead>
     <tbody>
     <?php foreach ($subs as $s): ?>
       <tr><td><?= e($s['code']) ?></td><td class="l"><?= e($s['name']) ?></td><td><?= res_cell($s['internal']) ?></td><td><?= $fmt($s['external']) ?></td><td><?= res_cell($s['practical']) ?></td><td><?= $fmt($s['total']) ?></td><td><?= e($s['grade']) ?></td></tr>
@@ -31,12 +31,14 @@ $fmt = fn($n) => rtrim(rtrim(number_format((float) $n, 2, '.', ''), '0'), '.');
     </tbody>
     <tfoot><tr><td colspan="5" class="l"><?= e(lbl('results.overall')) ?> (<?= $fmt($r['percentage']) ?>%)</td><td><?= $fmt($r['total']) ?> / <?= $fmt($r['max_total']) ?></td><td><?= e($r['grade']) ?></td></tr></tfoot>
   </table>
-  <p class="foot">Grades: A+ ≥ 90 &middot; A ≥ 80 &middot; B+ ≥ 70 &middot; B ≥ 60 &middot; C ≥ 50 &middot; D ≥ 40 &middot; F &lt; 40 (percentage)</p>
-<?php else: view('partials/result_groups', ['groups' => $groups, 'r' => $r, 'mode' => 'sheet']); ?>
-  <p class="foot"><?= implode('<br>', array_map('e', res_legend($groups))) ?></p>
-<?php endif; ?>
+<?php else: view('partials/result_groups', ['groups' => $groups, 'r' => $r, 'mode' => 'sheet']); endif; ?>
+<?php /* bottom of the sheet, in this order: counter-sign area, grading scheme, maximum-mark notes */ ?>
 <?php if (setting('res_sign_on', '1') !== '0'): ?>
   <div class="sign"><div><span><?= e(lbl('results.sign_principal')) ?></span></div><div><span><?= e(lbl('results.sign_controller')) ?></span></div></div>
+<?php endif; ?>
+  <p class="foot grading"><?= implode('<br>', array_map('e', res_legend($groups, rn_for((string) $r['class'])))) ?></p>
+<?php if ($mnotes = res_max_notes($groups, $mx)): ?>
+  <p class="foot mnotes"><strong><?= e(lbl('results.max_notes')) ?></strong><br><?= implode('<br>', array_map('e', $mnotes)) ?></p>
 <?php endif; ?>
 </main>
 <script src="<?= e(asset('js/site.js')) ?>" defer></script>

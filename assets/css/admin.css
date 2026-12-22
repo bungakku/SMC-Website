@@ -39,7 +39,7 @@ code{background:#efe9df;padding:.1rem .35rem;border-radius:5px;font-size:.88em}
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(10rem,1fr));gap:.9rem;margin:1rem 0 1.5rem}
 .stat{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:1rem 1.1rem;text-decoration:none;color:var(--ink);transition:.2s}
 .stat:hover{border-color:var(--a);transform:translateY(-2px)}.stat strong{display:block;font:600 2rem/1 "Fraunces",serif;color:var(--p)}.stat span{color:var(--muted);font-size:.85rem}
-.tbl-wrap{overflow-x:auto;background:#fff;border:1px solid var(--line);border-radius:var(--r)}
+.tbl-wrap{position:relative;overflow-x:auto;background:#fff;border:1px solid var(--line);border-radius:var(--r)}
 .tbl{width:100%;border-collapse:collapse;background:#fff;font-size:.92rem}.tbl-wrap .tbl{border:0}
 .tbl th,.tbl td{padding:.65rem .8rem;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
 .tbl thead th{background:#faf7f2;font-size:.75rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);white-space:nowrap}

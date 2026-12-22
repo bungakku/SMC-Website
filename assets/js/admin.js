@@ -193,7 +193,7 @@
   if (rf && !rf.getAttribute('data-rc')) {
     var mx = { i: +rf.getAttribute('data-mi'), e: +rf.getAttribute('data-me'), p: +rf.getAttribute('data-mp') };
     var rows = $('[data-rows]', rf), tpl = $('[data-row-tpl]', rf);
-    var grade = function (p) { return p >= 90 ? 'A+' : p >= 80 ? 'A' : p >= 70 ? 'B+' : p >= 60 ? 'B' : p >= 50 ? 'C' : p >= 40 ? 'D' : 'F'; };
+    var grade = function (p) { return p >= 91 ? 'A1' : p >= 81 ? 'A2' : p >= 71 ? 'B1' : p >= 61 ? 'B2' : p >= 51 ? 'C1' : p >= 41 ? 'C2' : p >= 40 ? 'D' : p >= 31 ? 'E1' : 'E2'; };
     var calc = function () {
       var sum = 0, max = 0;
       $$('.srow', rows).forEach(function (r) {
@@ -252,7 +252,7 @@
     };
     var fmt = function (c) { return c === null ? '' : String(+(c / 100).toFixed(2)); };
     var grade = function (t, m) { if (m <= 0) { return ''; } for (var i = 0; i < RC.scale.length; i++) { if (t * 100 >= RC.scale[i][0] * m) { return RC.scale[i][1]; } } return 'E2'; };
-    var legacyGrade = function (p) { return p >= 90 ? 'A+' : p >= 80 ? 'A' : p >= 70 ? 'B+' : p >= 60 ? 'B' : p >= 50 ? 'C' : p >= 40 ? 'D' : 'F'; };
+    var legacyGrade = function (p) { return p >= 91 ? 'A1' : p >= 81 ? 'A2' : p >= 71 ? 'B1' : p >= 61 ? 'B2' : p >= 51 ? 'C1' : p >= 41 ? 'C2' : p >= 40 ? 'D' : p >= 31 ? 'E1' : 'E2'; };
     var COMPS = ['internal', 'external', 'practical'];
     var status = function (ext, abs, min) { return abs ? 'absent' : ext === null ? 'pending' : (min !== null && ext < min) ? 'below' : 'ok'; };
     var calcPhased = function (g, i) {

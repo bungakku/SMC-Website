@@ -3,10 +3,32 @@ declare(strict_types=1);
 
 function res_grade(float $pct): string
 {
-    return match (true) {
-        $pct >= 90 => 'A+', $pct >= 80 => 'A', $pct >= 70 => 'B+', $pct >= 60 => 'B',
-        $pct >= 50 => 'C', $pct >= 40 => 'D', default => 'F',
-    };
+    // NBSE absolute 9-point key (A1 .. E2) on the percentage; the same key the marking schemes use (RC_SCALE)
+    foreach (RC_SCALE as [$min, $g]) {
+        if ($pct >= $min) {
+            return $g;
+        }
+    }
+    return 'E2';
+}
+
+/** Maximum marks printed under the column headings of the marksheet (Internal / External / Practical / Total): editable list, or automatic. */
+const RES_HD_DEFAULT = ['internal' => '10/20', 'external' => '40/70/80', 'practical' => '30/50', 'total' => '100'];
+
+/** @return string e.g. "40/70/80"; '' = automatic (the maximums that the subjects of that result really use) */
+function res_head_max(string $k): string
+{
+    if (setting('res_hd_on', '1') === '0') {
+        return '';
+    }
+    $v = (string) setting('res_hd_' . $k, RES_HD_DEFAULT[$k] ?? '');
+    return mb_substr(trim((string) preg_replace('~[^0-9./,+ \-]+~u', '', $v)), 0, 24, 'UTF-8');
+}
+
+/** A column heading: the label and, on a second line, its maximum marks ("Internal" / "10/20"). Already escaped. */
+function res_hd(string $label, string $max): string
+{
+    return e($label) . ($max === '' ? '' : '<br><small class="hm">' . e($max) . '</small>');
 }
 
 function res_max(): array
@@ -267,12 +289,17 @@ function res_header(array $h, array $rows): array
         $maxTotal += $r['_max'];
         $scheme = $scheme || !empty($r['cfg']);
     }
+    $norm = rn_for((string) ($h['class'] ?? ''));   // NBSE norms by class (display layer; null when switched off or no profile matches the class)
+    $nin = fn() => array_map(fn($r) => rn_row_in($norm, rc_c($r['total']) ?? 0, rc_c($r['_max']) ?? 0, (string) ($r['outcome'] ?? ''), !empty($r['cfg'])), array_values($rows));
     if (!$scheme) {
         $pct = $maxTotal > 0 ? round($sum / $maxTotal * 100, 2) : 0;
-        return $h + ['total' => round($sum, 2), 'max_total' => $maxTotal, 'percentage' => $pct, 'grade' => res_grade((float) $pct), 'outcome' => ''];
+        return $h + ['total' => round($sum, 2), 'max_total' => $maxTotal, 'percentage' => $pct, 'grade' => res_grade((float) $pct), 'outcome' => $norm ? rn_overall($norm, $nin(), '')['outcome'] : ''];
     }
     $o = rc_overall(array_map(fn($r) => ['total' => rc_c($r['total']) ?? 0, 'max' => rc_c($r['_max']) ?? 0, 'outcome' => (string) ($r['outcome'] ?? ''),
         'fail_grade' => (string) ((!empty($r['cfg']) ? res_cfg((string) $r['cfg']) : null)['fail_grade'] ?? '')], $rows));
+    if ($norm) {
+        $o['outcome'] = rn_overall($norm, $nin(), $o['outcome'])['outcome'];
+    }
     return $h + ['total' => $o['total'] / 100, 'max_total' => $o['max'] / 100, 'percentage' => $o['pct'], 'grade' => rc_overall_grade($o), 'outcome' => $o['outcome']];
 }
 
@@ -430,7 +457,7 @@ function res_group_layouts(array $subs): array
  * @param array $groups from res_group_layouts()
  * @return array{cols:list<array{key:string,label:string,max:string,multi:bool,cell_max:bool,grade:bool}>,rows:list<array{row:array,cells:array<string,array>,max:array<string,string>}>,wide:bool} wide = 7+ mark columns (scrolls on phones)
  */
-function res_table_model(array $groups): array
+function res_table_model(array $groups, ?array $norm = null): array
 {
     $phased = false;
     $flat = false;
@@ -439,7 +466,7 @@ function res_table_model(array $groups): array
     }
     $mixed = $phased && $flat;
     $n = fn($x) => rtrim(rtrim(number_format((float) $x, 2, '.', ''), '0'), '.');
-    $dl = ['internal' => lbl('results.internal'), 'external' => lbl('results.external'), 'practical' => lbl('results.practical'), 'total' => lbl('results.total'), 'grade' => lbl('results.grade'),
+    $dl = ['internal' => lbl('results.internal'), 'external' => lbl('results.external'), 'practical' => lbl('results.practical'), 'total' => lbl('results.total'), 'grade' => ($norm && $norm['grade'] === 'passfail') ? lbl('results.subject_result') : lbl('results.grade'),
         'p1' => lbl('results.p1'), 'p2' => lbl('results.p2'), 'tot' => lbl('results.tot'), 'in' => lbl('results.in'), 'gt' => lbl('results.gt')];
     $defs = [];     // slot key => ['labels' => [...], 'maxes' => [... ?string]] over the layouts that have the slot
     $rows = [];
@@ -474,7 +501,7 @@ function res_table_model(array $groups): array
             $defs[$k]['maxes'][] = $max;
         }
         foreach ($g['rows'] as $x) {
-            $cells = res_row_cells($g['kind'], $cfg, $x['row'], $x['view']);
+            $cells = res_row_cells($g['kind'], $cfg, $x['row'], $x['view'], $norm);
             $keyed = [];
             $maxes = [];
             foreach ($slots as $i => [$k, , $max]) {
@@ -503,6 +530,15 @@ function res_table_model(array $groups): array
         // subjects that name a column differently (Theory / External) share the header: every name, once
         $cols[] = ['key' => $k, 'label' => implode(' / ', $labels), 'max' => $all ? implode('/', $u) : '', 'multi' => $all && count($u) > 1, 'cell_max' => $all && count($u) > 1, 'grade' => $k === 'grade'];
     }
+    foreach ($cols as &$c) {
+        // the editable heading list (Results settings) replaces the automatic maximums; the marks in the cells then stay clean
+        if (in_array($c['key'], ['internal', 'external', 'practical', 'total'], true) && ($hm = res_head_max($c['key'])) !== '') {
+            $c['max'] = $hm;
+            $c['multi'] = false;
+            $c['cell_max'] = false;
+        }
+    }
+    unset($c);
     return ['cols' => $cols, 'rows' => $rows, 'wide' => count($cols) >= 7];
 }
 
@@ -512,7 +548,7 @@ function res_table_model(array $groups): array
  * The last cell is the grade ("FAIL" / grade / "Awaited"); the one before it is the total.
  * @param string $kind classic|phased|simple
  */
-function res_row_cells(string $kind, ?array $cfg, array $s, ?array $v): array
+function res_row_cells(string $kind, ?array $cfg, array $s, ?array $v, ?array $norm = null): array
 {
     $n = fn($x) => rtrim(rtrim(number_format((float) $x, 2, '.', ''), '0'), '.');
     $row = [];
@@ -555,51 +591,121 @@ function res_row_cells(string $kind, ?array $cfg, array $s, ?array $v): array
         $row[] = ['t' => $n($s['total']), 'c' => ''];
     }
     $o = (string) $s['outcome'];
-    $row[] = ['t' => $o === 'AWAIT' ? 'Awaited' : (string) $s['grade'], 'c' => $o === 'FAIL' ? 'rs-fail' : ($o === 'AWAIT' ? 'rs-await' : '')];
+    $last = ['t' => $o === 'AWAIT' ? 'Awaited' : (string) $s['grade'], 'c' => $o === 'FAIL' ? 'rs-fail' : ($o === 'AWAIT' ? 'rs-await' : '')];
+    if ($norm && $v) {
+        // NBSE norms by class (display only): the words / grade the profile prints for this subject
+        $last = rn_subject_cell($norm, $o, (int) ($v['calc']['total'] ?? 0), (int) ($v['calc']['max'] ?? 0)) ?? $last;
+    } elseif ($norm) {
+        [$tc, $mc] = res_classic_cents($s);
+        $last = rn_subject_cell($norm, rn_classic_outcome($norm, $tc, $mc), $tc, $mc) ?? $last;
+    }
+    $row[] = $last;
     return $row;
 }
 
+/** Total and maximum (cents) of a classic row, from the stored marks and the CURRENT Results-settings maxima. @return int[] [total, max] */
+function res_classic_cents(array $s): array
+{
+    $mx = res_max();
+    $m = $mx['external'] + ($s['internal'] !== null ? $mx['internal'] : 0) + ($s['practical'] !== null ? $mx['practical'] : 0);
+    return [rc_c((float) $s['total']) ?? 0, rc_c((float) $m) ?? 0];
+}
+
+/**
+ * Notes under the marksheet: which maximum marks each subject of THIS result really uses, per component.
+ * @param array $groups from res_group_layouts()  @param array $mx global classic maximums (res_max())
+ * @return string[] e.g. ["Internal: 20 – English, Alt. English", "External: 80 – English · 70 – Physics, Chemistry"]
+ */
+function res_max_notes(array $groups, array $mx): array
+{
+    $by = ['internal' => [], 'external' => [], 'practical' => []];
+    $all = 0;
+    $n = fn($v) => rtrim(rtrim(number_format((float) $v, 2, '.', ''), '0'), '.');
+    foreach ($groups as $g) {
+        foreach ($g['rows'] as $x) {
+            $s = $x['row'];
+            $nm = trim((string) $s['name']);
+            $all++;
+            if ($g['kind'] === 'classic' || !$x['view']) {
+                $by['external'][$n($mx['external'])][] = $nm;
+                if ($s['internal'] !== null) {
+                    $by['internal'][$n($mx['internal'])][] = $nm;
+                }
+                if ($s['practical'] !== null) {
+                    $by['practical'][$n($mx['practical'])][] = $nm;
+                }
+            } elseif ($g['kind'] === 'phased') {
+                $c = $x['view']['calc'];
+                $by['external'][rc_f((int) $c['max_tot'])][] = $nm;
+                if ((int) $c['max_in'] > 0) {
+                    $by['internal'][rc_f((int) $c['max_in'])][] = $nm;
+                }
+            } else {
+                $m = rc_max($g['cfg']);
+                foreach (['internal', 'external', 'practical'] as $k) {
+                    if ((int) ($m[$k] ?? 0) > 0) {
+                        $by[$k][rc_f((int) $m[$k])][] = $nm;
+                    }
+                }
+            }
+        }
+    }
+    $out = [];
+    foreach (['internal' => 'results.internal', 'external' => 'results.external', 'practical' => 'results.practical'] as $k => $lb) {
+        if (!$by[$k]) {
+            continue;
+        }
+        krsort($by[$k], SORT_NUMERIC);
+        $parts = [];
+        foreach ($by[$k] as $max => $names) {
+            $parts[] = $max . ' – ' . (count($names) === $all ? 'all subjects' : implode(', ', array_unique($names)));
+        }
+        $out[] = lbl($lb) . ': ' . implode(' · ', $parts);
+    }
+    return $out;
+}
+
 /** Grade key as text lines for marksheets, for the table kinds present in $groups. @return string[] */
-function res_legend(array $groups): array
+function res_legend(array $groups, ?array $norm = null): array
 {
     $out = [];
-    $classic = false;
-    $other = false;
+    $any = false;
     $pass = [];
     $fg = [];
     foreach ($groups as $g) {
+        $any = true;
         if ($g['kind'] === 'classic') {
-            $classic = true;
             continue;
         }
-        $other = true;
         $fgl = ($g['cfg']['fail_grade'] ?? '') ?: 'FAIL';
         $fg[$fgl] = true;
         if ($g['kind'] === 'phased') {
             $c = $g['cfg'];
             if ($c['p1']['min'] !== null || $c['p2']['min'] !== null) {
-                $pass[] = 'Pass: at least ' . ($c['p1']['min'] === null ? '–' : rc_f(rc_c($c['p1']['min']))) . ' in the External marks of Phase I and at least ' . ($c['p2']['min'] === null ? '–' : rc_f(rc_c($c['p2']['min']))) . ' in Phase II (Internal marks are not counted for pass or fail). ' . $fgl . ' replaces the grade.';
+                $pass[] = 'Pass: at least ' . ($c['p1']['min'] === null ? '–' : rc_f(rc_c($c['p1']['min']))) . ' in the External marks of Phase I and at least ' . ($c['p2']['min'] === null ? '–' : rc_f(rc_c($c['p2']['min']))) . ' in Phase II (Internal marks are not counted for pass or fail).' . (($norm && $norm['fail_print'] !== 'scheme') ? '' : ' ' . $fgl . ' replaces the grade.');
             }
         } elseif (($t = res_simple_pass_text($g['cfg'])) !== '') {
             $pass[] = $t;
         }
     }
-    if ($other) {
+    if ($any) {
         $parts = [];
         foreach (RC_SCALE as $i => [$min, $g]) {
             $hi = $i === 0 ? 100 : RC_SCALE[$i - 1][0] - 1;
             $parts[] = $min === 0 ? "$g $hi and below" : ($min === $hi ? "$g $min" : "$g {$min}–{$hi}");
         }
-        $out[] = 'Grades (total out of 100): ' . implode(' · ', $parts);
+        if (!$norm || $norm['grade'] !== 'passfail') {
+            $out[] = 'Grades (total out of 100): ' . implode(' · ', $parts);
+        }
         $out = array_merge($out, array_values(array_unique($pass)));
-        foreach (array_keys($fg) as $f) {
-            if ($f !== 'FAIL') {
-                $out[] = 'Where the pass rule is not met the grade shown is ' . $f . '.';
+        if (!$norm || $norm['fail_print'] === 'scheme') {
+            foreach (array_keys($fg) as $f) {
+                if ($f !== 'FAIL') {
+                    $out[] = 'Where the pass rule is not met the grade shown is ' . $f . '.';
+                }
             }
         }
-    }
-    if ($classic) {
-        $out[] = ($other ? 'Other subjects – grades: ' : 'Grades: ') . 'A+ ≥ 90 · A ≥ 80 · B+ ≥ 70 · B ≥ 60 · C ≥ 50 · D ≥ 40 · F < 40 (percentage)';
+        $out = array_merge($out, rn_legend($norm));
     }
     return $out;
 }
@@ -781,7 +887,7 @@ function res_refresh_header(int $rid): void
             $rows[] = ['total' => (float) $a['total'], '_max' => $m, 'outcome' => '', 'cfg' => null];
         }
     }
-    $hd = res_header([], $rows);
+    $hd = res_header(['class' => (string) DB::val('SELECT class FROM results WHERE id = ?', [$rid])], $rows);
     DB::update('results', ['total' => $hd['total'], 'max_total' => $hd['max_total'], 'percentage' => $hd['percentage'], 'grade' => $hd['grade'], 'outcome' => $hd['outcome'], 'updated_at' => now()], 'id = ?', [$rid]);
 }
 
@@ -826,6 +932,35 @@ function res_recalc_scheme_rows(): int
         }
     }
     return $changed;
+}
+
+/**
+ * 1.12.0 (migration 10): classic subjects and classic-only results now use the NBSE key (A1 .. E2) like the marking schemes.
+ * Only the grade LABEL of classic rows is rewritten, from the stored marks and the current maximums; marks, totals, schemes and
+ * pass / fail are never touched. Safe to run again. @return int rows relabelled
+ */
+function res_relabel_classic_grades(): int
+{
+    $mx = res_max();
+    $n = 0;
+    foreach (DB::all('SELECT id, internal, external, practical, total, grade FROM result_subjects WHERE cfg IS NULL OR cfg = ""') as $a) {
+        $sub = (float) $mx['external'] + ($a['internal'] !== null ? (float) $mx['internal'] : 0) + ($a['practical'] !== null ? (float) $mx['practical'] : 0);
+        if ($sub <= 0) {
+            continue;
+        }
+        $g = res_grade((float) $a['total'] / $sub * 100);
+        if ((string) $a['grade'] !== $g) {
+            DB::update('result_subjects', ['grade' => $g], 'id = ?', [(int) $a['id']]);
+            $n++;
+        }
+    }
+    foreach (DB::all('SELECT id, percentage, grade FROM results WHERE (outcome IS NULL OR outcome = "") AND id NOT IN (SELECT result_id FROM result_subjects WHERE cfg IS NOT NULL AND cfg <> "")') as $h) {
+        $g = res_grade((float) $h['percentage']);
+        if ((string) $h['grade'] !== $g) {
+            DB::update('results', ['grade' => $g], 'id = ?', [(int) $h['id']]);
+        }
+    }
+    return $n;
 }
 
 /** CSV import in the plugin's format. @return array{added:int,updated:int,skipped:int,errors:string[]} */

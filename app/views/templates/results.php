@@ -46,10 +46,10 @@ $sel = function (string $name, string $label, array $values, string $cur) {
         <div><dt><?= e(lbl('results.roll')) ?></dt><dd><?= e($found['roll_no']) ?></dd></div>
         <div><dt><?= e(lbl('results.class')) ?></dt><dd><?= e($found['class']) ?><?= $found['section'] ? ' – ' . e($found['section']) : '' ?></dd></div>
       </dl>
-<?php $groups = res_group_layouts($subs); if (count($groups) === 1 && $groups[0]['kind'] === 'classic'): ?>
+<?php $groups = res_group_layouts($subs); if (count($groups) === 1 && $groups[0]['kind'] === 'classic' && !rn_for((string) $found['class'])): ?>
       <div class="table-wrap" tabindex="0" role="region" aria-label="<?= e(lbl('results.marksheet')) ?>">
       <table class="rc-table">
-        <thead><tr><th scope="col"><?= e(setting('res_code_label', 'Code')) ?></th><th scope="col"><?= e(lbl('results.subject')) ?></th><th scope="col" class="num"><?= e(lbl('results.internal')) ?><small>/<?= $fmt($mx['internal']) ?></small></th><th scope="col" class="num"><?= e(lbl('results.external')) ?><small>/<?= $fmt($mx['external']) ?></small></th><th scope="col" class="num"><?= e(lbl('results.practical')) ?><small>/<?= $fmt($mx['practical']) ?></small></th><th scope="col" class="num"><?= e(lbl('results.total')) ?></th><th scope="col" class="num"><?= e(lbl('results.grade')) ?></th></tr></thead>
+        <thead><tr><th scope="col"><?= e(setting('res_code_label', 'Code')) ?></th><th scope="col"><?= e(lbl('results.subject')) ?></th><th scope="col" class="num"><?= res_hd(lbl('results.internal'), res_head_max('internal') ?: $fmt($mx['internal'])) ?></th><th scope="col" class="num"><?= res_hd(lbl('results.external'), res_head_max('external') ?: $fmt($mx['external'])) ?></th><th scope="col" class="num"><?= res_hd(lbl('results.practical'), res_head_max('practical') ?: $fmt($mx['practical'])) ?></th><th scope="col" class="num"><?= res_hd(lbl('results.total'), res_head_max('total')) ?></th><th scope="col" class="num"><?= e(lbl('results.grade')) ?></th></tr></thead>
         <tbody>
         <?php foreach ($subs as $s): ?>
           <tr><td><?= e($s['code']) ?></td><th scope="row"><?= e($s['name']) ?></th><td class="num"><?= res_cell($s['internal']) ?></td><td class="num"><?= $fmt($s['external']) ?></td><td class="num"><?= res_cell($s['practical']) ?></td><td class="num"><?= $fmt($s['total']) ?></td><td class="num"><span class="grade g-<?= e(strtolower(str_replace('+', 'p', $s['grade']))) ?>"><?= e($s['grade']) ?></span></td></tr>

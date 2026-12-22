@@ -4,6 +4,6 @@
 <form method="post" class="form narrow" novalidate>
   <?= csrf_field() ?>
   <?php foreach ($fields as $f): ?><?= field_html($f, $vals[$f['name']] ?? '') ?><?php endforeach; ?>
-  <p class="muted small">Grades use fixed bands on the percentage: A+ ≥ 90, A ≥ 80, B+ ≥ 70, B ≥ 60, C ≥ 50, D ≥ 40, F below 40. The logo and colours come from Site settings.</p>
+  <p class="muted small">Grades follow the NBSE key on the percentage: A1 91–100, A2 81–90, B1 71–80, B2 61–70, C1 51–60, C2 41–50, D 40, E1 31–39, E2 30 and below. The logo and colours come from Site settings.</p>
   <div class="form-actions"><button class="btn" type="submit">Save</button></div>
 </form>
