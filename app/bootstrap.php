@@ -5,7 +5,7 @@ define('ROOT', dirname(__DIR__));
 define('APP', __DIR__);
 define('UPLOAD_DIR', ROOT . '/uploads');
 define('STORAGE', ROOT . '/storage');
-const APP_VERSION = '1.2.2';
+const APP_VERSION = '1.2.3';
 
 $CONFIG = is_file(ROOT . '/config.php') ? require ROOT . '/config.php' : null;
 define('BASE', rtrim(str_replace('\\', '/', dirname($_SERVER['SCRIPT_NAME'] ?? '/')), '/'));

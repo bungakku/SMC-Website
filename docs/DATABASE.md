@@ -7,7 +7,7 @@ Created by the installer from `install/schema.sql` (utf8mb4, InnoDB).
 users, login_attempts, rate_limits, settings, pages, ticker_items, categories, posts, post_attachments, documents, media, albums, album_photos, banners, videos, messages, results, result_subjects, audit_log.
 
 ## Schema version & upgrades
-Current version: **3** (setting `db_version`). Version 2 adds `posts.event_date` and `posts.pinned`; version 3 adds the `videos` table.
+Current version: **4** (setting `db_version`). Version 2 adds `posts.event_date` and `posts.pinned`; version 3 adds the `videos` table; version 4 adds `users.username` (optional sign-in User ID).
 Uploading a newer code version over an older install **upgrades the database automatically** on the next page load (safe, idempotent, logged to `storage/logs/error.log` only on failure). Take a backup first anyway.
 
 ## Time handling

@@ -11,7 +11,7 @@ function admin_login(): void
     $email = '';
     if (is_post()) {
         csrf_check();
-        $email = clean_text($_POST['email'] ?? '', 190);
+        $email = clean_text($_POST['login'] ?? ($_POST['email'] ?? ''), 190);
         if (auth_login($email, (string) ($_POST['password'] ?? ''), $err)) {
             redirect('admin');
         }

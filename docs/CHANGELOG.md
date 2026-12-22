@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.2.3
+- **Sign in with User ID or email**: the login box now accepts either. Set a User ID per person in Admin → Users (optional; 3–40 characters, letters/numbers/dot/dash/underscore, not case-sensitive, unique). People without a User ID keep signing in with email.
+- Installer: optional "Admin user ID" field.
+- Failed-attempt throttling now applies to whichever ID or email was typed.
+- Database version 4 (adds `users.username`); upgrades automatically. After upgrading, the existing admin should open Admin → Users → edit their account and set a User ID.
+
 ## 1.2.2
 - **Media Block** replaces the home-page photo mosaic and the separate video panel: one section with two equal 50% columns — photo carousel on the left, YouTube player on the right — stacking vertically on tablets and phones.
 - Photo carousel: latest 8 photos from the Photo gallery, gentle fade + slow zoom, arrows, counter, pause/play, swipe, keyboard arrows; pauses on hover/focus and when off-screen; no autoplay for visitors who prefer reduced motion. Images load one ahead, not all at once.

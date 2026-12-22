@@ -2,7 +2,7 @@
 declare(strict_types=1);
 
 /** Current schema version. Bump when install/schema.sql changes and add a step below. */
-const DB_VERSION = 3;
+const DB_VERSION = 4;
 
 /** Upgrades an older database in place (safe to run repeatedly). */
 function migrate_run(): void
@@ -33,6 +33,10 @@ function migrate_run(): void
           sort_order INT NOT NULL DEFAULT 0,
           status TINYINT(1) NOT NULL DEFAULT 1
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci');
+        // v4: optional User ID (username) for sign-in
+        if (!(bool) DB::val('SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? AND COLUMN_NAME = ?', ['users', 'username'])) {
+            DB::exec('ALTER TABLE users ADD COLUMN username VARCHAR(40) NULL AFTER name, ADD UNIQUE KEY uq_username (username)');
+        }
         if (setting('home_items', '') === '') {
             set_setting('home_items', '4');
         }

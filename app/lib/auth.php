@@ -24,7 +24,7 @@ function auth_user(): ?array
         if (time() - (int) ($_SESSION['last'] ?? 0) > 7200) {
             unset($_SESSION['uid']);
         } else {
-            $u = DB::one('SELECT id, name, email, role FROM users WHERE id = ? AND active = 1', [$_SESSION['uid']]);
+            $u = DB::one('SELECT id, name, email, username, role FROM users WHERE id = ? AND active = 1', [$_SESSION['uid']]);
             if ($u) {
                 $_SESSION['last'] = time();
             } else {
@@ -59,10 +59,11 @@ function require_perm(string $perm): array
     return $u;
 }
 
-function auth_login(string $email, string $pw, ?string &$err = null): bool
+/** Sign in with a User ID (username) or an email address. */
+function auth_login(string $login, string $pw, ?string &$err = null): bool
 {
     $ip = client_ip();
-    $email = mb_strtolower(trim($email));
+    $email = mb_strtolower(trim($login)); // identifier used for throttling (user ID or email)
     $since = date('Y-m-d H:i:s', time() - 900);
     DB::exec('DELETE FROM login_attempts WHERE at < ?', [date('Y-m-d H:i:s', time() - 86400)]);
     $byIp = (int) DB::val('SELECT COUNT(*) FROM login_attempts WHERE ip = ? AND at > ?', [$ip, $since]);
@@ -71,12 +72,13 @@ function auth_login(string $email, string $pw, ?string &$err = null): bool
         $err = 'Too many failed attempts. Please wait 15 minutes and try again.';
         return false;
     }
-    $u = DB::one('SELECT * FROM users WHERE email = ? AND active = 1', [$email]);
+    // A User ID can never contain "@", so it cannot collide with an email.
+    $u = DB::one('SELECT * FROM users WHERE (email = ? OR username = ?) AND active = 1', [$email, $email]);
     $hash = $u['password_hash'] ?? '$2y$10$abcdefghijklmnopqrstuuWQ3h8q0d1e3y2Zk9c2xk0eE7m6s8W5K';
     $ok = password_verify($pw, $hash) && $u;
     if (!$ok) {
         DB::insert('login_attempts', ['ip' => $ip, 'email' => $email, 'at' => now()]);
-        $err = 'Incorrect email or password.';
+        $err = 'Incorrect User ID / email or password.';
         return false;
     }
     session_boot();

@@ -1,6 +1,6 @@
 # Staff Guide
 
-Login: `https://yourdomain/admin`
+Login: `https://yourdomain/admin` – enter your **User ID or email**, then password.
 
 ## Logo & look
 - **Logo**: Site settings → General → Logo (transparent PNG/WebP, square or round). Used in the header, footer, share cards and marksheets. The school emblem is built in by default.
@@ -23,6 +23,9 @@ Site settings → Links & footer: paste the full link (https://…) for Facebook
 - **Inside any page or post**: type `[youtube https://www.youtube.com/watch?v=XXXXXXXXXXX]` on its own line in the text.
 - Videos use the privacy-enhanced YouTube domain and load only when a visitor presses play.
 - The "YouTube channel" button in the Media Block appears when the channel link is set in Site settings → Links & footer.
+
+## User IDs
+Admin → Users → add/edit a person → **User ID (login, optional)**. 3–40 characters: letters, numbers, `.` `_` `-` (no spaces, not case-sensitive, must be unique). Anyone with a User ID can sign in with it or with their email. Wrong-password attempts are limited (5 per ID/email, then a 15-minute wait).
 
 ## Roles
 | Role | Can do |

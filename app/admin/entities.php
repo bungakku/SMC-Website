@@ -379,18 +379,31 @@ return [
         'defaults' => ['role' => 'editor', 'active' => 1],
         'intro' => 'Admin: everything. Editor: website content only. Results officer: exam results only.',
         'list' => [
-            ['name', 'Name'], ['email', 'Email'],
+            ['name', 'Name'], ['username', 'User ID', fn($r) => e((string) $r['username'])], ['email', 'Email'],
             ['role', 'Role', fn($r) => e(['admin' => 'Admin', 'editor' => 'Editor', 'results' => 'Results officer'][$r['role']] ?? $r['role'])],
             ['last_login', 'Last login', 'date'], ['active', 'Active', 'bool'],
         ],
         'fields' => [
             F('name', 'Full name', 'text', ['required' => 1, 'max' => 120]),
+            F('username', 'User ID (login, optional)', 'text', ['max' => 80, 'nullable' => 1, 'help' => 'Short sign-in name, e.g. smcadmin. 3–40 characters: letters, numbers, dot, dash, underscore. Staff can sign in with this or with their email.']),
             F('email', 'Email (login)', 'email', ['required' => 1]),
             F('role', 'Role', 'select', ['options' => ['editor' => 'Editor (website content)', 'results' => 'Results officer (exam results)', 'admin' => 'Admin (everything)']]),
             F('active', 'Account active', 'checkbox'),
             F('password', 'Password', 'password', ['help' => 'Min. 10 characters with letters and numbers. Leave blank to keep the current password when editing.']),
         ],
         'before' => function (array &$d, ?array $old, ?int $id) {
+            $un = strtolower(trim((string) ($d['username'] ?? '')));
+            if ($un === '') {
+                $d['username'] = null;
+            } else {
+                if (!preg_match('/^[a-z0-9][a-z0-9._-]{2,39}$/', $un)) {
+                    return 'User ID must be 3–40 characters: letters, numbers, dot, dash or underscore (no spaces or @).';
+                }
+                if ((int) DB::val('SELECT COUNT(*) FROM users WHERE username = ? AND id <> ?', [$un, (int) $id]) > 0) {
+                    return 'That User ID is already taken.';
+                }
+                $d['username'] = $un;
+            }
             $pw = (string) $d['password'];
             unset($d['password']);
             if ($pw !== '') {

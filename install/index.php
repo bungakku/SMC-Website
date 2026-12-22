@@ -28,7 +28,7 @@ $installed = is_file(ROOT . '/config.php');
 $errors = [];
 $done = false;
 $manualConfig = '';
-$v = ['db_host' => 'localhost', 'db_name' => '', 'db_user' => '', 'site_name' => "St. Mary's Cathedral Higher Secondary School", 'admin_name' => '', 'admin_email' => '', 'timezone' => 'Asia/Kolkata', 'demo' => '1'];
+$v = ['db_host' => 'localhost', 'db_name' => '', 'db_user' => '', 'site_name' => "St. Mary's Cathedral Higher Secondary School", 'admin_name' => '', 'admin_user' => '', 'admin_email' => '', 'timezone' => 'Asia/Kolkata', 'demo' => '1'];
 
 if (!$installed && $ok && ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
     foreach (array_keys($v) as $k) {
@@ -41,6 +41,8 @@ if (!$installed && $ok && ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
         if ($v[$k] === '') { $errors[] = "$l is required."; }
     }
     if (!filter_var($v['admin_email'], FILTER_VALIDATE_EMAIL)) { $errors[] = 'Enter a valid admin email.'; }
+    $v['admin_user'] = strtolower($v['admin_user']);
+    if ($v['admin_user'] !== '' && !preg_match('/^[a-z0-9][a-z0-9._-]{2,39}$/', $v['admin_user'])) { $errors[] = 'User ID must be 3–40 characters: letters, numbers, dot, dash or underscore (no spaces or @).'; }
     if (strlen($pw) < 10 || !preg_match('/[A-Za-z]/', $pw) || !preg_match('/\d/', $pw)) { $errors[] = 'Admin password needs at least 10 characters with letters and numbers.'; }
     if ($pw !== (string) ($_POST['admin_pass2'] ?? '')) { $errors[] = 'The two passwords do not match.'; }
     if (!in_array($v['timezone'], DateTimeZone::listIdentifiers(), true)) { $v['timezone'] = 'Asia/Kolkata'; }
@@ -70,13 +72,13 @@ if (!$installed && $ok && ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
 
             // admin user
             $algo = in_array('argon2id', password_algos(), true) ? PASSWORD_ARGON2ID : PASSWORD_DEFAULT;
-            $pdo->prepare('INSERT INTO users (name, email, password_hash, role, active, created_at) VALUES (?,?,?,?,1,?)')
-                ->execute([$v['admin_name'], strtolower($v['admin_email']), password_hash($pw, $algo), 'admin', $now]);
+            $pdo->prepare('INSERT INTO users (name, username, email, password_hash, role, active, created_at) VALUES (?,?,?,?,?,1,?)')
+                ->execute([$v['admin_name'], $v['admin_user'] !== '' ? $v['admin_user'] : null, strtolower($v['admin_email']), password_hash($pw, $algo), 'admin', $now]);
 
             // settings
             $set = [
                 'site_name' => $v['site_name'], 'tagline' => 'Lerie – Kohima', 'logo' => 'assets/img/logo.webp', 'hero_emblem' => '1', 'motto' => 'Truth, Love & Service',
-                'ticker_label' => 'Latest', 'ticker_speed' => '60', 'home_items' => '4', 'db_version' => '3',
+                'ticker_label' => 'Latest', 'ticker_speed' => '60', 'home_items' => '4', 'db_version' => '4',
                 'color_primary' => '#2c3b66', 'color_accent' => '#c8962e',
                 'res_max_internal' => '10', 'res_max_external' => '70', 'res_max_practical' => '20', 'res_code_label' => 'Code', 'res_period_mode' => 'auto',
                 'contact_to_email' => strtolower($v['admin_email']),
@@ -233,6 +235,7 @@ a.btn{display:inline-block;margin-top:1rem;background:#2c3b66;color:#fff;padding
     <div><label for="db_user">Database user</label><input id="db_user" name="db_user" value="<?= h($v['db_user']) ?>" required></div><div><label for="db_pass">Database password</label><input id="db_pass" type="password" name="db_pass" autocomplete="new-password"></div></div>
     <h2>3. School &amp; admin account</h2>
     <label for="site_name">School name</label><input id="site_name" name="site_name" value="<?= h($v['site_name']) ?>" required>
+    <div class="row"><div><label for="admin_user">Admin user ID (optional)</label><input id="admin_user" name="admin_user" value="<?= h($v['admin_user']) ?>" maxlength="40" autocapitalize="none" spellcheck="false" placeholder="e.g. smcadmin"><span class="hint">Sign in with this or the email. Letters, numbers, . _ - only.</span></div><div></div></div>
     <div class="row"><div><label for="admin_name">Your name</label><input id="admin_name" name="admin_name" value="<?= h($v['admin_name']) ?>" required></div><div><label for="admin_email">Admin email (login)</label><input id="admin_email" type="email" name="admin_email" value="<?= h($v['admin_email']) ?>" required></div>
     <div><label for="admin_pass">Password</label><input id="admin_pass" type="password" name="admin_pass" required autocomplete="new-password"><span class="hint">10+ characters, letters and numbers</span></div><div><label for="admin_pass2">Repeat password</label><input id="admin_pass2" type="password" name="admin_pass2" required autocomplete="new-password"></div></div>
     <label for="timezone">Time zone</label><input id="timezone" name="timezone" value="<?= h($v['timezone']) ?>" required>

@@ -1,6 +1,6 @@
 <?php /** @var array $errors @var array $u */ ?>
 <div class="page-title"><h1>My account</h1></div>
-<p class="intro">Signed in as <strong><?= e($u['name']) ?></strong> (<?= e($u['email']) ?>).</p>
+<p class="intro">Signed in as <strong><?= e($u['name']) ?></strong> (<?= e(($u['username'] ?? '') !== '' ? 'User ID: ' . $u['username'] . ' · ' : '') . $u['email'] ?>).</p>
 <?php if ($errors): ?><div class="flash err" role="alert"><ul><?php foreach ($errors as $er): ?><li><?= e($er) ?></li><?php endforeach; ?></ul></div><?php endif; ?>
 <form method="post" class="form narrow" autocomplete="off">
   <?= csrf_field() ?>

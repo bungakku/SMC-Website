@@ -9,7 +9,7 @@ $siteName = (string) setting('site_name', 'School'); ?><!doctype html>
   <?php if ($err): ?><p class="flash err" role="alert"><?= e($err) ?></p><?php endif; ?>
   <form method="post" autocomplete="on">
     <?= csrf_field() ?>
-    <div class="field"><label for="email">Email</label><input id="email" type="email" name="email" value="<?= e($email) ?>" required autofocus autocomplete="username"></div>
+    <div class="field"><label for="login">User ID or email</label><input id="login" type="text" name="login" value="<?= e($email) ?>" required autofocus autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="190"></div>
     <div class="field"><label for="pw">Password</label><input id="pw" type="password" name="password" required autocomplete="current-password"></div>
     <button class="btn block" type="submit">Sign in</button>
   </form>
