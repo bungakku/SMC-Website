@@ -118,6 +118,11 @@ function site_home(): void
     $meta['title'] = $page['meta_title'] ?: school_name((string) $page['title']);
     $meta['description'] = $page['meta_desc'] ?: (string) setting('meta_description', excerpt($page['body'], 155));
     $meta['canonical'] = abs_url('');
+    if (home_design_preview() !== null) {
+        @header('Cache-Control: no-store');
+        @header('X-Robots-Tag: noindex, nofollow');
+        $meta['noindex'] = true;
+    }
     $meta['jsonld'] = [
         '@context' => 'https://schema.org', '@type' => 'EducationalOrganization', 'name' => school_name(''),
         'url' => abs_url(''), 'logo' => media_url((string) setting('logo')) ? abs_url(ltrim(media_rel((string) setting('logo')), '/')) : null,

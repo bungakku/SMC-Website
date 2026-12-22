@@ -213,3 +213,11 @@ dialog.picker::backdrop{background:rgba(20,10,12,.6)}
 @media (max-width:640px){.docx-opts{grid-template-columns:1fr}}
 .docx-prev .ph{font-weight:700;margin:.8rem 0 .3rem;line-height:1.3}.docx-prev .ph-h2{font-size:1.2rem;color:var(--p)}.docx-prev .ph-h3{font-size:1.05rem}.docx-prev .ph-h4{font-size:.95rem;text-transform:uppercase;letter-spacing:.03em}
 .docx-box [hidden]{display:none!important}
+/* home page design picker */
+.hd-grid{list-style:none;margin:1.2rem 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(19rem,1fr));gap:1.1rem}
+.hd-card{background:#fff;border:1.5px solid var(--line);border-radius:var(--r);overflow:hidden;display:flex;flex-direction:column}
+.hd-card.is-live{border-color:var(--ok);box-shadow:0 0 0 1px var(--ok)}
+.hd-thumb{background:#f0ebe3;border-bottom:1px solid var(--line);padding:.6rem}.hd-thumb svg{display:block;width:100%;height:auto;border:1px solid #e3dccf;border-radius:4px}
+.hd-body{padding:1rem 1.1rem 1.1rem;display:flex;flex-direction:column;gap:.5rem;flex:1}.hd-body h2{margin:0;font-size:1.2rem}.hd-body p{margin:0}
+.hd-pal{display:flex;align-items:flex-start;gap:.5rem;flex-wrap:wrap}
+.hd-act{display:flex;gap:.6rem;flex-wrap:wrap;margin-top:auto;padding-top:.5rem}.hd-act form{margin:0}

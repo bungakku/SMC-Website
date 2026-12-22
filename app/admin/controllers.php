@@ -238,6 +238,25 @@ function admin_appearance(): void
     admin_page('admin/appearance', ['vals' => ap_values(true), 'pages' => $pages], 'Appearance', true);
 }
 
+/** Admin → Home page design: pick which bundled home-page design visitors see. Changes one setting only; content and Appearance are untouched. */
+function admin_home_design(): void
+{
+    require_perm('settings');
+    if (is_post()) {
+        csrf_check();
+        $id = (string) ($_POST['design'] ?? '');
+        if (home_design_save($id)) {
+            audit('home design', $id);
+            flash('The home page now uses the ' . home_designs()[$id]['label'] . ' design. You can switch back at any time.');
+        } else {
+            flash('That design is not available.', 'err');
+        }
+        redirect('admin/home-design');
+    }
+    $cur = (string) setting('home_design', HOME_DEFAULT_DESIGN);
+    admin_page('admin/home_design', ['designs' => home_designs(), 'current' => isset(home_designs()[$cur]) ? $cur : HOME_DEFAULT_DESIGN, 'presets' => ap_presets()], 'Home page design');
+}
+
 /** Live preview: remember the unsaved values for this admin session and return the CSS they produce. */
 function admin_appearance_draft(): void
 {

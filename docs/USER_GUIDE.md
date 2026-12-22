@@ -23,6 +23,18 @@ Administrators only. Left: controls in folded sections. Right: live preview of t
 - **School name lines** (Header & logo): *Automatic* wraps the name to fit; *One line* never wraps (long names end in "…" – best for desktop only); *Only at my line breaks* breaks only where you typed `<br>`. Choose per screen size; an empty box = Automatic.
 - **School name in the header (optional)**: type the name with `<br>` where a new line should start, e.g. `St. Mary's Cathedral<br>Higher Secondary School`. Only the header uses it. Empty = the name from Site settings.
 
+## Home page design (Admin → Home page design)
+Administrators only. Chooses how the **middle of the home page** is laid out (between the header and the footer). The text, pictures, news and colours stay the same; only the arrangement changes.
+1. Open **Home page design**. Each card shows a small picture of the layout.
+2. Press **Preview** to see your real home page in that design. A dark bar at the top says it is a preview; visitors do not see it and nothing is saved.
+3. Happy? Press **Use this design**. To go back, press **Use this design** on **Classic**. You can switch as often as you like; nothing is lost.
+- **Classic** is the original design and is used until you choose another one.
+- **Heritage**: calm and traditional – arched photo, drop-cap welcome. **Campus**: bold and modern – tall photo, solid quick-link tiles, news in tabs. **Notice Board**: busy schools – notices, events and news come first.
+- **Colours** are not changed by a design. If you like, use **Fill in these colours in Appearance** on a card: it opens Appearance with that colour set filled in; press **Save changes** there to keep it, or leave without saving.
+- The header, menu, ticker and footer are still set in **Appearance**. Inner pages are not affected.
+- Photos, home banners, welcome text, quick links, counts and texts are edited in the same places as before (Home banners, Pages & menu, Site settings, Texts & labels). The **Home banners** photos work best when the important part is in the middle of the picture, because the designs crop them differently.
+- If a design is ever removed in a later version, the site falls back to Classic by itself.
+
 ## Texts & labels (Admin → Texts & labels)
 Change the headings, buttons and short messages visitors see (e.g. *Events, Campus News & Notices*, *Photo Gallery* headings, *Send message*, *Find your result*, footer column names).
 - Open a section, type your wording. **Empty box = standard wording** (shown faintly and under the box). ↺ puts one text back; **Reset all texts** (bottom) puts everything back.

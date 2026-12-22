@@ -1,0 +1,85 @@
+/* Campus home design – tall photo hero, solid quick-link tiles, mirrored welcome, tabbed news on every screen, bold call to action.
+   Loaded after home.css on the home page only; every rule is scoped to body.hd-campus. Colours come from the site palette variables. */
+.hd-campus .slide-title,.hd-campus .welcome h2,.hd-campus .sec-head h2,.hd-campus .media-head h2,.hd-campus .cta h2,.hd-campus .nw-feature h4,.hd-campus .q-t,.hd-campus .upd-head h3{font-family:var(--ff);font-weight:800;letter-spacing:-.025em}
+
+/* hero */
+.hd-campus .hero{overflow:hidden;overflow:clip}
+.hd-campus .slides{height:clamp(480px,82vh,800px)}
+.hd-campus .slide::after{background:linear-gradient(90deg,rgba(10,14,30,.82) 0%,rgba(10,14,30,.5) 45%,rgba(10,14,30,.08) 100%),linear-gradient(0deg,rgba(10,14,30,.5),transparent 40%)}
+.hd-campus .slide-cap{padding-bottom:clamp(8rem,13vw,10.5rem)}
+.hd-campus .slide-title{font-size:clamp(2.2rem,6vw,4.8rem);line-height:1;max-width:15ch}
+.hd-campus .slide-title::before{content:"";display:block;width:3.6rem;height:6px;margin-bottom:1.1rem;background:var(--accent)}
+.hd-campus .slide-sub{max-width:40ch}
+.hd-campus .hero-ctrl{left:max(1.25rem,calc((100% - 1200px)/2));right:auto;bottom:clamp(6rem,9.4vw,7.6rem);transform:none}
+
+/* quick links: solid tiles sharing one bar that overlaps the photo */
+.hd-campus .quick{margin-top:clamp(-4.6rem,-6vw,-3rem)}
+.hd-campus .quick ul{display:flex;flex-wrap:wrap;gap:0;border-radius:var(--r-lg);overflow:hidden;box-shadow:var(--shadow-lg)}
+.hd-campus .quick li{flex:1 1 11rem;min-width:0}
+.hd-campus .quick a{border:0;border-radius:0;box-shadow:none;background:var(--primary);color:#fff;padding:1.5rem 1.4rem;min-height:5.6rem}
+.hd-campus .quick li:nth-child(even) a{background:var(--primary-d)}
+.hd-campus .quick a:hover{transform:none;box-shadow:none;background:var(--accent);color:#1d1604}
+.hd-campus .q-ic{background:rgba(255,255,255,.14);color:#fff;width:3.2rem;height:3.2rem;border-radius:50%}
+.hd-campus .quick a:hover .q-ic{background:rgba(0,0,0,.14);color:#1d1604}
+.hd-campus .q-arrow{opacity:1;transform:none;color:currentColor}
+
+/* welcome: photo first, statement second */
+.hd-campus .welcome .split{grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr)}
+.hd-campus .welcome-media{order:-1}
+.hd-campus .welcome-media img{border-radius:var(--r-lg)}
+.hd-campus .welcome h2{font-size:clamp(2rem,4vw,3.2rem);line-height:1.05}
+.hd-campus .eyebrow{display:inline-flex;padding:.45rem .8rem;border-radius:999px;background:var(--primary-l);color:var(--primary)}
+.hd-campus .eyebrow::before{width:.5rem;height:.5rem;border-radius:50%}
+.hd-campus .media-head .eyebrow{background:rgba(255,255,255,.12);color:#fff}
+
+/* news, events, notices: one wide card, tabs on every screen */
+.hd-campus .section.tint{background:var(--primary-l)}
+.hd-campus .section.tint::before,.hd-campus .section.tint::after{display:none}
+.hd-campus .upd-js .upd-tabs{display:flex;gap:.3rem;margin:0 0 1.4rem;padding:.35rem;background:#fff;border:1px solid var(--line);border-radius:999px;width:max-content;max-width:100%;overflow-x:auto;scrollbar-width:none}
+.hd-campus .upd-tabs button{position:relative;display:inline-flex;align-items:center;gap:.5rem;padding:.65rem 1.15rem;background:none;border:0;border-radius:999px;font:700 .95rem var(--ff);color:var(--muted);cursor:pointer;white-space:nowrap;transition:color .25s,background-color .25s}
+.hd-campus .upd-tabs button .i{width:1.05rem;height:1.05rem}
+.hd-campus .upd-tabs button::after{display:none}
+.hd-campus .upd-tabs button:hover{color:var(--primary)}
+.hd-campus .upd-tabs button[aria-pressed="true"]{background:var(--primary);color:#fff}
+.hd-campus .upd-js .upd-col:not(.is-on){display:none}
+.hd-campus .upd-js .upd-head h3{display:none}
+.hd-campus .upd-js .upd-head{justify-content:flex-end;margin:0}
+.hd-campus .upd-grid{grid-template-columns:minmax(0,1fr)}
+.hd-campus .upd-col{padding:clamp(1.2rem,3vw,2.2rem);border-radius:var(--r-lg)}
+.hd-campus .upd-col::before{height:6px;background:linear-gradient(90deg,var(--accent),var(--primary))}
+.hd-campus .upd-events .ev-list,.hd-campus .upd-notices .nt-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:clamp(1.5rem,4vw,3.5rem)}
+.hd-campus .upd-news{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);column-gap:clamp(1.5rem,4vw,3rem);align-items:start}
+.hd-campus .upd-news .upd-head{grid-column:1/-1}
+.hd-campus .upd-news .nw-list{margin-top:0}
+.hd-campus .nw-feature h4{font-size:1.35rem}
+
+/* photo & video block and call to action */
+.hd-campus .media-panel{border-radius:var(--r-lg)}
+.hd-campus .cta{background:var(--accent);color:#1d1604}
+.hd-campus .cta::before{display:none}
+.hd-campus .cta h2{color:#1d1604;font-size:clamp(1.8rem,3.4vw,2.6rem)}
+.hd-campus .cta p{color:#3b2c08;font-weight:500}
+.hd-campus .cta .btn-accent{background:var(--primary-d);border-color:var(--primary-d);color:#fff}
+.hd-campus .cta .btn-accent:hover{background:#fff;border-color:#fff;color:var(--primary-d)}
+.hd-campus .cta .btn-light{border-color:#1d1604;color:#1d1604}
+.hd-campus .cta .btn-light:hover{background:#1d1604;color:#fff;border-color:#1d1604}
+
+@media (max-width:980px){
+  .hd-campus .q-arrow{display:none}
+}
+@media (max-width:860px){
+  .hd-campus .welcome .split{grid-template-columns:minmax(0,1fr)}
+  .hd-campus .welcome-media{order:0}
+  .hd-campus .upd-events .ev-list,.hd-campus .upd-notices .nt-list{grid-template-columns:minmax(0,1fr)}
+  .hd-campus .upd-news{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:640px){
+  .hd-campus .slides{height:clamp(440px,78vh,620px)}
+  .hd-campus .slide-cap{padding-bottom:10.5rem}
+  .hd-campus .hero-ctrl{left:1.25rem;right:auto;bottom:7.6rem;transform:none}
+  .hd-campus .quick ul{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .hd-campus .quick a{padding:1rem .9rem;gap:.7rem;min-height:4.6rem}
+  .hd-campus .q-ic{width:2.5rem;height:2.5rem}
+  .hd-campus .q-arrow{display:none}
+  .hd-campus .upd-js .upd-tabs{width:auto}
+}

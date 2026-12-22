@@ -1,0 +1,71 @@
+/* Notice Board home design – slim hero, notices, events and news first, compact quick links, compact welcome, flat photo & video block.
+   Loaded after home.css on the home page only; every rule is scoped to body.hd-noticeboard. Colours come from the site palette variables. */
+.hd-noticeboard .slide-title,.hd-noticeboard .welcome h2,.hd-noticeboard .sec-head h2,.hd-noticeboard .media-head h2,.hd-noticeboard .cta h2,.hd-noticeboard .upd-head h3,.hd-noticeboard .nw-feature h4{font-family:var(--ff);font-weight:700;letter-spacing:-.015em}
+
+/* slim hero */
+.hd-noticeboard .hero{overflow:hidden;overflow:clip}
+.hd-noticeboard .hero{border-bottom:4px solid var(--accent)}
+.hd-noticeboard .slides{height:clamp(240px,36vh,360px)}
+.hd-noticeboard .slide-cap{padding-bottom:3.8rem}
+.hd-noticeboard .slide-title{font-size:clamp(1.5rem,3.6vw,2.6rem);line-height:1.1;max-width:28ch;margin-bottom:.4rem}
+.hd-noticeboard .slide-sub{font-size:1rem;margin-bottom:1rem}
+.hd-noticeboard .hero-ctrl{bottom:.8rem}
+.hd-noticeboard .hero-btn{width:2.3rem;height:2.3rem}
+
+/* updates come first: notices wide on the left, events beside them, news across the bottom */
+.hd-noticeboard .section.tint{background:var(--primary-l)}
+.hd-noticeboard .section.tint::before,.hd-noticeboard .section.tint::after{display:none}
+.hd-noticeboard .section.updates{padding-block:calc(clamp(1.8rem,4vw,3rem)*var(--sp,1))}
+.hd-noticeboard .sec-head{margin-bottom:1.2rem}
+.hd-noticeboard .sec-head h2{font-size:clamp(1.4rem,2.6vw,1.9rem)}
+.hd-noticeboard .sec-head .eyebrow{margin-bottom:.5rem}
+.hd-noticeboard .updates .eyebrow{color:var(--primary)}
+.hd-noticeboard .upd-grid{gap:1.1rem}
+.hd-noticeboard .upd-col{padding:1.2rem 1.3rem .9rem;border-radius:var(--r)}
+.hd-noticeboard .upd-head h3{font-size:1.1rem}
+.hd-noticeboard .nt.is-pinned a{margin-inline:-.7rem;padding-inline:.7rem;background:#fff8e6;border-radius:var(--r-sm);border-top-color:transparent}
+.hd-noticeboard .nt.is-pinned+.nt a{border-top-color:transparent}
+@media (min-width:981px){
+  .hd-noticeboard .upd-grid{grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);grid-template-areas:"nt ev" "nw nw"}
+  .hd-noticeboard .upd-notices{grid-area:nt}
+  .hd-noticeboard .upd-events{grid-area:ev}
+  .hd-noticeboard .upd-news{grid-area:nw;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:clamp(1.2rem,3vw,2.4rem);align-items:start}
+  .hd-noticeboard .upd-news .upd-head{grid-column:1/-1}
+  .hd-noticeboard .upd-news .nw-list{margin-top:0}
+  .hd-noticeboard .nw-img{aspect-ratio:2/1}
+}
+
+/* compact quick links */
+.hd-noticeboard .quick{margin-top:0;padding-top:clamp(1.4rem,3vw,2.2rem)}
+.hd-noticeboard .quick ul{grid-template-columns:repeat(auto-fit,minmax(min(9.5rem,100%),1fr));gap:.7rem}
+.hd-noticeboard .quick a{flex-direction:column;justify-content:center;text-align:center;gap:.55rem;padding:1rem .6rem;box-shadow:none}
+.hd-noticeboard .quick a:hover{transform:translateY(-3px);box-shadow:var(--shadow)}
+.hd-noticeboard .q-ic{width:2.6rem;height:2.6rem;border-radius:50%}
+.hd-noticeboard .q-t{flex:none;font:600 .95rem/1.25 var(--ff)}
+.hd-noticeboard .q-arrow{display:none}
+
+/* compact welcome */
+.hd-noticeboard .welcome{padding-block:calc(clamp(2rem,4.5vw,3.4rem)*var(--sp,1))}
+.hd-noticeboard .welcome::before,.hd-noticeboard .welcome::after{display:none}
+.hd-noticeboard .welcome .split{grid-template-columns:minmax(0,1.5fr) minmax(0,.7fr)}
+.hd-noticeboard .welcome h2{font-size:clamp(1.5rem,2.8vw,2.2rem)}
+.hd-noticeboard .welcome-media::before{display:none}
+.hd-noticeboard .welcome-media img{aspect-ratio:1/1;border-radius:var(--r);box-shadow:var(--shadow)}
+
+/* flat photo & video block, slim call to action */
+.hd-noticeboard .media-sec{padding-block:clamp(1rem,2.6vw,1.8rem)}
+.hd-noticeboard .media-panel{border-radius:var(--r);background:var(--primary-d)}
+.hd-noticeboard .cta{padding:calc(clamp(1.6rem,3.4vw,2.4rem)*var(--sp,1)) 0;background:var(--primary-d)}
+.hd-noticeboard .cta::before{display:none}
+.hd-noticeboard .cta h2{font-size:clamp(1.3rem,2.4vw,1.7rem)}
+
+@media (max-width:860px){
+  .hd-noticeboard .welcome .split{grid-template-columns:minmax(0,1fr)}
+  .hd-noticeboard .welcome-media{max-width:14rem}
+}
+@media (max-width:640px){
+  .hd-noticeboard .slides{height:clamp(260px,44vh,340px)}
+  .hd-noticeboard .slide-sub{display:none}
+  .hd-noticeboard .slide-cap{padding-bottom:3.8rem}
+  .hd-noticeboard .quick ul{grid-template-columns:repeat(2,minmax(0,1fr))}
+}

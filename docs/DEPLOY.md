@@ -34,5 +34,5 @@ Works in a subfolder too (base path auto-detected). Domain = root is the target.
 ## Updating
 1. Admin → Backups → create + download a backup.
 2. Upload new files over the old ones. **Never overwrite** `config.php`, `uploads/`, `storage/`; do not re-upload `install/`.
-3. Open the site once: database upgrades itself (see DATABASE.md).
+3. Open the site once: database upgrades itself (see DATABASE.md). The server may keep serving the old files for a short while (PHP's code cache); if something new (a menu entry, a page) shows "not found" right after uploading, wait a minute and reload.
 4. Admin → System check → Run live security test.

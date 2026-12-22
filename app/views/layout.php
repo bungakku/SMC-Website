@@ -24,6 +24,8 @@ $ticker = live_ticker();
 $footerPages = array_values(array_filter(all_pages(), fn($p) => !empty($p['show_in_footer'])));
 $year = date('Y');
 $flashList = flashes();
+$hdId = !empty($meta['is_home']) ? home_design_id() : '';
+$hdClass = $hdId !== '' && $hdId !== HOME_DEFAULT_DESIGN ? ' hd-' . $hdId : '';
 ?><!doctype html>
 <html lang="en" class="no-js">
 <head>
@@ -44,14 +46,18 @@ $flashList = flashes();
 <?php foreach (ap_preload_fonts($apv) as $pf): ?><link rel="preload" href="<?= e(url('assets/fonts/' . $pf . '.woff2')) ?>" as="font" type="font/woff2" crossorigin>
 <?php endforeach; ?>
 <link rel="stylesheet" href="<?= e(asset('css/site.css')) ?>">
+<?php if (!empty($meta['is_home'])): ?><link rel="stylesheet" href="<?= e(asset('css/home.css')) ?>">
+<?php if (($hdCss = home_design_css()) !== ''): ?><link rel="stylesheet" href="<?= e(asset($hdCss)) ?>">
+<?php endif; endif; ?>
 <?php if ($emblemPath !== ''): ?><style>:root{--emblem:url("<?= $emblemPath ?>")}</style><?php endif; ?>
 <style id="ap-css"><?= ap_css($apv) ?></style>
 <?php if ($apPreview): ?><meta name="robots" content="noindex, nofollow"><?php endif; ?>
 <?php if (!empty($meta['jsonld'])): ?><script type="application/ld+json"><?= json_encode($meta['jsonld'], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) ?></script><?php endif; ?>
 <script nonce="<?= CSP_NONCE ?>">document.documentElement.className='js'</script>
 </head>
-<body class="<?= e(trim(($emblemOn ? 'has-emblem ' : '') . implode(' ', ap_classes($apv)))) ?>"<?= $apPreview ? ' data-ap-preview="1" data-ap-skip="' . e((string) parse_url(url('admin'), PHP_URL_PATH) . '|' . (string) parse_url(url('uploads'), PHP_URL_PATH)) . '"' : '' ?>>
+<body class="<?= e(trim(($emblemOn ? 'has-emblem ' : '') . implode(' ', ap_classes($apv)) . $hdClass)) ?>"<?= $apPreview ? ' data-ap-preview="1" data-ap-skip="' . e((string) parse_url(url('admin'), PHP_URL_PATH) . '|' . (string) parse_url(url('uploads'), PHP_URL_PATH)) . '"' : '' ?>>
 <?php view('partials/sprite'); ?>
+<?php if (!empty($meta['is_home']) && home_design_preview() !== null) { view('partials/design_preview', ['id' => home_design_preview()]); } ?>
 <a class="skip" href="#main"><?= e(lbl('site.skip')) ?></a>
 <?php view('partials/header', ['by' => $by, 'crumbIds' => $crumbIds, 'siteName' => $siteName]); ?>
 <?php if ($ticker) { view('partials/ticker', ['items' => $ticker]); } ?>

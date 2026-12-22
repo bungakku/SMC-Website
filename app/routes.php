@@ -49,6 +49,7 @@ $R->add('GET|POST', 'admin/system', 'admin_system');
 $R->add('GET|POST', 'admin/labels', 'admin_labels');
 $R->add('GET|POST', 'admin/appearance', 'admin_appearance');
 $R->add('POST', 'admin/appearance/draft', 'admin_appearance_draft');
+$R->add('GET|POST', 'admin/home-design', 'admin_home_design');
 $R->add('GET|POST', 'admin/backup', 'admin_backup');
 $R->add('GET', 'admin/backup/download/{file}', 'admin_backup_download');
 

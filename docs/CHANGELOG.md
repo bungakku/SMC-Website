@@ -1,5 +1,20 @@
 # Changelog
 
+## 1.10.0 – Choose your home page design
+- **Where:** **Admin → Home page design** (menu entry right below Appearance; administrators only). Four designs, each shown as a small picture with a **Preview** and a **Use this design** button.
+  - **Classic** – the home page exactly as before (default; nothing changes unless you pick another design).
+  - **Heritage** – photo in an arch beside the heading, ribbon of quick links, drop-cap welcome, open ruled news columns.
+  - **Campus** – tall photo hero, bold quick-link tiles on its edge, photo-first welcome, news / events / notices as tabs on every screen size.
+  - **Notice Board** – slim hero, notices, events and news first, compact quick links and welcome – for schools that publish a lot.
+- **Preview before you decide:** **Preview** opens your real home page in that design with a dark bar on top. Only you (signed in) see it; visitors keep the design in use, search engines are told not to index it, and nothing is saved.
+- **Reversible, nothing lost:** switching writes **one** setting (`home_design`). Your page text, banners, posts, counts, quick links, labels, colours and every other setting stay as they are; switch back to Classic at any time and the page is identical to the one before.
+- **Colours stay yours:** a design never changes Appearance. Each design card offers an optional **Fill in these colours in Appearance** link; it only fills the colour boxes (you still press **Save changes** there), and you can ignore it.
+- **Scope:** only the area between the header and the footer on the **home page** changes. Header, menu, ticker and footer are still controlled by Appearance, and inner pages do not change.
+- **Light on bandwidth:** the home page loads the Classic styles plus **one** design file (4–7 KB each, 1.4–2.2 KB compressed; none for Classic); inner pages no longer load home-page-only styles (about 4 KB less per page). No new fonts, images, scripts or third-party requests; nothing is downloaded and no code is fetched from outside.
+- **For developers:** new designs are added in `app/lib/homedesign.php` (registry), `app/views/home/<id>.php` (layout, built from the shared section partials in `app/views/home/parts/`) and `assets/css/home-<id>.css` (rules scoped to `body.hd-<id>`).
+- Internal: `site.css` is split into `site.css` (all pages) and `home.css` (home page only; Classic look unchanged, verified rule by rule and pixel by pixel). `home.php` is now a small dispatcher.
+- **Database:** no change (version stays 7). **Upgrade:** upload the files over the old ones; the site keeps using Classic until you choose another design. Includes everything in 1.9.1.
+
 ## 1.9.1 – Card-count boxes easier to find
 - **Where:** **Site settings → Home page** – the six card boxes (category + *how many to show* for Upcoming Events, Campus News, Notices) are now the **first** things on that tab (they were far down the page).
 - **Link from the posts list:** **News & posts** shows "The home page shows N upcoming events, N campus news and N notices." with a **Change how many** link (admin users) that opens the Home page tab directly.

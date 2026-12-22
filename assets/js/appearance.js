@@ -169,6 +169,12 @@
     say('Colour set applied – press Save to keep it.');
   }
 
+  /* a link such as /admin/appearance#colours-maroon fills in that colour set (still needs Save) */
+  (function () {
+    var m = /^#colours-([a-z0-9_-]+)$/.exec(location.hash || '');
+    if (m && meta.presets && meta.presets[m[1]]) { applyPreset(m[1]); }
+  })();
+
   /* ---------- dirty state ---------- */
   function serialise() {
     var out = [];
