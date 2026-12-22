@@ -367,7 +367,7 @@ function ap_special(string $kind, string $val, array $v): string
         case 'corner':
             $r = (float) $val;
             $f = fn(float $n) => rtrim(rtrim(number_format($n, 1, '.', ''), '0'), '.');
-            return '--r:' . $f($r) . 'px;--r-lg:' . $f(round($r * 1.33, 1)) . 'px;--r-sm:' . $f(round($r * 0.66, 1)) . 'px;--r-leaf:' . $f(round($r * 1.33, 1)) . 'px ' . $f(round($r * 4.7)) . 'px ' . $f(round($r * 1.33, 1)) . 'px ' . $f(round($r * 4.7)) . 'px;';
+            return '--r:' . $f($r) . 'px;--r-lg:' . $f(round($r * 1.33, 1)) . 'px;--r-sm:' . $f(round($r * 0.66, 1)) . 'px;--r-leaf:0;';
         case 'font_body':
             return isset(AP_FONTS[$val]) && $val !== 'inter' ? '--ff:' . AP_FONTS[$val][1] . ';' : '';
         case 'font_heading':

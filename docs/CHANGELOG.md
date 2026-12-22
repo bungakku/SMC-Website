@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.3.1
+- **Welcome photo is now fully square** (photo and the gold block behind it), on desktop and mobile; the Corner roundness setting no longer affects it.
+- Header row gets a small vertical padding so a stacked (logo above name) header never touches the edge. Default header height unchanged.
+- No database change (still version 4).
+
 ## 1.3.0 – Appearance customiser
 Inspired by the BungAku Theme's WordPress Customizer, rebuilt for this CMS: **Admin → Appearance** (administrators only), with a live preview beside the controls.
 - **Live preview**: your real site in a frame (Desktop / Tablet / Mobile, any page). Changes show instantly; nothing goes live until **Save changes**. Unsaved drafts are never visible to visitors.
@@ -18,7 +23,7 @@ Inspired by the BungAku Theme's WordPress Customizer, rebuilt for this CMS: **Ad
 ## 1.2.5
 - **Sharper corners** across the whole site and admin: buttons, cards, boards, panels, inputs, tags and tables now use small radii (4–8 px) instead of 12–22 px / pill shapes. Round icon buttons (slider arrows, pause, social, lightbox) became rounded squares to match. Round logo, dots and the video play button stay round.
 - Home "Welcome" photo corners softened (leaf shape reduced).
-- To tune: `assets/css/site.css`, top `:root` → `--r` (default 6px), `--r-lg` (cards/boards, 8px), `--r-sm` (4px), `--r-leaf` (Welcome photo). Admin: `--r` in `assets/css/admin.css`. Set all to `0` for fully square.
+- To tune: `assets/css/site.css`, top `:root` → `--r` (default 6px), `--r-lg` (cards/boards, 8px), `--r-sm` (4px), `--r-leaf` (Welcome photo; 0 since 1.3.1). Admin: `--r` in `assets/css/admin.css`. Set all to `0` for fully square.
 - **Bigger mobile menu button**: 53 px square with a 32 px icon and a visible border (was a 46 px button with an 18 px icon).
 - Fix: on phones the social icons in the top bar were half hidden under the header; the top bar now shows both rows.
 - No database change (still version 4).

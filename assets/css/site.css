@@ -6,7 +6,7 @@
 :root{
   --primary:#2c3b66;--primary-d:#1b2542;--primary-l:#eef0f7;--accent:#c8962e;--accent-d:#8a6418;--cross:#bf1e24;
   --ink:#1f1a1d;--ink-2:#463e43;--muted:#6f656b;--paper:#fbf8f3;--card:#fff;--line:#e9e1d7;
-  --r:6px;--r-lg:8px;--r-sm:4px;--r-leaf:8px 28px 8px 28px;--shadow:0 1px 2px rgba(31,26,29,.06),0 8px 24px -8px rgba(31,26,29,.14);
+  --r:6px;--r-lg:8px;--r-sm:4px;--r-leaf:0;--shadow:0 1px 2px rgba(31,26,29,.06),0 8px 24px -8px rgba(31,26,29,.14);
   --shadow-lg:0 2px 4px rgba(31,26,29,.06),0 24px 48px -16px rgba(31,26,29,.28);
   --ff:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--fh:"Fraunces",Georgia,"Times New Roman",serif;
   --ease:cubic-bezier(.22,.8,.24,1);--hh:76px;
@@ -512,7 +512,7 @@ main:not(:has(.cta))+.site-footer::before{content:"";position:absolute;left:0;ri
 @media (max-width:860px){
   .welcome::before{width:360px;height:360px;left:-140px;top:-100px}
   .welcome::after{display:none}
-  .welcome-media img{border-radius:6px 18px 6px 18px}
+  .welcome-media img{border-radius:0}
   .has-emblem .hero::after{width:min(70vw,320px);top:42%;right:-12%;opacity:.1}
 }
 @media (max-width:640px){.hero-ctrl{bottom:3.6rem}}
