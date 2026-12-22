@@ -411,3 +411,83 @@ function render_menu(array $by, int $parent, array $active, int $depth = 0): str
     }
     return $o . '</ul>';
 }
+
+/** Social profile links that are filled in under Settings → Links & footer. */
+function social_links(): array
+{
+    $defs = [
+        'facebook' => ['Facebook', 'fb'], 'instagram' => ['Instagram', 'ig'], 'youtube' => ['YouTube', 'yt'],
+        'twitter' => ['X (Twitter)', 'x'], 'whatsapp' => ['WhatsApp', 'wa'], 'linkedin' => ['LinkedIn', 'in'],
+    ];
+    $out = [];
+    foreach ($defs as $k => [$label, $ic]) {
+        $u = trim((string) setting($k, ''));
+        if (preg_match('#^https?://#i', $u)) {
+            $out[] = ['key' => $k, 'label' => $label, 'icon' => $ic, 'url' => $u];
+        }
+    }
+    return $out;
+}
+
+/** Icon-only social links (HTML). $cls: extra class on the wrapper. */
+function social_html(string $cls = ''): string
+{
+    $links = social_links();
+    if (!$links) {
+        return '';
+    }
+    $h = '<div class="social ' . e($cls) . '">';
+    foreach ($links as $l) {
+        $h .= '<a href="' . e($l['url']) . '" target="_blank" rel="noopener noreferrer" aria-label="' . e($l['label']) . '" title="' . e($l['label']) . '">' . icon($l['icon']) . '</a>';
+    }
+    return $h . '</div>';
+}
+
+/** 11-character YouTube video id from a watch / youtu.be / shorts / embed / live link (or a bare id). */
+function youtube_id(string $url): ?string
+{
+    $url = trim($url);
+    if (preg_match('/^[A-Za-z0-9_-]{11}$/', $url)) {
+        return $url;
+    }
+    $p = parse_url($url);
+    if (!$p || empty($p['host']) || !in_array(strtolower($p['scheme'] ?? ''), ['http', 'https'], true)) {
+        return null;
+    }
+    $host = strtolower(preg_replace('/^(www|m|music)\./i', '', $p['host']));
+    $id = null;
+    if ($host === 'youtu.be') {
+        $id = trim((string) ($p['path'] ?? ''), '/');
+    } elseif (in_array($host, ['youtube.com', 'youtube-nocookie.com'], true)) {
+        $path = (string) ($p['path'] ?? '');
+        if (preg_match('#^/(?:embed|shorts|live|v)/([^/?]+)#', $path, $m)) {
+            $id = $m[1];
+        } elseif ($path === '/watch') {
+            parse_str((string) ($p['query'] ?? ''), $q);
+            $id = (string) ($q['v'] ?? '');
+        }
+    }
+    return $id !== null && preg_match('/^[A-Za-z0-9_-]{11}$/', $id) ? $id : null;
+}
+
+/** Click-to-load YouTube poster. The player (youtube-nocookie) loads only after a click, via assets/js/site.js. */
+function youtube_facade(string $id, string $title = 'Video', string $poster = '', string $quality = 'hqdefault'): string
+{
+    $img = $poster !== '' ? media_url($poster) : 'https://i.ytimg.com/vi/' . $id . '/' . $quality . '.jpg';
+    return '<a class="vid-play" href="https://www.youtube.com/watch?v=' . e($id) . '" target="_blank" rel="noopener noreferrer" data-yt="' . e($id) . '" data-title="' . e($title) . '">'
+        . '<img src="' . e($img) . '" alt="" loading="lazy" decoding="async" width="480" height="270">'
+        . '<span class="vid-btn">' . icon('play') . '</span><span class="sr-only">Play video: ' . e($title) . '</span></a>';
+}
+
+/** Page/post body with [youtube LINK] shortcodes turned into click-to-load players. */
+function body_html(?string $html): string
+{
+    $html = (string) $html;
+    if (stripos($html, '[youtube') === false) {
+        return $html;
+    }
+    return (string) preg_replace_callback('#(?:<p[^>]*>\s*)?\[youtube\s+([^\]\s<]+)\s*\](?:\s*</p>)?#i', function (array $m): string {
+        $id = youtube_id(html_entity_decode($m[1], ENT_QUOTES | ENT_HTML5));
+        return $id ? '<div class="yt-embed">' . youtube_facade($id, 'Video') . '</div>' : $m[0];
+    }, $html);
+}

@@ -4,7 +4,7 @@ view('partials/page_head', ['heading' => $page['title'], 'crumbs' => $crumbs]);
 ?>
 <section class="section">
   <div class="container">
-    <?php if (trim(strip_tags((string) $page['body'])) !== ''): ?><div class="prose intro"><?= $page['body'] ?></div><?php endif; ?>
+    <?php if (trim(strip_tags((string) $page['body'])) !== ''): ?><div class="prose intro"><?= body_html($page["body"]) ?></div><?php endif; ?>
     <?php if ($albums): ?>
     <div class="cards albums">
       <?php foreach ($albums as $a): $cover = $a['cover'] ?: ($a['first_thumb'] ?: $a['first_img']); ?>

@@ -18,3 +18,7 @@ None. No Composer, npm, jQuery or CDN at runtime.
 
 ## Browser support
 Current Chrome, Edge, Firefox, Safari (iOS 15+). Uses `<dialog>`, `IntersectionObserver`, CSS `@view-transition` (progressive).
+
+## Third-party requests (only when videos are used)
+- Thumbnails from `i.ytimg.com` load on the home page when a YouTube video is added (replace with a custom cover image in Admin → YouTube videos to avoid it).
+- The player (`www.youtube-nocookie.com`) loads only after a visitor presses play. Both are allowed in the Content-Security-Policy (`app/bootstrap.php`); no other external host is used.

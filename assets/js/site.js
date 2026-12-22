@@ -205,6 +205,41 @@
     show(first.id.replace('upd-', ''));
   });
 
+  // ---- YouTube: click-to-load players (privacy-enhanced domain)
+  function ytLoad(stage, id, title) {
+    if (!/^[A-Za-z0-9_-]{11}$/.test(id)) return;
+    var f = document.createElement('iframe');
+    f.src = 'https://www.youtube-nocookie.com/embed/' + id + '?autoplay=1&rel=0&modestbranding=1&playsinline=1';
+    f.title = title || 'Video';
+    f.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; picture-in-picture; fullscreen';
+    f.setAttribute('allowfullscreen', '');
+    f.referrerPolicy = 'strict-origin-when-cross-origin';
+    stage.textContent = '';
+    stage.appendChild(f);
+  }
+  document.addEventListener('click', function (e) {
+    if (e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || !e.target.closest) return;
+    var a = e.target.closest('a[data-yt]');
+    if (!a) return;
+    var box = a.closest('[data-vids]'), emb = a.closest('.yt-embed');
+    if (box) {
+      var stage = $('[data-vid-stage]', box);
+      e.preventDefault();
+      if (a.classList.contains('vid-item')) {
+        $$('.vid-item', box).forEach(function (x) { x.classList.toggle('is-on', x === a); if (x === a) x.setAttribute('aria-current', 'true'); else x.removeAttribute('aria-current'); });
+        var t = $('[data-vid-title]', box), c = $('[data-vid-cap]', box);
+        if (t) t.textContent = a.getAttribute('data-title') || '';
+        if (c) { c.textContent = a.getAttribute('data-cap') || ''; c.hidden = !c.textContent; }
+        var r = stage.getBoundingClientRect();
+        if (r.top < 0 || r.bottom > window.innerHeight) stage.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+      ytLoad(stage, a.getAttribute('data-yt'), a.getAttribute('data-title'));
+    } else if (emb) {
+      e.preventDefault();
+      ytLoad(emb, a.getAttribute('data-yt'), a.getAttribute('data-title'));
+    }
+  });
+
   // scroll result into view after search
   var res = document.getElementById('result');
   if (res && res.children.length) { res.scrollIntoView({ block: 'start' }); res.focus({ preventScroll: true }); }

@@ -2,7 +2,7 @@
 declare(strict_types=1);
 
 /** Current schema version. Bump when install/schema.sql changes and add a step below. */
-const DB_VERSION = 2;
+const DB_VERSION = 3;
 
 /** Upgrades an older database in place (safe to run repeatedly). */
 function migrate_run(): void
@@ -22,6 +22,17 @@ function migrate_run(): void
         if (!$has('pinned')) {
             DB::exec('ALTER TABLE posts ADD COLUMN pinned TINYINT(1) NOT NULL DEFAULT 0 AFTER event_date');
         }
+        // v3: YouTube videos on the home page
+        DB::exec('CREATE TABLE IF NOT EXISTS videos (
+          id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+          title VARCHAR(200) NOT NULL,
+          url VARCHAR(300) NOT NULL,
+          yt_id CHAR(11) NOT NULL,
+          caption VARCHAR(300) NULL,
+          poster VARCHAR(255) NULL,
+          sort_order INT NOT NULL DEFAULT 0,
+          status TINYINT(1) NOT NULL DEFAULT 1
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci');
         if (setting('home_items', '') === '') {
             set_setting('home_items', '4');
         }

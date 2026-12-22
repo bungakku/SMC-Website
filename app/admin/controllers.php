@@ -112,6 +112,8 @@ function settings_schema(): array
             F('home_cat_events', 'Events column shows category', 'select', ['options' => $catOpts]),
             F('home_cat_news', 'Campus News column shows category', 'select', ['options' => $catOpts]),
             F('home_cat_notices', 'Notices column shows category', 'select', ['options' => $catOpts]),
+            F('home_videos_eyebrow', 'Videos section – small heading', 'text', ['max' => 40, 'help' => 'Default: Watch. Videos are added in Admin → YouTube videos.']),
+            F('home_videos_title', 'Videos section – heading', 'text', ['max' => 100, 'help' => 'Default: School Videos']),
             F('quick_links', 'Quick-link cards under the banner', 'pairs', ['help' => 'Up to 6. If empty, News, Results, Gallery and Contact are used.']),
         ],
         'Ticker' => [
@@ -127,9 +129,13 @@ function settings_schema(): array
             F('map_url', 'Google Maps embed link', 'url', ['help' => 'Google Maps → Share → Embed a map → copy only the address inside src="…".']),
         ],
         'Links & footer' => [
+            // Social icons appear in the top bar, footer and Contact page – only for the links filled in below.
             F('facebook', 'Facebook page', 'url'),
             F('instagram', 'Instagram page', 'url'),
             F('youtube', 'YouTube channel', 'url'),
+            F('twitter', 'X (Twitter) profile', 'url'),
+            F('whatsapp', 'WhatsApp link', 'url', ['help' => 'e.g. https://wa.me/91XXXXXXXXXX (country code + number, no spaces or +).']),
+            F('linkedin', 'LinkedIn page', 'url'),
             F('external_links', 'Useful / external links', 'pairs', ['help' => 'Shown in the top bar and footer (e.g. NBSE, state portals).']),
             F('footer_about', 'Footer description', 'textarea', ['rows' => 3, 'max' => 400]),
             F('copyright_text', 'Copyright text (after the year)', 'text', ['max' => 200, 'help' => 'Default: "<School name>. All rights reserved."']),

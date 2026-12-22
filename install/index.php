@@ -76,7 +76,7 @@ if (!$installed && $ok && ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             // settings
             $set = [
                 'site_name' => $v['site_name'], 'tagline' => 'Lerie – Kohima', 'logo' => 'assets/img/logo.webp', 'hero_emblem' => '1', 'motto' => 'Truth, Love & Service',
-                'ticker_label' => 'Latest', 'ticker_speed' => '60', 'home_items' => '4', 'db_version' => '2',
+                'ticker_label' => 'Latest', 'ticker_speed' => '60', 'home_items' => '4', 'db_version' => '3',
                 'color_primary' => '#2c3b66', 'color_accent' => '#c8962e',
                 'res_max_internal' => '10', 'res_max_external' => '70', 'res_max_practical' => '20', 'res_code_label' => 'Code', 'res_period_mode' => 'auto',
                 'contact_to_email' => strtolower($v['admin_email']),
@@ -88,6 +88,8 @@ if (!$installed && $ok && ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                     'footer_about' => "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.",
                     'address' => "Lorem ipsum dolor sit amet,\nLerie, Kohima, Nagaland",
                     'phone' => '+91 00000 00000', 'email' => 'info@example.com',
+                    // placeholder profile links so the social icons are visible – replace in Settings → Links & footer
+                    'facebook' => 'https://www.facebook.com/', 'instagram' => 'https://www.instagram.com/', 'youtube' => 'https://www.youtube.com/',
                     'office_hours' => "Lorem ipsum: 00:00 – 00:00\nDolor sit: 00:00 – 00:00",
                 ];
             }

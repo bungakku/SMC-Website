@@ -2,7 +2,6 @@
 /** @var string $siteName @var array $footerPages @var string $year */
 $logo = (string) setting('logo', '');
 $ext = setting_json('external_links');
-$soc = ['facebook' => 'fb', 'instagram' => 'ig', 'youtube' => 'yt'];
 ?>
 <footer class="site-footer">
   <div class="container foot-grid">
@@ -12,11 +11,7 @@ $soc = ['facebook' => 'fb', 'instagram' => 'ig', 'youtube' => 'yt'];
         <span class="foot-name"><?= e($siteName) ?><?php if (setting('motto')): ?><small><?= e(setting('motto')) ?></small><?php endif; ?></span>
       </a>
       <?php if (setting('footer_about')): ?><p><?= nl2br(e(setting('footer_about'))) ?></p><?php endif; ?>
-      <div class="social">
-        <?php foreach ($soc as $k => $ic): if (setting($k)): ?>
-          <a href="<?= e(setting($k)) ?>" target="_blank" rel="noopener noreferrer" aria-label="<?= e(ucfirst($k)) ?>"><?= icon($ic) ?></a>
-        <?php endif; endforeach; ?>
-      </div>
+      <?= social_html() ?>
     </div>
     <?php if ($footerPages): ?>
     <nav class="foot-col" aria-label="Footer">

@@ -20,7 +20,7 @@ $tree = function (int $parent, int $depth) use (&$tree, $kids, $cur, $curIds): s
 <div class="container page-grid<?= $hasSide ? ' has-side' : '' ?>">
   <article class="page-main">
     <?php if (!empty($page['image'])): ?><img class="page-hero-img" src="<?= e(media_url($page['image'])) ?>" alt="" width="1200" height="600"><?php endif; ?>
-    <div class="prose"><?= $page['body'] ?></div>
+    <div class="prose"><?= body_html($page["body"]) ?></div>
     <?php view('partials/docs', ['docs' => $docs]); ?>
   </article>
   <?php if ($hasSide): ?>

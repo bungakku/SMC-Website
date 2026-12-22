@@ -1,5 +1,5 @@
 <?php
-/** @var array $page @var array $banners @var array $feed @var array $photos @var array $docs */
+/** @var array $page @var array $banners @var array $feed @var array $videos @var array $photos @var array $docs */
 $siteName = (string) setting('site_name', 'School');
 $quick = setting_json('quick_links');
 if (!$quick) {
@@ -82,7 +82,7 @@ foreach (all_pages() as $p) {
     <div class="welcome-text" data-reveal>
       <p class="eyebrow"><?= e(setting('home_eyebrow', 'Welcome')) ?></p>
       <h2><?= e(setting('home_welcome_title') ?: $page['title']) ?></h2>
-      <div class="prose"><?= $page['body'] ?></div>
+      <div class="prose"><?= body_html($page["body"]) ?></div>
     </div>
     <?php if (!empty($page['image'])): ?>
     <div class="welcome-media" data-reveal><img src="<?= e(media_url($page['image'])) ?>" alt="" loading="lazy" width="800" height="600"></div>
@@ -93,6 +93,36 @@ foreach (all_pages() as $p) {
 
 <?php if (array_filter($feed, fn($c) => !empty($c['items']))): ?>
 <?php view('partials/updates', ['feed' => $feed, 'newsBase' => $newsBase]); ?>
+<?php endif; ?>
+
+<?php if ($videos): $v0 = $videos[0]; ?>
+<section class="section videos-sec" aria-labelledby="vid-h">
+  <div class="container">
+    <div class="vid-panel" data-reveal data-vids>
+      <header class="vid-head">
+        <div><p class="eyebrow"><?= e(setting('home_videos_eyebrow') ?: 'Watch') ?></p><h2 id="vid-h"><?= e(setting('home_videos_title') ?: 'School Videos') ?></h2></div>
+        <?php if (preg_match('#^https?://#i', (string) setting('youtube', ''))): ?><a class="btn btn-accent" href="<?= e(setting('youtube')) ?>" target="_blank" rel="noopener noreferrer">YouTube channel <?= icon('arrow') ?></a><?php endif; ?>
+      </header>
+      <div class="vid-grid<?= count($videos) === 1 ? ' solo' : '' ?>">
+        <div class="vid-main">
+          <div class="vid-stage" data-vid-stage><?= youtube_facade($v0['yt_id'], $v0['title'], (string) $v0['poster']) ?></div>
+          <h3 class="vid-title" data-vid-title><?= e($v0['title']) ?></h3>
+          <p class="vid-cap" data-vid-cap<?= $v0['caption'] ? '' : ' hidden' ?>><?= e((string) $v0['caption']) ?></p>
+        </div>
+        <?php if (count($videos) > 1): ?>
+        <ul class="vid-list" role="list" aria-label="More videos">
+          <?php foreach ($videos as $i => $vd): ?>
+          <li><a class="vid-item<?= $i === 0 ? ' is-on' : '' ?>" href="https://www.youtube.com/watch?v=<?= e($vd['yt_id']) ?>" target="_blank" rel="noopener noreferrer" data-yt="<?= e($vd['yt_id']) ?>" data-title="<?= e($vd['title']) ?>" data-cap="<?= e((string) $vd['caption']) ?>" data-poster="<?= e($vd['poster'] ? media_url($vd['poster']) : '') ?>"<?= $i === 0 ? ' aria-current="true"' : '' ?>>
+            <span class="vi-thumb"><img src="<?= e($vd['poster'] ? media_url($vd['poster']) : 'https://i.ytimg.com/vi/' . $vd['yt_id'] . '/mqdefault.jpg') ?>" alt="" loading="lazy" decoding="async" width="320" height="180"><span class="vi-play"><?= icon('play') ?></span></span>
+            <span class="vi-t"><?= e($vd['title']) ?></span>
+          </a></li>
+          <?php endforeach; ?>
+        </ul>
+        <?php endif; ?>
+      </div>
+    </div>
+  </div>
+</section>
 <?php endif; ?>
 
 <?php if ($photos): ?>

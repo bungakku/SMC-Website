@@ -263,6 +263,31 @@ return [
         ],
     ],
 
+    'videos' => [
+        'table' => 'videos', 'label' => 'Video', 'plural' => 'YouTube Videos', 'perm' => 'content', 'sortable' => true, 'order' => 'sort_order, id',
+        'defaults' => ['status' => 1],
+        'intro' => 'Paste a YouTube link. The first video plays large on the home page and up to four more are listed beside it. Drag to reorder. Videos load only when a visitor presses play. To place a video inside any page or post, type [youtube LINK] on its own line in the text.',
+        'list' => [
+            ['yt_id', 'Video', fn($r) => '<img class="thumb" src="https://i.ytimg.com/vi/' . e($r['yt_id']) . '/mqdefault.jpg" alt="" loading="lazy">'],
+            ['title', 'Title'], ['status', 'Status', 'status'],
+        ],
+        'fields' => [
+            F('title', 'Title', 'text', ['required' => 1, 'max' => 200]),
+            F('url', 'YouTube link', 'url', ['required' => 1, 'max' => 300, 'help' => 'Any YouTube link: watch, youtu.be, shorts or embed. Example: https://www.youtube.com/watch?v=XXXXXXXXXXX']),
+            F('caption', 'Short description (optional)', 'text', ['max' => 300, 'nullable' => 1]),
+            F('poster', 'Custom cover image (optional)', 'image', ['nullable' => 1, 'help' => 'Leave empty to use the YouTube thumbnail.']),
+            F('status', 'Show on the site', 'checkbox'),
+        ],
+        'before' => function (array &$d, ?array $old, ?int $id) {
+            $yt = youtube_id((string) $d['url']);
+            if (!$yt) {
+                return 'That does not look like a YouTube video link.';
+            }
+            $d['yt_id'] = $yt;
+            return null;
+        },
+    ],
+
     'albums' => [
         'table' => 'albums', 'label' => 'Album', 'plural' => 'Photo Gallery', 'perm' => 'content', 'sortable' => true, 'created' => true, 'order' => 'sort_order, id DESC',
         'defaults' => ['status' => 1], 'stay' => true,

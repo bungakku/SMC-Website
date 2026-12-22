@@ -7,7 +7,7 @@ $groups = [];
 if (can('content')) {
     $groups['Website'] = [
         ['admin', 'Dashboard', 'home'], ['admin/c/pages', 'Pages & menu', 'file'], ['admin/c/ticker', 'News ticker', 'news'], ['admin/c/posts', 'News & posts', 'news'],
-        ['admin/c/categories', 'Post categories', 'file'], ['admin/c/banners', 'Home banners', 'image'], ['admin/c/albums', 'Photo gallery', 'image'],
+        ['admin/c/categories', 'Post categories', 'file'], ['admin/c/banners', 'Home banners', 'image'], ['admin/c/albums', 'Photo gallery', 'image'], ['admin/c/videos', 'YouTube videos', 'play'],
         ['admin/c/documents', 'Documents', 'file'], ['admin/media', 'Media library', 'image'], ['admin/messages', 'Messages', 'mail', $unread],
     ];
 } else {

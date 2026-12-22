@@ -12,7 +12,7 @@ view('partials/page_head', ['heading' => $post['title'], 'crumbs' => $crumbs, 'c
     <p class="event-when"><?= icon('clock') ?> <strong>Event:</strong> <?= e(date('l, j F Y', $ed)) ?><?= date('H:i', $ed) !== '00:00' ? ' &middot; ' . e(date('g:i A', $ed)) : '' ?></p>
     <?php endif; ?>
     <?php if ($post['image']): ?><img class="page-hero-img" src="<?= e(media_url($post['image'])) ?>" alt="" width="1200" height="700"><?php endif; ?>
-    <div class="prose"><?= $post['body'] ?></div>
+    <div class="prose"><?= body_html($post["body"]) ?></div>
     <?php if ($att): ?>
     <section class="docs" aria-labelledby="att-h">
       <h2 id="att-h">Attachments &amp; links</h2>

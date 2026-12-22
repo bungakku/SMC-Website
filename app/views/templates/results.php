@@ -19,7 +19,7 @@ $sel = function (string $name, string $label, array $values, string $cur) {
 ?>
 <section class="section">
   <div class="container narrow">
-    <?php if (trim(strip_tags((string) $page['body'])) !== ''): ?><div class="prose intro"><?= $page['body'] ?></div><?php endif; ?>
+    <?php if (trim(strip_tags((string) $page['body'])) !== ''): ?><div class="prose intro"><?= body_html($page["body"]) ?></div><?php endif; ?>
     <form class="card form-card res-form" method="post" action="<?= e($rurl) ?>#result" autocomplete="off">
       <?= csrf_field() ?>
       <h2 class="form-title">Find your result</h2>

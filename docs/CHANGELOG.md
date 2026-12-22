@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.2.1
+- **Social icons**: Facebook, Instagram, YouTube, X (Twitter), WhatsApp, LinkedIn. Fill the links in Site settings → Links & footer; icons then appear in the top bar, footer and Contact page. Empty links are hidden; only http(s) links are accepted.
+- **YouTube videos on the home page**: new Admin → YouTube videos. First video plays large, up to four more are listed beside it (swipe row on phones). Videos load only on click (youtube-nocookie), so the page stays fast. Heading editable in Site settings → Home page. Section is hidden while there are no videos.
+- **`[youtube LINK]` shortcode**: put it on its own line in any page or post to embed a click-to-load player there.
+- Database version 3 (adds table `videos`); upgrades automatically on first page load.
+- Installer's sample-content option now also fills placeholder social links (Facebook/Instagram/YouTube home pages) so the icons are visible; replace them in settings.
+
 ## 1.2.0
 - School emblem integrated: transparent logo (WebP) in header (shrinks on scroll, tilts on hover), footer badge, favicon + touch icon, default share card, marksheet; soft watermark on banner, page headers and footer band (toggle in settings).
 - Palette retuned to the logo: navy primary, gold accent, red highlights; navy hero placeholders.

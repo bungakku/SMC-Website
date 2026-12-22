@@ -5,7 +5,7 @@ $qs = fn(array $a) => '?' . http_build_query(array_filter($a, fn($v) => $v !== n
 ?>
 <section class="section">
   <div class="container">
-    <?php if (trim(strip_tags((string) $page['body'])) !== ''): ?><div class="prose intro"><?= $page['body'] ?></div><?php endif; ?>
+    <?php if (trim(strip_tags((string) $page['body'])) !== ''): ?><div class="prose intro"><?= body_html($page["body"]) ?></div><?php endif; ?>
     <?php if ($cats): ?>
     <nav class="filters" aria-label="Filter by category">
       <a href="<?= e($newsBase) ?>" class="<?= !$cat ? 'is-on' : '' ?>">All</a>
