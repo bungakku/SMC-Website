@@ -184,36 +184,55 @@
     });
   }
 
-  // ---- rich text editor
-  function initRte(wrap) {
-    var ta = $('textarea', wrap); if (!ta) return;
-    var area = document.createElement('div'); area.className = 'rte-area'; area.contentEditable = 'true'; area.setAttribute('role', 'textbox'); area.setAttribute('aria-multiline', 'true'); area.setAttribute('aria-label', 'Content editor'); setHtml(area, ta.value, true);
-    var bar = document.createElement('div'); bar.className = 'rte-bar'; bar.setAttribute('role', 'toolbar');
-    ta.hidden = true; wrap.insertBefore(bar, ta); wrap.insertBefore(area, ta);
-    var src = false;
-    var cmd = function (c, v) { area.focus(); document.execCommand(c, false, v || null); };
-    var btns = [
-      ['B', 'Bold', function () { cmd('bold'); }], ['I', 'Italic', function () { cmd('italic'); }], ['U', 'Underline', function () { cmd('underline'); }], '|',
-      ['H2', 'Heading', function () { cmd('formatBlock', 'h2'); }], ['H3', 'Sub-heading', function () { cmd('formatBlock', 'h3'); }], ['¶', 'Paragraph', function () { cmd('formatBlock', 'p'); }], '|',
-      ['• List', 'Bulleted list', function () { cmd('insertUnorderedList'); }], ['1. List', 'Numbered list', function () { cmd('insertOrderedList'); }], ['“ ”', 'Quote', function () { cmd('formatBlock', 'blockquote'); }], '|',
-      ['Link', 'Insert link', function () { var u = window.prompt('Link address (https://… or /page):', 'https://'); if (u) cmd('createLink', u); }], ['Unlink', 'Remove link', function () { cmd('unlink'); }],
-      ['Image', 'Insert image', function () { area.focus(); var sel = window.getSelection(), rg = sel.rangeCount ? sel.getRangeAt(0).cloneRange() : null; openPicker(function (m) { area.focus(); if (rg) { sel.removeAllRanges(); sel.addRange(rg); } document.execCommand('insertImage', false, m.url); }); }],
-      ['Table', 'Insert table', function () {
-        var r = parseInt(window.prompt('Number of rows (including header):', '4'), 10), c = parseInt(window.prompt('Number of columns:', '3'), 10); if (!r || !c) return;
-        r = Math.min(r, 40); c = Math.min(c, 10); var h = '<table><thead><tr>', i, j; for (j = 0; j < c; j++) h += '<th>Heading</th>'; h += '</tr></thead><tbody>';
-        for (i = 1; i < r; i++) { h += '<tr>'; for (j = 0; j < c; j++) h += '<td><br></td>'; h += '</tr>'; } h += '</tbody></table><p><br></p>'; cmd('insertHTML', h);
-      }], ['―', 'Divider', function () { cmd('insertHorizontalRule'); }], '|',
-      ['Clear', 'Clear formatting', function () { cmd('removeFormat'); }],
-      ['</>', 'Edit HTML', function (b) { src = !src; if (src) { ta.value = area.innerHTML; ta.hidden = false; area.hidden = true; } else { setHtml(area, ta.value, true); ta.hidden = true; area.hidden = false; } b.classList.toggle('on', src); }]
-    ];
-    btns.forEach(function (d) {
-      if (d === '|') { var s = document.createElement('span'); s.className = 'sep'; bar.appendChild(s); return; }
-      var b = document.createElement('button'); b.type = 'button'; b.textContent = d[0]; b.title = d[1]; var vt = d[0].replace(/[^A-Za-z0-9 ]/g, '').trim().toLowerCase(); b.setAttribute('aria-label', vt && d[1].toLowerCase().indexOf(vt) < 0 ? d[0] + ' – ' + d[1] : d[1]);
-      b.addEventListener('mousedown', function (e) { e.preventDefault(); }); b.addEventListener('click', function () { d[2](b); }); bar.appendChild(b);
-    });
-    var sync = function () { ta.value = src ? ta.value : area.innerHTML; };
-    var form = wrap.closest('form'); if (form) form.addEventListener('submit', sync);
-    area.addEventListener('input', sync);
+  // ---- rich text editor (TinyMCE 8, self-hosted in assets/vendor/tinymce; GPL-2.0-or-later)
+  // The plain <textarea> stays in place until the editor is ready, so a failed load never loses the ability to edit or save.
+  var rteWraps = $$('[data-rte]');
+  if (rteWraps.length) {
+    var tmBase = (body.getAttribute('data-assets') || (BASE + '/assets')) + '/vendor/tinymce', tmVer = body.getAttribute('data-v') || '1';
+    var topbar = $('.topbar'), stickyOff = 0, narrow = window.innerWidth < 760;
+    var palette = ['2C3B66', 'Navy', '1B2542', 'Dark navy', 'C8962E', 'Gold', '9B1C1C', 'Red', '14663A', 'Green', '1F1A1D', 'Black', '6F656B', 'Grey', 'FFFFFF', 'White'];
+    var initEditors = function () {
+      if (topbar && /sticky|fixed/.test(getComputedStyle(topbar).position)) stickyOff = topbar.offsetHeight;
+      rteWraps.forEach(function (wrap) {
+        var ta = $('textarea', wrap); if (!ta || !ta.id) return;
+        var links = []; try { links = JSON.parse(wrap.getAttribute('data-links') || '[]'); } catch (x) { links = []; }
+        window.tinymce.init({
+          target: ta, license_key: 'gpl', base_url: tmBase, suffix: '.min', cache_suffix: '?v=' + tmVer,
+          promotion: false, branding: false, resize: false, statusbar: true, elementpath: false, browser_spellcheck: true,
+          skin: 'oxide', content_css: (body.getAttribute('data-assets') || (BASE + '/assets')) + '/css/editor-content.css?v=' + tmVer, content_style: 'body{margin:12px 14px}',
+          plugins: 'lists advlist link autolink image table code charmap fullscreen searchreplace wordcount autoresize',
+          menubar: 'edit insert format table', toolbar_mode: 'wrap', toolbar_sticky: !narrow, toolbar_sticky_offset: stickyOff,
+          toolbar: narrow
+            ? 'bold italic underline | bullist numlist | link image | forecolor | blocks | table | undo redo | fullscreen code'
+            : 'blocks | bold italic underline | alignleft aligncenter alignright | bullist numlist | link image table | forecolor backcolor | fontfamily fontsize | strikethrough superscript subscript alignjustify outdent indent blockquote | removeformat | undo redo | fullscreen code',
+          block_formats: 'Paragraph=p; Heading 2=h2; Heading 3=h3; Heading 4=h4',
+          font_family_formats: 'Arial=arial,helvetica,sans-serif; Georgia=georgia,serif; Times New Roman=times new roman,times,serif; Verdana=verdana,geneva,sans-serif; Trebuchet MS=trebuchet ms,sans-serif; Courier New=courier new,courier,monospace',
+          font_size_formats: '12px 14px 16px 18px 20px 24px 28px 32px 40px',
+          color_map: palette, color_cols: 4, custom_colors: true,
+          min_height: 380, max_height: 900, autoresize_bottom_margin: 16,
+          valid_elements: 'p[style],br,strong/b[style],em/i[style],u[style],s/strike/del[style],ul[style],ol[style],li[style],h2[style],h3[style],h4[style],blockquote[style],hr,a[href|title|target|rel|style],img[src|alt|width|height|style],table[style],thead[style],tbody[style],tfoot[style],tr[style],caption[style],th[colspan|rowspan|scope|style],td[colspan|rowspan|style],figure[style],figcaption[style],span[style],div[style],sup[style],sub[style]',
+          valid_styles: { '*': 'color,background-color,text-align,font-family,font-size,font-weight,font-style,text-decoration,padding-left,margin-left,margin-right,float,display,vertical-align,width,height,border-collapse' },
+          formats: { underline: { inline: 'u', exact: true }, strikethrough: { inline: 's', exact: true } },
+          convert_urls: false, relative_urls: false, remove_script_host: true, paste_data_images: false, paste_as_text: false,
+          link_assume_external_targets: 'https', link_default_target: '', link_title: false, link_list: links,
+          link_target_list: [{ title: 'Same tab', value: '' }, { title: 'New tab', value: '_blank' }],
+          image_description: true, image_title: false, image_dimensions: false, image_caption: false, image_uploadtab: false,
+          file_picker_types: 'image', automatic_uploads: false,
+          file_picker_callback: function (cb, value, meta) { if (meta.filetype === 'image') openPicker(function (m) { cb(m.url, { alt: m.title && !/\.(jpe?g|png|gif|webp)$/i.test(m.title) ? m.title : '' }); }); },
+          table_default_attributes: {}, table_default_styles: { width: '100%' }, table_header_type: 'section', table_appearance_options: false, table_advtab: false, table_cell_advtab: false, table_row_advtab: false,
+          indent_use_margin: false, object_resizing: 'img', entity_encoding: 'raw', newline_behavior: 'block', forced_root_block: 'p',
+          setup: function (ed) {
+            var lb = document.querySelector('label[for="' + ta.id + '"]'); if (lb) lb.addEventListener('click', function (e) { e.preventDefault(); ed.focus(); });
+            var form = ta.closest('form'); if (form) form.addEventListener('submit', function () { ed.save(); }, true);
+            // keep the caret clear of the sticky admin bar + sticky editor toolbar when the browser scrolls it into view
+            var pad = function () { var h = $('.tox-editor-header'); document.documentElement.style.scrollPaddingTop = (stickyOff + (!narrow && h ? h.offsetHeight : 0) + 16) + 'px'; };
+            ed.on('init ResizeEditor ResizeWindow', pad); window.addEventListener('resize', pad);
+          }
+        });
+      });
+    };
+    var sc = document.createElement('script'); sc.src = tmBase + '/tinymce.min.js?v=' + encodeURIComponent(tmVer); sc.onload = initEditors;
+    sc.onerror = function () { rteWraps.forEach(function (w) { var n = document.createElement('p'); n.className = 'muted small'; n.textContent = 'The visual editor could not be loaded – you can still edit the HTML here.'; w.insertBefore(n, w.firstChild); }); };
+    document.head.appendChild(sc);
   }
-  $$('[data-rte]').forEach(initRte);
 })();

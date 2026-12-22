@@ -28,6 +28,13 @@ No critical or high-severity flaw found. No SQL injection, stored/reflected XSS,
 - "No brute-force protection on login": false positive – `auth_login()` (`app/lib/auth.php`) already locks after 5 failures per User ID/email or 10 per IP for 15 minutes, with equalised timing; covered by `test_admin.py` and `test_userid.py` (attempts are refused after repeated failures, by User ID and by email). The scanner only looked at the controller line.
 - Item 4 ("System/Installation warning") was cut off in the report received; not assessed.
 
+## Editor replacement (1.4.0)
+- Reported fault: typed text invisible in the page editor. Root cause measured in Chrome (toolbar `top: 54px` inside `overflow:hidden` → 54 px overlap; the first line of the canvas was covered by the toolbar). Fixed by replacing the editor.
+- New editor = TinyMCE 8 (GPL), self-hosted, CSP unchanged (no `unsafe-eval`, no third-party host). Pasting images as data/blob is off; images only from the media library.
+- Server clean-up extended with `clean_style()` (allow-list of properties, strict value patterns). Tests: `test_security.py` (position/z-index/url()/expression()/!important/comment tricks dropped), `test_editor_ui.py` (typing visible and not covered by toolbar, every format round-trips editor → server → editor byte-stable, existing pages/posts load unchanged, media picker above editor dialogs, mobile layout, fallback textarea), `test_xss_ui.py` ported (hostile stored body, hostile source-dialog input).
+- Note: opening a post whose stored body contains `on…=` attributes (only possible by editing the database directly) logs blocked-inline-handler CSP reports in the browser console while TinyMCE parses it inertly; nothing executes and the markup is removed from the editor.
+- axe (WCAG 2.1 AA): 0 violations on Edit page / Edit post / New page, desktop and mobile.
+
 ## Appearance (1.3.0)
 - Input: server-side whitelist per control (hex colours only, numeric clamp/step, fixed option lists, tag-stripped short text); unknown keys, arrays and bad values dropped. Fuzz tests with `</style><script>`, `;}body{display:none`, `url(javascript:)`, oversized numbers, array/scalar `ap` – nothing reaches the page.
 - Admin only (`settings` permission), CSRF on save and draft endpoints, every save audited. Editors get 403.
@@ -60,5 +67,5 @@ https://YOURDOMAIN/install/        (must be gone)
 Then: http:// address redirects to https://; padlock shows; Admin → System check shows no **Fix**.
 
 ## Test evidence (local, PHP 8.3, MariaDB)
-Security 189 · Admin 95 · Brand 36 · Media 39 · User-ID 36 · Upgrade 15 · SEO all pass · axe: 0 violations on public and admin pages except demo-content heading order · CLS 0.002–0.005 · home ≈ 365 KB, CSS 53 KB, JS 18 KB.
+Security 192 · Admin 95 · Brand 36 · Media 39 · User-ID 36 · Editor UI 51 · XSS UI 19 · Upgrade 15 · SEO all pass · axe: 0 violations on public and admin pages except demo-content heading order · CLS 0.002–0.005 · home ≈ 365 KB, CSS 53 KB, JS 18 KB.
 PHP 8.4: static scan clean (no deprecated implicit-nullable params, `${}` interpolation, dynamic props, or removed functions); not run on 8.4 locally.

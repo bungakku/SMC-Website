@@ -95,4 +95,5 @@ Admin → Backups → Create. Download and keep safe. Also copy `uploads/` folde
 
 ## Tips
 - Compress huge photos? Not needed: uploads are auto-resized to WebP.
-- Pasting from Word: use the editor's *Clear* button on pasted text; disallowed tags are stripped automatically.
+- Pasting from Word: paste as usual – extra Word formatting is cleaned up; use the *Clear formatting* button (Tx) if something still looks odd. Disallowed tags are stripped automatically.
+- Editor: **Format** menu has everything the toolbar has plus more; **Table** menu adds/removes rows and columns; **Insert → Link** lists your pages. Images come from the media library (**Insert image → browse button**). The `<>` button shows the HTML. On a phone use the full-screen button for comfortable editing.

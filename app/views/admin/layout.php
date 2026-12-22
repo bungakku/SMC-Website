@@ -34,7 +34,7 @@ $siteName = (string) setting('site_name', 'School');
 <link rel="stylesheet" href="<?= e(asset('css/admin.css')) ?>">
 <?php if (setting('favicon') ?: setting('logo')): ?><link rel="icon" href="<?= e(media_url((string) (setting('favicon') ?: setting('logo')))) ?>"><?php endif; ?>
 </head>
-<body data-base="<?= e(BASE) ?>" data-csrf="<?= e(csrf_token()) ?>">
+<body data-base="<?= e(BASE) ?>" data-assets="<?= e(url('assets')) ?>" data-v="<?= e(APP_VERSION) ?>" data-csrf="<?= e(csrf_token()) ?>">
 <a class="skip" href="#main">Skip to content</a>
 <div class="shell">
   <aside class="sidebar" id="sidebar">

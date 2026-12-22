@@ -85,16 +85,12 @@ input[type=color]{width:4rem;height:2.5rem;padding:.15rem;border:1.5px solid #d6
 .upload-box{background:#fff;border:1px dashed #cdbfae;border-radius:var(--r);padding:1rem;margin-bottom:1rem;display:flex;gap:1rem;align-items:center;flex-wrap:wrap}
 .danger-zone{margin-top:1.5rem}.pager-admin{display:flex;gap:.8rem;align-items:center;margin:1rem 0}
 .marks-edit input{padding:.4rem .5rem;min-width:4.5rem}.marks-edit td:nth-child(2) input{min-width:10rem}.tot{font-weight:700;text-align:center}
-/* rich text editor */
-.rte{border:1.5px solid #d6cdc0;border-radius:6px;background:#fff;overflow:hidden}
-.rte-bar{display:flex;flex-wrap:wrap;gap:.25rem;padding:.4rem;background:#faf7f2;border-bottom:1px solid var(--line);position:sticky;top:3.4rem;z-index:5}
-.rte-bar button{border:1px solid transparent;background:none;border-radius:5px;min-width:2rem;height:2rem;padding:0 .5rem;font:600 .82rem "Inter",sans-serif;cursor:pointer;color:var(--ink)}
-.rte-bar button:hover,.rte-bar button.on{background:var(--pl);border-color:#e4c9ce;color:var(--p)}.rte-bar .sep{width:1px;background:var(--line);margin:.2rem .2rem}
-.rte-area{min-height:16rem;max-height:70vh;overflow:auto;padding:1rem 1.1rem;line-height:1.65;outline:0}
-.rte-area:focus{box-shadow:inset 0 0 0 2px rgba(44,59,102,.14)}
-.rte-area h2,.rte-area h3{margin:1em 0 .4em}.rte-area table{border-collapse:collapse;width:100%}.rte-area td,.rte-area th{border:1px solid #cfc6b8;padding:.4rem .6rem}.rte-area th{background:#f3eee6}.rte-area img{max-width:100%;height:auto}
-.rte-area blockquote{border-left:4px solid var(--a);background:var(--pl);margin:1em 0;padding:.6rem 1rem}
-.rte .rte-src{border:0;border-radius:0;font:13px/1.5 ui-monospace,Menlo,Consolas,monospace;min-height:16rem}
+/* rich text editor (TinyMCE) */
+.rte{min-height:6rem}
+.rte>textarea.rte-src{min-height:16rem;font:13px/1.5 ui-monospace,Menlo,Consolas,monospace}
+.rte .tox-tinymce{border:1.5px solid #d6cdc0;border-radius:6px;font-family:"Inter",system-ui,sans-serif}
+.rte .tox-tinymce:focus-within{border-color:var(--p);box-shadow:0 0 0 3px rgba(44,59,102,.14)}
+.tox-tinymce-aux,.tox .tox-dialog-wrap{font-family:"Inter",system-ui,sans-serif}
 /* picker */
 dialog.picker{border:0;border-radius:5px;padding:0;width:min(60rem,94vw);max-height:90vh;box-shadow:0 30px 80px rgba(0,0,0,.4)}
 dialog.picker::backdrop{background:rgba(20,10,12,.6)}

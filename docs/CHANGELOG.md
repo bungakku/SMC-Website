@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.4.0 – New visual editor (TinyMCE)
+- **Fixed: text typed into the page/news editor was hidden.** The old toolbar was `position: sticky` inside a box with `overflow: hidden`, which pushed it 54 px down over the first lines of the writing area (more on phones, where the toolbar wraps to several rows). Whatever sat at the top of the content – including newly typed text – was underneath it.
+- **Replaced the home-made editor with TinyMCE 8** (self-hosted in `assets/vendor/tinymce`, no CDN, GPL-2.0-or-later). Real editing canvas, reliable typing/cursor/selection/undo, paste clean-up, tables with row/column tools, find & replace, full-screen mode, source-code view, word count, spell-check.
+- **New formatting:** headings (H2–H4), font family and size, text colour and highlight (school colour palette + any colour), alignment (left/centre/right/justify), indent, lists, links (pick a page of the site from a list, open in new tab), images (**Choose from the media library**, alt text, align left/right/centre), tables (with header row), quote, divider, superscript/subscript, clear formatting.
+- **Safe by design:** the server's HTML clean-up now also accepts a short allow-list of `style` properties (colour, background, font, size, alignment, indent, float, width…). Anything else – `position`, `z-index`, `url()`, `expression()`, `!important`, comments – is dropped, as before for scripts, frames and `on…` handlers. Existing content is unchanged and loads into the new editor as-is.
+- Phone layout: toolbar wraps (no hidden buttons), editor grows with the text; the page keeps the caret clear of the sticky bars while you type.
+- If the editor cannot load (blocked script, offline), the plain HTML box stays available so nothing can be lost.
+- Public pages: images aligned left/right get a gutter and un-float on phones.
+- Added: `docs/DEPENDENCIES.md` entry and bundled licence files for TinyMCE.
+- No database change (still version 4).
+
 ## 1.3.3 – Scanner findings (VibeScan)
 - **Front end:** "Load more" (news) now parses the server's reply in an inert document and strips scripts, frames, `on…` handlers and `javascript:` addresses before adding cards. No `innerHTML` is used any more in `site.js`.
 - **Admin:** no `innerHTML` assignments left in `admin.js`. The rich-text editor cleans stored or typed HTML with the same allow-list as the server (the server still cleans again on save). Image preview and picker dialog are built with DOM calls. Unused helper code removed.

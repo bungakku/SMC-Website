@@ -1,0 +1,19 @@
+/* Look of the text inside the admin visual editor – mirrors .prose on the public site (assets/css/site.css). */
+@font-face{font-family:"Inter";src:url(../fonts/inter.woff2) format("woff2");font-weight:100 900;font-display:swap}
+@font-face{font-family:"Fraunces";src:url(../fonts/fraunces.woff2) format("woff2");font-weight:100 900;font-display:swap}
+body{font:400 1.0625rem/1.65 "Inter",system-ui,-apple-system,"Segoe UI",sans-serif;color:#2b2428;background:#fff;word-wrap:break-word}
+h2,h3,h4{font-family:"Fraunces",Georgia,serif;font-weight:600;line-height:1.15;letter-spacing:-.012em;margin:1.6em 0 .55em;color:#1f1a1d}
+h2{font-size:1.75rem;padding-bottom:.4rem;border-bottom:1px solid #e6e0d8}h3{font-size:1.3rem}
+h4{font-family:"Inter",system-ui,sans-serif;font-size:1rem;text-transform:uppercase;letter-spacing:.08em}
+body>*:first-child{margin-top:0}
+p{margin:0 0 1.1em}
+a{color:#2c3b66;font-weight:500}
+ul,ol{padding-left:1.4rem;margin:0 0 1.2em}li{margin-bottom:.35em}li::marker{color:#a87a1a}
+blockquote{margin:1.6rem 0;padding:1.1rem 1.4rem;background:#eef0f7;border-left:4px solid #c8962e;border-radius:0 6px 6px 0;font:italic 500 1.15rem/1.55 "Fraunces",Georgia,serif;color:#1f1a1d}
+img{max-width:100%;height:auto;border-radius:6px}
+img[style*="float: left"]{margin:.4rem 1.2rem 1rem 0}img[style*="float: right"]{margin:.4rem 0 1rem 1.2rem}
+hr{border:0;height:1px;background:#e6e0d8;margin:2.2rem 0}
+table{width:100%;border-collapse:collapse;margin:1.6rem 0;font-size:.98rem;background:#fff;box-shadow:0 0 0 1px #e6e0d8}
+th,td{padding:.75rem 1rem;border:1px solid #e6e0d8;text-align:left;vertical-align:top}
+th{background:#2c3b66;color:#fff;font-weight:600;font-size:.9rem}
+tbody tr:nth-child(even){background:#faf6f0}

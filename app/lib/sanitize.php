@@ -8,13 +8,15 @@ function clean_html(mixed $html): string
     if ($html === '') {
         return '';
     }
+    // Every allowed element may carry a filtered `style` (colour, alignment, font, size, indent, float, width…) – see clean_style().
+    $base = ['style'];
     $allowed = [
-        'p' => [], 'br' => [], 'strong' => [], 'b' => [], 'em' => [], 'i' => [], 'u' => [], 's' => [],
-        'ul' => [], 'ol' => [], 'li' => [], 'h2' => [], 'h3' => [], 'h4' => [], 'blockquote' => [], 'hr' => [],
-        'a' => ['href', 'title', 'target', 'rel'], 'img' => ['src', 'alt', 'width', 'height'],
-        'table' => [], 'thead' => [], 'tbody' => [], 'tfoot' => [], 'tr' => [], 'caption' => [],
-        'th' => ['colspan', 'rowspan', 'scope'], 'td' => ['colspan', 'rowspan'],
-        'figure' => [], 'figcaption' => [], 'span' => [], 'div' => [], 'sup' => [], 'sub' => [],
+        'p' => $base, 'br' => [], 'strong' => $base, 'b' => $base, 'em' => $base, 'i' => $base, 'u' => $base, 's' => $base,
+        'ul' => $base, 'ol' => $base, 'li' => $base, 'h2' => $base, 'h3' => $base, 'h4' => $base, 'blockquote' => $base, 'hr' => [],
+        'a' => ['href', 'title', 'target', 'rel', 'style'], 'img' => ['src', 'alt', 'width', 'height', 'style'],
+        'table' => $base, 'thead' => $base, 'tbody' => $base, 'tfoot' => $base, 'tr' => $base, 'caption' => $base,
+        'th' => ['colspan', 'rowspan', 'scope', 'style'], 'td' => ['colspan', 'rowspan', 'style'],
+        'figure' => $base, 'figcaption' => $base, 'span' => $base, 'div' => $base, 'sup' => $base, 'sub' => $base,
     ];
     $drop = ['script', 'style', 'iframe', 'object', 'embed', 'form', 'input', 'button', 'textarea', 'select',
         'svg', 'math', 'link', 'meta', 'base', 'noscript', 'template', 'frame', 'frameset', 'applet'];
@@ -76,6 +78,13 @@ function clean_html(mixed $html): string
                     } else {
                         $child->setAttribute($attr->name, $v);
                     }
+                } elseif ($name === 'style') {
+                    $st = clean_style((string) $attr->value);
+                    if ($st === '') {
+                        $child->removeAttribute('style');
+                    } else {
+                        $child->setAttribute('style', $st);
+                    }
                 } elseif ($name === 'target' && $attr->value !== '_blank') {
                     $child->removeAttribute('target');
                 } elseif (in_array($name, ['colspan', 'rowspan', 'width', 'height'], true)) {
@@ -104,6 +113,57 @@ function clean_html(mixed $html): string
         $out .= $doc->saveHTML($c);
     }
     return trim($out);
+}
+
+/**
+ * Filter an inline style down to a short allow-list of presentation properties with strictly validated values.
+ * Anything else (url(), expression(), position, z-index, !important, comments, escapes …) is dropped.
+ * Keep the property list in sync with `valid_styles` in assets/js/admin.js.
+ */
+function clean_style(string $css): string
+{
+    if ($css === '' || strlen($css) > 1000) {
+        return '';
+    }
+    $color = '/^(#[0-9a-f]{3,8}|rgba?\(\s*\d{1,3}%?\s*[,\s]\s*\d{1,3}%?\s*[,\s]\s*\d{1,3}%?\s*(?:[,\/]\s*[\d.]{1,5}%?\s*)?\)|[a-z]{3,20})$/i';
+    $len = static fn(string $v, int $max): bool => (bool) preg_match('/^(\d{1,4}(?:\.\d{1,2})?)(px|pt|em|rem|%)$/', $v, $m) && (float) $m[1] <= $max;
+    $rules = [
+        'color' => static fn($v) => (bool) preg_match($color, $v),
+        'background-color' => static fn($v) => (bool) preg_match($color, $v),
+        'text-align' => static fn($v) => in_array($v, ['left', 'right', 'center', 'justify'], true),
+        'font-family' => static fn($v) => (bool) preg_match('/^[A-Za-z0-9 ,\'"_-]{1,120}$/', $v),
+        'font-size' => static fn($v) => (bool) preg_match('/^(\d{1,3}(?:\.\d{1,2})?)(px|pt|em|rem|%)$/', $v, $m) && (float) $m[1] <= ($m[2] === '%' ? 500 : (in_array($m[2], ['em', 'rem'], true) ? 10 : 120)),
+        'font-weight' => static fn($v) => in_array($v, ['normal', 'bold'], true) || (bool) preg_match('/^[1-9]00$/', $v),
+        'font-style' => static fn($v) => in_array($v, ['normal', 'italic'], true),
+        'text-decoration' => static fn($v) => (bool) preg_match('/^(none|underline|line-through)( (underline|line-through))?$/', $v),
+        'padding-left' => static fn($v) => $len($v, 400),
+        'margin-left' => static fn($v) => $v === 'auto' || $len($v, 400),
+        'margin-right' => static fn($v) => $v === 'auto' || $len($v, 400),
+        'float' => static fn($v) => in_array($v, ['left', 'right', 'none'], true),
+        'display' => static fn($v) => in_array($v, ['block', 'inline', 'inline-block'], true),
+        'vertical-align' => static fn($v) => in_array($v, ['baseline', 'top', 'middle', 'bottom'], true),
+        'width' => static fn($v) => $v === 'auto' || $len($v, 3000),
+        'height' => static fn($v) => $v === 'auto' || $len($v, 3000),
+        'border-collapse' => static fn($v) => in_array($v, ['collapse', 'separate'], true),
+    ];
+    $out = [];
+    foreach (explode(';', $css) as $decl) {
+        $decl = trim($decl);
+        if ($decl === '' || !str_contains($decl, ':')) {
+            continue;
+        }
+        [$prop, $val] = explode(':', $decl, 2);
+        $prop = strtolower(trim($prop));
+        $val = trim(preg_replace('/\s+/', ' ', $val) ?? '');
+        if (isset($rules[$prop]) && $val !== '' && $rules[$prop]($val)) {
+            $out[$prop] = $val;
+        }
+    }
+    $res = '';
+    foreach ($out as $k => $v) {
+        $res .= $k . ': ' . $v . '; ';
+    }
+    return rtrim($res);
 }
 
 /** Plain text clamp/trim helper for single-line inputs. */

@@ -38,7 +38,7 @@ function field_html(array $f, $v): string
         case 'textarea':
             return '<div class="field">' . $lab . '<textarea id="' . $id . '" name="' . $n . '" rows="' . (int) ($f['rows'] ?? 4) . '"' . $req . $max . '>' . $val . '</textarea>' . $help . '</div>';
         case 'richtext':
-            return '<div class="field">' . $lab . '<div class="rte" data-rte><textarea id="' . $id . '" name="' . $n . '" class="rte-src" rows="14">' . $val . '</textarea></div>' . $help . '</div>';
+            return '<div class="field">' . $lab . '<div class="rte" data-rte data-links="' . e(rte_link_list()) . '"><textarea id="' . $id . '" name="' . $n . '" class="rte-src" rows="14">' . $val . '</textarea></div>' . $help . '</div>';
         case 'select':
             $o = '';
             foreach ($f['options'] as $k => $t) {
@@ -325,4 +325,18 @@ function cell_html(array $col, array $row): string
         'image' => $v ? '<img class="thumb" src="' . e(media_url($v)) . '" alt="" loading="lazy">' : '',
         default => e(mb_strimwidth((string) $v, 0, 90, '…')),
     };
+}
+
+/** JSON list of published pages for the editor's link dialog (title + site-relative address). */
+function rte_link_list(): string
+{
+    static $json = null;
+    if ($json === null) {
+        $items = [];
+        foreach (all_pages() as $p) {
+            $items[] = ['title' => (string) $p['title'], 'value' => page_url($p)];
+        }
+        $json = (string) json_encode($items, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+    }
+    return $json;
 }
