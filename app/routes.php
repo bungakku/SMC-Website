@@ -34,6 +34,7 @@ $R->add('GET', 'sitemap.xml', 'site_sitemap');
 $R->add('GET', 'robots.txt', 'site_robots');
 $R->add('GET', 'favicon.ico', 'site_favicon');
 $R->add('GET', 'api/ticker', 'site_ticker_json');
+$R->add('GET', 'search', 'site_search');
 
 // ---- admin
 $R->add('GET|POST', 'admin/login', 'admin_login');

@@ -376,10 +376,45 @@ function site_favicon(): void
     http_response_code(204);
 }
 
+function site_search(): void
+{
+    if (!search_enabled()) {
+        abort(404, 'The page you are looking for does not exist.');
+    }
+    $q = clean_text((string) ($_GET['q'] ?? ''), 80);
+    $terms = search_terms($q);
+    $short = $q !== '' && !$terms;
+    $results = null;
+    $pg = 1;
+    $pages = 1;
+    $total = 0;
+    if ($terms) {
+        if (rate_limited('search:' . client_ip(), 40, 60)) {
+            abort(429, 'Too many searches in a short time. Please wait a minute and try again.');
+        }
+        $all = search_run($terms);
+        $total = count($all);
+        $pages = max(1, (int) ceil($total / SEARCH_PER_PAGE));
+        $pg = min(max(1, (int) ($_GET['page'] ?? 1)), $pages);
+        $results = array_slice($all, ($pg - 1) * SEARCH_PER_PAGE, SEARCH_PER_PAGE);
+    }
+    $quick = [];
+    foreach (all_pages() as $p) {
+        if ((int) $p['parent_id'] === 0 && (int) $p['show_in_menu'] === 1 && $p['template'] !== 'home') {
+            $quick[] = ['title' => (string) $p['title'], 'url' => page_url($p)];
+        }
+        if (count($quick) >= 8) {
+            break;
+        }
+    }
+    $title = lbl('search.title') . ($terms ? ': ' . $q : '');
+    render_page('templates/search', compact('q', 'terms', 'short', 'results', 'pg', 'pages', 'total', 'quick'), ['title' => $title, 'noindex' => true]);
+}
+
 function site_robots(): void
 {
     header('Content-Type: text/plain; charset=utf-8');
-    echo "User-agent: *\nDisallow: /admin/\nDisallow: /install/\nDisallow: /storage/\n\nSitemap: " . abs_url('sitemap.xml') . "\n";
+    echo "User-agent: *\nDisallow: /admin/\nDisallow: /install/\nDisallow: /storage/\nDisallow: /search\n\nSitemap: " . abs_url('sitemap.xml') . "\n";
 }
 
 function site_sitemap(): void

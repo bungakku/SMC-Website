@@ -108,6 +108,9 @@ function settings_schema(): array
             F('page_banner', 'Heading of inner pages', 'select', ['options' => ['plain' => 'Plain heading (no banner)', 'banner' => 'Coloured title banner with breadcrumb'], 'help' => 'Plain = the page title sits directly above the content. The per-page "Show the title on the page" switch still applies.']),
             F('section_menu', '"In this section" menu beside a page', 'select', ['options' => ['0' => 'Hide', '1' => 'Show when the page has related pages'], 'help' => 'The list of sibling and child pages shown beside the text (above it on phones). The same pages stay in the main menu drop-downs.']),
         ],
+        'Search' => [
+            F('search_enabled', 'Website search', 'select', ['options' => ['1' => 'On – search button in the header and a search page', '0' => 'Off'], 'help' => 'Searches pages, news / notices / events, documents and photo albums. Exam results are never searched. Wording: Texts & labels → Search.']),
+        ],
         'Home page' => [
             F('hero_emblem', 'Soft emblem watermark on the home banner, inner-page title banners (when used) and footer band', 'select', ['options' => ['1' => 'Show', '0' => 'Hide'], 'help' => 'Uses the logo above. Hide it if your banner photos are busy.']),
             F('home_eyebrow', 'Welcome section – small heading', 'text', ['max' => 40, 'help' => 'Default: Welcome']),

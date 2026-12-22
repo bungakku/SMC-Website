@@ -4,7 +4,7 @@ declare(strict_types=1);
 /** Admin entity definitions consumed by the generic CRUD engine (app/lib/crud.php). */
 
 $statusOpts = ['published' => 'Published', 'draft' => 'Draft'];
-$RESERVED = ['admin', 'install', 'assets', 'uploads', 'app', 'storage', 'api', 'sitemap.xml', 'robots.txt', 'index.php'];
+$RESERVED = ['admin', 'install', 'assets', 'uploads', 'app', 'storage', 'api', 'sitemap.xml', 'robots.txt', 'index.php', 'search'];
 
 $excludeId = preg_match('#^admin/c/pages/(\d+)#', request_path(), $m) ? (int) $m[1] : 0;
 

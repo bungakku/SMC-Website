@@ -5,6 +5,7 @@ $phone = (string) setting('phone', '');
 $email = (string) setting('email', '');
 $ext = setting_json('external_links');
 $socHtml = social_html('sm');
+$searchOn = search_enabled();
 ?>
 <header class="site-header" data-header>
 <?php if ($phone || $email || $ext || $socHtml): ?>
@@ -35,8 +36,17 @@ $socHtml = social_html('sm');
         <span class="sr-only"><?= e(lbl('site.menu')) ?></span><?= icon('menu', 'ic-open') ?><?= icon('close', 'ic-close') ?>
       </button>
       <nav id="site-nav" class="site-nav" aria-label="Main">
+        <?php if ($searchOn): ?><div class="nav-search"><?php view('partials/search_form', ['sid' => 'q-nav']); ?></div><?php endif; ?>
         <?= render_menu($by, 0, $crumbIds) ?>
       </nav>
+      <?php if ($searchOn): ?>
+      <a class="search-toggle" href="<?= e(url('search')) ?>" data-search-toggle aria-controls="site-search"><?= icon('search') ?><span class="sr-only"><?= e(lbl('search.open')) ?></span></a>
+      <?php endif; ?>
     </div>
   </div>
+  <?php if ($searchOn): ?>
+  <div class="search-panel" id="site-search" data-search-panel hidden>
+    <div class="container"><?php view('partials/search_form', ['sid' => 'q-bar', 'sclose' => true]); ?></div>
+  </div>
+  <?php endif; ?>
 </header>

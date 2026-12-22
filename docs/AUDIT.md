@@ -66,6 +66,14 @@ https://YOURDOMAIN/install/        (must be gone)
 ```
 Then: http:// address redirects to https://; padlock shows; Admin → System check shows no **Fix**.
 
+## 1.6.0 review notes (site search)
+- Input: `q` is read with `clean_text()` (control characters removed, max 80 chars), split into at most 6 terms of 2–40 characters; arrays are ignored. SQL uses prepared statements with `LIKE ? ESCAPE '|'`, wildcards (`%`, `_`) and the escape character are escaped, so user text can never act as a pattern or reach the query string. Precision is re-checked in PHP on tag-stripped text (class names / attributes never match).
+- Output: every title, label, location, excerpt and the query itself go through `e()`; the only markup added is `<mark>`, produced after escaping from match ranges (not from user HTML). Document links open with `rel="noopener noreferrer"`.
+- Exposure: only `published` pages whose whole parent chain is published, posts that are live (`published` or scheduled-and-due), `status=1` documents on published pages, `status=1` albums. Exam `results` tables are never queried. `noindex,nofollow` meta + `Disallow: /search`; not in sitemap.
+- Abuse: per-IP throttle (40 / 60 s, `rate_limits` table) → HTTP 429; candidate set capped at 300 rows per type; no unbounded loops.
+- Setting `search_enabled` is an allow-list (`0` disables; anything else = on); `/search` returns 404 when off.
+- Front end: one small module in `site.js` (no `innerHTML`, no inline handlers); CSP unchanged.
+
 ## 1.5.0 review notes (titles, header name, editable texts)
 - Editable texts: stored as plain text only (tags stripped, control characters removed, per-entry length limit, unknown keys ignored); every use is escaped at output (`e(lbl())`), including attribute values. Saved by `settings`-permission users only, CSRF-protected, audited. Checked with script/`onerror` payloads on every public template: nothing unescaped.
 - Header name text: only `<br>` is kept as a marker; everything else is stripped and the rest escaped. The mode value is an allow-list (`auto|one|break`), so no CSS can be injected.
@@ -87,6 +95,7 @@ Then: http:// address redirects to https://; padlock shows; Admin → System che
 - The screen-reader text for an empty cell comes from the editable label `results.na` (plain text, escaped).
 
 ## Test evidence (local, PHP 8.3, MariaDB)
+1.6.0 additions: v1.6.0 backend ~70 checks (pages/news/documents/albums found with correct links; drafts, scheduled posts, hidden parents, link entries, inactive documents/albums, exam-result names excluded; HTML-only words not matched; `%` `_` `|` literal; script/attribute injection escaped; highlight; pagination 25 hits / clamp / bad page values; short, empty, none states; noindex, robots, sitemap; setting off = 404 and no markup; label override; throttle 429) · v1.6.0 browser ~55 checks (button size/position/no layout shift, open/close by click, Esc, ✕, outside click, Space/Enter, focus handling, submit, no-JS fallback, sticky and non-sticky header, 10-item menu, resize, phone drawer, results, pager, no overflow at 1280/900/390, axe on 8 states, no console errors). All earlier suites re-run green on fresh databases.
 1.5.2 additions: name-break backend 40+ checks (4 spellings × 10 pages: no literal `<br>`, title/og/JSON-LD/copyright plain, header and footer keep the break, markup escaped, marksheet/result institute plain) · banner and section-menu switches incl. invalid values · browser test (settings round trip, heading below header, no overflow at 1280 and 390 px on 8 page types, axe clean on plain pages and banner mode) · with banner + menu on, HTML identical to 1.4.1 (diffs 0).
 1.5.1 additions: v1.5.1 backend 48 checks (migration 5→6 keeps zeros, import/export/round trip with NULL vs 0, per-subject maximum / grade / percentage, form NULL vs 0 and unchanged re-save, card + marksheet dashes, blank mode, invalid setting, label override) · v1.5.1 browser 31 checks (print layout at A4 width: logo 25 mm, left, aligned with table, one page; PDF text; phone width without overflow; admin form live total; axe on card, marksheet, admin form and settings) · default HTML identical to 1.4.1 on 14 URLs. All earlier suites re-run green on fresh databases.
 

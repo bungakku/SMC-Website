@@ -40,6 +40,33 @@
       window.addEventListener('resize', function () { if (window.innerWidth > 1120) setOpen(false); else setTop(); });
       document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { setOpen(false); $$('.has-sub.is-open').forEach(function (l) { l.classList.remove('is-open'); }); } });
     }
+    // ---- search: the header button opens the slide-down bar (without JavaScript it is a plain link to the search page)
+    var sBtn = $('[data-search-toggle]', header), sPanel = $('[data-search-panel]', header);
+    if (sBtn && sPanel) {
+      var sInput = $('input[type=search]', sPanel), sTimer = 0;
+      sBtn.setAttribute('role', 'button'); sBtn.setAttribute('aria-expanded', 'false');
+      var sOpen = function (open, focusBack) {
+        clearTimeout(sTimer);
+        sBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+        if (open) {
+          sPanel.hidden = false;
+          if (reduce) sPanel.classList.add('is-open');
+          else requestAnimationFrame(function () { requestAnimationFrame(function () { sPanel.classList.add('is-open'); }); });
+          sInput.focus(); sInput.select();
+        } else {
+          sPanel.classList.remove('is-open');
+          sTimer = setTimeout(function () { sPanel.hidden = true; }, reduce ? 0 : 240);
+          if (focusBack) sBtn.focus();
+        }
+      };
+      sBtn.addEventListener('click', function (e) { e.preventDefault(); sOpen(sPanel.hidden || !sPanel.classList.contains('is-open')); });
+      sBtn.addEventListener('keydown', function (e) { if (e.key === ' ') { e.preventDefault(); sBtn.click(); } });
+      var sClose = $('[data-search-close]', sPanel);
+      if (sClose) sClose.addEventListener('click', function () { sOpen(false, true); });
+      document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !sPanel.hidden) sOpen(false, sPanel.contains(document.activeElement)); });
+      document.addEventListener('click', function (e) { if (!sPanel.hidden && !sPanel.contains(e.target) && !sBtn.contains(e.target)) sOpen(false); });
+      window.addEventListener('resize', function () { if (window.innerWidth <= 1120 && !sPanel.hidden) { sPanel.classList.remove('is-open'); sPanel.hidden = true; sBtn.setAttribute('aria-expanded', 'false'); } });
+    }
     $$('.sub-toggle', header).forEach(function (b) {
       b.addEventListener('click', function () {
         var li = b.parentNode, open = !li.classList.contains('is-open');

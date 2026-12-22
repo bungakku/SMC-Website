@@ -30,6 +30,13 @@ Change the headings, buttons and short messages visitors see (e.g. *Events, Camp
 - Keep placeholders such as `{n}` (a number) or `{page}` / `{pages}` where shown.
 - Plain text only (no HTML). Page titles and menu names stay in *Pages & menu*; school name, tagline, motto in *Site settings*; slide and quick-link titles in their own lists.
 
+## Search
+- **Visitors:** click the magnifier at the right end of the header, type and press Enter. On a phone, open the ☰ menu – the search box is at the top.
+- **Turn off / on:** Site settings → **Search** → *Website search*.
+- **Change the words** (placeholder, button, messages): **Texts & labels → Search**.
+- **Found:** published pages, live news/notices/events, documents (by title), photo albums. **Not found:** drafts, scheduled posts, hidden items, menu-link entries and **exam results**.
+- Something missing? Check it is *published* (and its parent page too), and that the title/text really contains the word. The address `/search` belongs to the search page: a new top-level page called "Search" automatically becomes `search-page`.
+
 ## Map on the Contact page
 Site settings → Contact → **Google Map**: in Google Maps find the school → **Share → Embed a map → COPY HTML** → paste the whole code into the box → Save. (A normal place link from the address bar also works; short `maps.app.goo.gl` links do not.) Empty the box to remove the map.
 

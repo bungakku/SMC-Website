@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.6.0 – Site search
+- **Where:** a **magnifier button at the right end of the header** (desktop/tablet, next to the menu, visible on every page and while scrolling). Click it (or press Enter/Space on it): a search bar slides down under the header, ready to type; **Esc**, the ✕ button or a click elsewhere closes it. On **phones** the search box sits at the **top of the menu drawer** (tap the ☰ button) – the header there is too narrow for an extra icon. Without JavaScript the button is a normal link to the search page.
+- **Results page** (`/search?q=…`): count, then one entry per hit with a small label (Page / News / Announcements / Events / Notice / Photo album + file type), where it lives (e.g. "About Us"), the title and a short excerpt with the **matched words highlighted**. 10 per page with Newer/Older buttons. No hit = a friendly message plus links to the main pages.
+- **What is searched:** published **pages** (title, body, short description), **news, notices and events** that are already live, **documents** (title; opens the file in a new tab) and **photo albums** (title, description). Draft/scheduled items, pages under a hidden parent, menu-link entries, hidden documents/albums are never shown. **Exam results are never searched** (no student names or marks can be found).
+- **How it matches:** every word typed must occur (up to 6 words, 2+ letters each); capital letters and accents don't matter; `%`, `_` and `|` are taken literally. Titles rank above excerpts above body text; a phrase match in the title ranks highest.
+- **Switch + wording:** Admin → Site settings → **Search** → *Website search* (On / Off – off removes the button and the page). Placeholder, button, headings, messages: Admin → **Texts & labels → Search**.
+- **Safe by design:** the query is bound as a parameter (never joined into SQL), shown escaped, highlighted by an escaped `<mark>` only; each visitor is limited to 40 searches per minute (then "Too many requests"); the search page is `noindex` and listed as `Disallow` in robots.txt, not in the sitemap.
+- **`/search` is now reserved:** a new top-level page called "Search" automatically gets the address `search-page` (same rule as `admin`, `uploads` …). A page you already have at `/search` is hidden behind the search page – change its address under Pages.
+- Upgrade: files only, no database change (DB version stays 6).
+
 ## 1.5.3 – Google Map on the Contact page
 - **Cause:** Google's embed links are 600–900 characters long, but the map field cut everything after 500 characters, so the map never loaded. Pasting Google's whole `<iframe …>` code (what the Share → Embed a map → COPY HTML button gives) was not accepted at all.
 - **Now (Site settings → Contact → Google Map):** paste the **whole iframe code** – the link inside it is picked out and saved complete. The bare embed link also works, and so does an ordinary Google Maps place link from the address bar (shown through Google's key-free embed view). Empty = no map.
