@@ -1,13 +1,12 @@
 <?php
 /** @var array $feed @var string $newsBase */
-$cols = [
+$cols = [ // display order: cards, tabs and the stacked order on small screens all follow this list
+    'notices' => [lbl('updates.notices_h'), 'bell', lbl('updates.notices_empty'), lbl('updates.notices_tab')],
     'events'  => [lbl('updates.events_h'), 'cal', lbl('updates.events_empty'), lbl('updates.events_tab')],
     'news'    => [lbl('updates.news_h'), 'news', lbl('updates.news_empty'), lbl('updates.news_tab')],
-    'notices' => [lbl('updates.notices_h'), 'bell', lbl('updates.notices_empty'), lbl('updates.notices_tab')],
 ];
 $href = fn(array $p): string => rtrim($newsBase, '/') . '/' . $p['slug'];
 $recent = time() - 7 * 86400;
-$uneven = count(array_unique(array_map(fn($c) => (int) ($c['n'] ?? 0), $feed))) > 1; // columns set to different counts: let each card keep its own height
 ?>
 <section class="section tint updates" id="updates" data-updates aria-labelledby="upd-h">
   <div class="container">
@@ -20,7 +19,7 @@ $uneven = count(array_unique(array_map(fn($c) => (int) ($c['n'] ?? 0), $feed))) 
       <?php foreach ($cols as $k => $c): ?><button type="button" data-tab="<?= $k ?>" aria-controls="upd-<?= $k ?>" aria-pressed="false"><?= icon($c[1]) ?><?= e($c[3]) ?></button><?php endforeach; ?>
     </div>
 
-    <div class="upd-grid<?= $uneven ? ' upd-uneven' : '' ?>" data-reveal>
+    <div class="upd-grid" data-reveal>
     <?php foreach ($cols as $k => $c):
         $items = $feed[$k]['items'];
         $cat = $feed[$k]['cat'];

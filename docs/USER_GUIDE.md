@@ -100,12 +100,12 @@ Admin → Users → add/edit a person → **User ID (login, optional)**. 3–40 
 - Hover/focus/pause button stops scrolling on the site.
 
 ## Home page: Events, Campus News & Notices
-One section, three columns (tabs on phones). Everything comes from **News & posts**; the **Category** decides the column:
-| Column | Category (default) | Shows |
+One section, three equal cards – Notices, Upcoming Events, Campus News – shown as tabs in that order on tablets and phones (cards have the same size however many entries each shows). Everything comes from **News & posts**; the **Category** decides the column:
+| Column (in display order) | Category (default) | Shows |
 |---|---|---|
+| Notices | Announcements | Latest first, *New* tag for 7 days, paperclip if files attached |
 | Upcoming Events | Events | Upcoming first (soonest date first), then recent past ones marked *Past* |
 | Campus News | News | Latest first; the newest post with an image becomes the big feature |
-| Notices | Announcements | Latest first, *New* tag for 7 days, paperclip if files attached |
 
 To add an **event**: News & posts → New → Category *Events* → set **Event date & time** (leave the time at 00:00 for an all-day event) → Publish.
 To make a notice **important**: tick **Pin to the top** (shows an *Important* tag and stays first).

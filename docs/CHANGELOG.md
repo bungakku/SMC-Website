@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.10.1 – Update cards: new order, equal size
+- **Order:** the home-page section now reads **Notices, Upcoming Events, Campus News** – left to right on desktop, as tabs on tablet and phone (Notices is the open tab), and in the stacked order when scripts are off. If Notices has nothing yet, the first column that has entries opens instead.
+- **Equal cards:** the three cards now have exactly the same width (the middle column used to be a little wider) and the same height, with aligned edges, whatever number of entries each shows (1.9.0 let a short card keep its own height; that is replaced). Text, colours, spacing and contents of the cards are unchanged.
+- **Tablet and phone:** the tabs now share one fixed height (the tallest card), so the page no longer jumps when you switch tab; no horizontal overflow at any width tested (320–1440 px).
+- All four home designs use the new order. Heritage's three open columns now also have equal width and equal-length dividers; Notice Board keeps its own arrangement (Notices wide on the left, Events beside it, News across the bottom); Campus keeps its tabs, now in the new order.
+- The section heading text ("Events, Campus News & Notices") is unchanged; edit it under **Texts & labels → Home page – Events, News & Notices** if you want it to read in the new order.
+- No database change; files only. Includes everything in 1.10.0.
+
 ## 1.10.0 – Choose your home page design
 - **Where:** **Admin → Home page design** (menu entry right below Appearance; administrators only). Four designs, each shown as a small picture with a **Preview** and a **Use this design** button.
   - **Classic** – the home page exactly as before (default; nothing changes unless you pick another design).
