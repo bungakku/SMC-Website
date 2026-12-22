@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.2.5
+- **Sharper corners** across the whole site and admin: buttons, cards, boards, panels, inputs, tags and tables now use small radii (4–8 px) instead of 12–22 px / pill shapes. Round icon buttons (slider arrows, pause, social, lightbox) became rounded squares to match. Round logo, dots and the video play button stay round.
+- Home "Welcome" photo corners softened (leaf shape reduced).
+- To tune: `assets/css/site.css`, top `:root` → `--r` (default 6px), `--r-lg` (cards/boards, 8px), `--r-sm` (4px), `--r-leaf` (Welcome photo). Admin: `--r` in `assets/css/admin.css`. Set all to `0` for fully square.
+- **Bigger mobile menu button**: 53 px square with a 32 px icon and a visible border (was a 46 px button with an 18 px icon).
+- Fix: on phones the social icons in the top bar were half hidden under the header; the top bar now shows both rows.
+- No database change (still version 4).
+
 ## 1.2.4 – Audit release
 Full security, PHP 8.4, accessibility, SEO and performance audit. Details: `docs/AUDIT.md`. No database change (still version 4).
 - **New: Admin → System check** – one click confirms PHP/extensions, folder permissions, debug off, HTTPS, leftover `install/`, backups, and *live-tests* that `config.php`, `app/`, logs, backups, `docs/` and PHP-in-`uploads/` are really blocked on your hosting.

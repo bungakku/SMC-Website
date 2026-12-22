@@ -198,15 +198,15 @@ if (!$installed && $ok && ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
 body{margin:0;font:16px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif;background:#f5f2ed;color:#1f1a1d}
 main{max-width:44rem;margin:2rem auto;padding:0 1rem 4rem}
 h1{font:600 1.9rem Georgia,serif;margin:.2rem 0 .3rem;color:#2c3b66}h2{font:600 1.15rem Georgia,serif;margin:1.6rem 0 .6rem}
-.card{background:#fff;border:1px solid #e6e0d8;border-radius:14px;padding:1.4rem 1.5rem;margin:1rem 0}
-label{display:block;font-weight:600;font-size:.9rem;margin:.9rem 0 .25rem}input,select{width:100%;padding:.65rem .8rem;border:1.5px solid #d6cdc0;border-radius:10px;font:inherit}
+.card{background:#fff;border:1px solid #e6e0d8;border-radius:8px;padding:1.4rem 1.5rem;margin:1rem 0}
+label{display:block;font-weight:600;font-size:.9rem;margin:.9rem 0 .25rem}input,select{width:100%;padding:.65rem .8rem;border:1.5px solid #d6cdc0;border-radius:6px;font:inherit}
 .row{display:grid;grid-template-columns:1fr 1fr;gap:0 1rem}@media(max-width:600px){.row{grid-template-columns:1fr}}
-button{margin-top:1.4rem;background:#2c3b66;color:#fff;border:0;border-radius:10px;padding:.8rem 1.6rem;font:600 1rem inherit;cursor:pointer}button:hover{background:#4f1219}
+button{margin-top:1.4rem;background:#2c3b66;color:#fff;border:0;border-radius:6px;padding:.8rem 1.6rem;font:600 1rem inherit;cursor:pointer}button:hover{background:#4f1219}
 .ok{color:#14663a}.bad{color:#9b1c1c;font-weight:600}ul{list-style:none;padding:0;margin:0}li{padding:.2rem 0}
-.err{background:#fdecec;border:1px solid #f0bcbc;color:#9b1c1c;border-radius:10px;padding:.8rem 1rem;margin:1rem 0}.err ul{list-style:disc;padding-left:1.2rem}
+.err{background:#fdecec;border:1px solid #f0bcbc;color:#9b1c1c;border-radius:6px;padding:.8rem 1rem;margin:1rem 0}.err ul{list-style:disc;padding-left:1.2rem}
 .hint{color:#6f656b;font-size:.85rem}.chk{display:flex;gap:.5rem;align-items:center;font-weight:500}.chk input{width:auto}
 textarea{width:100%;min-height:12rem;font:13px/1.4 monospace}code{background:#efe9df;padding:.1rem .35rem;border-radius:5px}
-a.btn{display:inline-block;margin-top:1rem;background:#2c3b66;color:#fff;padding:.8rem 1.6rem;border-radius:10px;text-decoration:none;font-weight:600}
+a.btn{display:inline-block;margin-top:1rem;background:#2c3b66;color:#fff;padding:.8rem 1.6rem;border-radius:6px;text-decoration:none;font-weight:600}
 </style></head><body><main>
 <h1>School website installer</h1>
 <?php if ($installed && !$done): ?>
