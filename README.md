@@ -1,3 +1,6 @@
+<p align="center">
+  <img src="https://raw.githubusercontent.com/bungakku/BungAku-Theme/master/.github/bungaku-logo.png" alt="BungAku - Build, Manage, Grow" width="600">
+</p>
 
 # SMC Website
 
@@ -98,4 +101,10 @@ The website is under active development. Features, content, design and functiona
 
 ## Repository
 
-This is the private development repository for the SMC Website project. It serves as the central location for maintaining source code, tracking changes and managing future development.
+This is the public repository for the SMC Website project. It serves as the central location for maintaining source code, tracking changes and managing future development. Release packages and source archives are available on the [Releases](https://github.com/bungakku/SMC-Website/releases) page.
+
+---
+
+<p align="center">
+  Designed and maintained by <a href="https://biswazit.in">BungAku</a>
+</p>
